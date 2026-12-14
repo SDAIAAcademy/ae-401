@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome back. Yesterday ended with a factor of fourteen between the baseline's best goodput and the evening peak. Today does not close that gap with hardware: it fixes three broken deployments and the prompt, inside the same engine on the same card. Ask who read the vLLM page on chunked prefill; those people will recognise the third fault.</p></aside>
+  <aside class="notes"><p>Welcome back. Yesterday ended with a factor of fourteen between the baseline's best goodput and the evening peak. Today does not close that gap with hardware: it fixes three broken deployments inside the same engine on the same card, then prices two things the organisers ask for: an adapter per tenant and JSON actions. Ask who read the vLLM page on chunked prefill; those people will recognise the third fault.</p></aside>
 </section>
 
 <section class="slide" id="yesterday-in-one-slide" data-lo="LO1 LO2">
@@ -256,199 +256,300 @@
 
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" id="prefix-hashing" data-lo="LO4">
-  <div class="kicker">Prefix caching</div>
-  <h2>A block is reused only if every token before it is identical</h2>
-  <ul class="bullets">
-    <li>Each full block of 16 tokens is hashed together with the hash of the block before it.</li>
-    <li>A new request looks up its blocks in order and stops at the first miss.</li>
-    <li>Reused blocks skip prefill: a shorter time to first token and less work per request.</li>
-  </ul>
-  <div class="callout tip mt"><b>So:</b> one changing token at the start of a prompt makes every block after it a miss.</div>
-  <aside class="notes"><p>vLLM's automatic prefix caching hashes the parent hash, the block's tokens and extra keys such as a cache salt. Ask the room what Musamir's prompt starts with (yesterday's homework): a header with the request number. Source: vLLM design page on prefix caching.</p></aside>
-</section>
-
-<section class="slide" id="musamir-prompt" data-lo="LO4">
-  <div class="kicker">The prompt as deployed</div>
-  <h2>Musamir's prompt starts with the one part that changes every time</h2>
-  <div class="flow">
-    <div class="step"><b>header</b><span>request number, name, second</span></div>
-    <div class="step"><b>base</b><span>640 tokens, all tenants</span></div>
-    <div class="step"><b>tenant</b><span>organiser's rules</span></div>
-    <div class="step"><b>document</b><span>when asked</span></div>
-    <div class="step"><b>history</b><span>earlier turns</span></div>
-    <div class="step"><b>question</b><span>this turn</span></div>
-  </div>
-  <p class="small mt">Hit rate as deployed: 0%. The engine recomputes 2,092 prompt tokens per request on average.</p>
-  <aside class="notes"><p>The header is 24 tokens. It was put first by a developer who wanted the request number at the top of the logs. Ask the room to propose an order before the lab; most get it right, a few put the question before the history.</p></aside>
-</section>
-
-<section class="slide" id="stable-first" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · tasks 2 and 3</div>
-  <h2>Stable parts first: the median first token falls from 432 ms to 90 ms</h2>
+<section class="slide" id="three-organisers-one-card" data-lo="LO4">
+  <div class="kicker">The request of the morning</div>
+  <h2>Three organisers want their own model behaviour; the node has one card for Musamir</h2>
   <table class="t">
-    <tr><th>Layout</th><th class="num">Hit rate</th><th class="num">Prompt tokens computed</th><th class="num">TTFT p50</th></tr>
-    <tr><td>As deployed</td><td class="num">0%</td><td class="num">2,092</td><td class="num">0.432 s</td></tr>
-    <tr class="hl"><td>base, tenant, document, history, header, question</td><td class="num">55%</td><td class="num">894</td><td class="num">0.090 s</td></tr>
+    <tr><th>Design</th><th>What runs on the card</th><th class="num">Cards</th></tr>
+    <tr><td>Rules in the prompt (today)</td><td>One model; 448 to 576 tokens of tenant rules per prompt</td><td class="num">1</td></tr>
+    <tr><td>Three merged models</td><td>Each adapter merged into its own 16 GB copy</td><td class="num">3</td></tr>
+    <tr class="hl"><td>One base, three adapters</td><td>One model, a low-rank adapter per request</td><td class="num">1</td></tr>
   </table>
-  <p class="small mt">Six users, the tuned engine of this morning. Synthetic: the course simulator.</p>
-  <aside class="notes"><p>The history is the largest gain: turn 3 reuses everything turn 2 computed. Point out that nothing was removed from the prompt; the model sees the same text in another order. Whether the answers are as good in the new order is a quality question to check on the evaluation set, which Day 3 introduces.</p></aside>
+  <p class="small mt">The prompt already uses AE-312's stable-first layout and a salt per tenant: about 55% of blocks are reused.</p>
+  <aside class="notes"><p>The organisers trained a low-rank adapter each on their rules and tone; the evaluation of each adapter is their business and is done. Today's question is the engine's: what serving three adapters on one card costs in memory, in step time and in isolation. A merged copy of a 16-bit 8B model is about 16.4 GB, so two do not fit on one 24 GB L4. Remind the room that the stable-first layout and the salt came from AE-312; this course only uses the engine's block hashing.</p></aside>
 </section>
 
-<section class="slide" id="cross-tenant" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · task 4</div>
-  <h2>The shared base text lets one tenant reuse another tenant's blocks</h2>
-  <ul class="bullets">
-    <li>Unsalted, <b>6,000 blocks</b> were reused across tenants in one run.</li>
-    <li>A reused block answers faster, so timing can tell an attacker whether another tenant's prompt starts with a given text.</li>
-    <li>The data protection officer's rule: no cache block crosses tenants.</li>
-  </ul>
-  <aside class="notes"><p>The base text is public, so nothing secret leaks here. The rule exists because the tenant parts differ and the next prompt change could put something sensitive early. vLLM's documentation describes this timing attack and the cache_salt defence. Source: vLLM prefix caching design page.</p></aside>
-</section>
-
-<section class="slide" id="cache-salt" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · task 5</div>
-  <h2>A salt per tenant costs almost no reuse and passes the isolation test</h2>
-  <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">55.3%</div><div class="lbl">hit rate, salted by tenant</div></div>
-    <div class="stat center"><div class="big">0</div><div class="lbl">blocks reused across tenants</div></div>
-    <div class="stat center"><div class="big">pass</div><div class="lbl">isolation test, every request</div></div>
+<section class="slide" id="lora-in-one-slide" data-lo="LO4">
+  <div class="kicker">Low-rank adapters</div>
+  <h2>An adapter adds two thin matrices beside a frozen projection</h2>
+  <div class="cols cols-2 gap-m">
+    <div>
+      <ul class="bullets">
+        <li>A projection d<sub>in</sub> → d<sub>out</sub> gains A (d<sub>in</sub> × r) and B (r × d<sub>out</sub>); the output adds x·A·B.</li>
+        <li>The base weights never change and are read once per step for every tenant.</li>
+      </ul>
+    </div>
+    <div class="callout tip"><b>Per layer of Qwen3-8B:</b> query, key, value, output, gate, up and down projections give r × 75,776 parameters; over 36 layers, r × 2,727,936.</div>
   </div>
-  <pre><code class="language-json">{"prompt": "...", "cache_salt": "tenant-sawt"}</code></pre>
-  <aside class="notes"><p>The salt is mixed into the first block's hash, so tenants never produce the same hashes. Tenants mostly reuse their own blocks anyway, which is why the hit rate barely moves. The isolation test goes into the capstone repository and runs on every benchmark.</p></aside>
+  <aside class="notes"><p>LoRA is Hu et al., 2021. Work the per-layer sum on the board with the model card: hidden 4,096, 32 query heads and 8 key-value heads of 128, intermediate 12,288. Query (4,096 + 4,096), key and value (4,096 + 1,024 each), output (4,096 + 4,096), gate and up (4,096 + 12,288 each), down (12,288 + 4,096). The sum is 75,776. Participants redo it in task 1.</p></aside>
+</section>
+
+<section class="slide" id="slots-before-cache" data-lo="LO4">
+  <div class="kicker">Lab 2.3 · task 1</div>
+  <h2>Adapter slots are reserved before the cache, each at the largest rank allowed</h2>
+  <table class="t">
+    <tr><th>Slots × rank</th><th class="num">Adapter memory</th><th class="num">Cache blocks</th><th class="num">Blocks lost</th></tr>
+    <tr><td>None</td><td class="num">0</td><td class="num">1,525</td><td class="num">0</td></tr>
+    <tr><td>1 × 64</td><td class="num">349 MB</td><td class="num">1,377</td><td class="num">148</td></tr>
+    <tr class="hl"><td>3 × 16</td><td class="num">262 MB</td><td class="num">1,414</td><td class="num">111</td></tr>
+    <tr><td>3 × 64</td><td class="num">1,048 MB</td><td class="num">1,081</td><td class="num">444</td></tr>
+  </table>
+  <p class="small mt">16-bit adapters; a 16-token block is 2.36 MB; rank 16 is 87 MB per adapter.</p>
+  <aside class="notes"><p>In 16 bits on one L4 the cache is the scarce resource (Day 1). The 444 blocks of the last row are about 7,100 tokens: three long conversations. The prediction from the formula matches the engine's count within one block; participants check it in task 1. vLLM documents that a max-lora-rank set higher than needed wastes memory.</p></aside>
+</section>
+
+<section class="slide" id="lora-engine-settings" data-lo="LO4">
+  <div class="kicker">The engine's settings</div>
+  <h2>Two settings decide the cost: adapters per batch and the size of a slot</h2>
+  <pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --enable-lora \
+  --lora-modules qamra=./adapters/qamra sawt=./adapters/sawt athar=./adapters/athar \
+  --max-loras 3 --max-lora-rank 16 --max-cpu-loras 3</code></pre>
+  <ul class="bullets">
+    <li><code>--max-loras</code>: distinct adapters in one batch (default 1).</li>
+    <li><code>--max-lora-rank</code>: every slot is sized for it; an adapter above it cannot be loaded.</li>
+    <li>A request names its adapter as the model: <code>"model": "sawt"</code>.</li>
+  </ul>
+  <aside class="notes"><p>Source: vLLM LoRA adapters page and engine arguments. max-cpu-loras keeps adapters in host memory so that swapping one into a slot does not read the disk; it must be at least max-loras. The allowed ranks are listed in the engine arguments; 16 is the default. Ask the room what the default of one adapter per batch will do with three tenants; that is task 2.</p></aside>
+</section>
+
+<section class="slide" id="one-slot-serialises" data-lo="LO4">
+  <div class="kicker">Lab 2.3 · task 2</div>
+  <h2>With one slot, the engine serves one tenant at a time</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat center"><div class="big">33%</div><div class="lbl">of requests meet the objective, 8 users</div></div>
+    <div class="stat center"><div class="big">59.5 s</div><div class="lbl">time to first token, p90</div></div>
+    <div class="stat center"><div class="big">79 ms</div><div class="lbl">time per output token, p50: the steps are fast</div></div>
+  </div>
+  <p class="small mt">A request whose adapter is not in the batch waits until the running tenant's requests finish.</p>
+  <aside class="notes"><p>The symptom is queueing (Lab 2.1's signature: waiting grows, running stays low) with a twist: the queue is sorted by tenant, not by arrival. vLLM's scheduler skips a request whose adapter would exceed max-loras and keeps its place. The fix is not a larger cap; it is a slot per tenant that is active at the same time.</p></aside>
+</section>
+
+<section class="slide" id="largest-rank-sets-slots" data-lo="LO4">
+  <div class="kicker">Lab 2.3 · tasks 3 and 4</div>
+  <h2>One rank-64 adapter makes every slot rank 64; at rank 16, all three tenants meet the objective</h2>
+  <table class="t">
+    <tr><th>Setting</th><th class="num">Attainment</th><th class="num">Heritage week</th><th class="num">TTFT p90</th><th class="num">Cache blocks</th></tr>
+    <tr><td>No adapters</td><td class="num">98.9%</td><td class="num">100%</td><td class="num">1.12 s</td><td class="num">1,525</td></tr>
+    <tr><td>1 slot, rank 64</td><td class="num">33.3%</td><td class="num">12.5%</td><td class="num">59.5 s</td><td class="num">1,377</td></tr>
+    <tr><td>3 slots, rank 64</td><td class="num">91.5%</td><td class="num">83.3%</td><td class="num">1.44 s</td><td class="num">1,081</td></tr>
+    <tr class="hl"><td>3 slots, rank 16</td><td class="num">98.9%</td><td class="num">100%</td><td class="num">1.10 s</td><td class="num">1,414</td></tr>
+  </table>
+  <p class="small mt">Synthetic: course simulator, 8 users, 300 requests. The heritage-week adapter, retrained at rank 16, passed its organiser's evaluation.</p>
+  <aside class="notes"><p>Two costs of the rank-64 adapter: every slot is reserved at 64, so the cache shrinks by 444 blocks, and the larger adapter is read at every step its tenant is in the batch. The heritage-week visitors pay most. Retraining at rank 16 is the organiser's work and needs its own evaluation; the engine side only needs the rank. Ask: if retraining were not possible, what would you try? A separate slot size is not available in the engine; a separate replica for that tenant is.</p></aside>
+</section>
+
+<section class="slide" id="adapter-step-cost" data-lo="LO4">
+  <div class="kicker">What a mixed batch costs</div>
+  <h2>Each distinct adapter in a step adds a small product per projection</h2>
+  <ul class="bullets">
+    <li>The base multiply runs once per batch; each request adds x·A·B with its own adapter.</li>
+    <li>Punica: one kernel for mixed adapters, about 2 ms more per token.</li>
+    <li>S-LoRA: adapters paged from host memory, up to 4 times naive throughput.</li>
+  </ul>
+  <div class="callout tip mt"><b>Simulator (synthetic):</b> 0.8 ms per step with any adapter, 0.6 ms per distinct adapter, plus the adapter's bytes.</div>
+  <aside class="notes"><p>Sources: Chen et al., 2023 (Punica); Sheng et al., 2023 (S-LoRA). Both are research systems; vLLM's own adapter path uses batched kernels of the same idea. The simulator's costs are a teaching assumption: the shape (a fixed cost, a cost per adapter, the bytes) is what matters; measure your own engine before quoting a number.</p></aside>
+</section>
+
+<section class="slide" id="adapter-in-hash" data-lo="LO4">
+  <div class="kicker">Lab 2.3 · task 4</div>
+  <h2>The adapter is part of every block's hash, so tenants never share a block</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat center"><div class="big">8,880</div><div class="lbl">blocks reused across tenants, no adapters, no salt</div></div>
+    <div class="stat center"><div class="big">0</div><div class="lbl">across tenants, adapters, no salt</div></div>
+    <div class="stat center"><div class="big">pass</div><div class="lbl">isolation test on every request</div></div>
+  </div>
+  <p class="small mt">vLLM adds the adapter's identity, like a cache salt, to the extra keys of each block's hash.</p>
+  <aside class="notes"><p>Source: vLLM design page on prefix caching (extra hashes: adapter identity, multimodal inputs, cache salt). The isolation test is the same code with or without a salt; keep it on every benchmark. A consequence to point out: two tenants with the same base text no longer share those blocks, which costs a little reuse, and that is the point.</p></aside>
+</section>
+
+<section class="slide" id="shorter-not-cheaper" data-lo="LO4">
+  <div class="kicker">Lab 2.3 · task 4</div>
+  <h2>Adapters remove 500 prompt tokens, and prefill hardly changes</h2>
+  <table class="t">
+    <tr><th>Setting</th><th class="num">Prompt tokens</th><th class="num">Computed after reuse</th></tr>
+    <tr><td>Rules in the prompt</td><td class="num">2,032</td><td class="num">834</td></tr>
+    <tr class="hl"><td>Rules in the adapters</td><td class="num">1,530</td><td class="num">839</td></tr>
+  </table>
+  <p class="small mt">The tenant rules were already reused from the prefix cache: adapters buy behaviour per tenant on one card, not prefill time.</p>
+  <aside class="notes"><p>This is the slide that stops a common argument: "adapters make prompts shorter, so they make serving cheaper". With a working prefix cache the rules cost almost nothing to prefill. They still take cache blocks while a request runs, but those blocks are shared by the tenant's requests. Ask what would change the answer: a cache too small to keep the rules, or no prefix caching.</p></aside>
+</section>
+
+<section class="slide" id="adapters-or-merged" data-lo="LO4">
+  <div class="kicker">Lab 2.3 · task 5</div>
+  <h2>One card with three adapters costs a third of three merged models</h2>
+  <div class="cols cols-2 gap-m">
+    <div class="card c-teal"><h4>One base, three adapters: 4.10 SAR per hour</h4><p class="small mb0">Rank-16 slots, three per batch. Revisit for a fourth tenant or a larger rank.</p></div>
+    <div class="card c-coral"><h4>Three merged models: 12.30 SAR per hour</h4><p class="small mb0">No adapter cost per step; a failure stops one tenant only.</p></div>
+  </div>
+  <p class="small mt">Fictional leases: 3.20 SAR per L4 hour plus 0.90 for the node's share (data/prices.json).</p>
+  <aside class="notes"><p>The decision is not only price. Merged models scale per tenant: a tenant whose traffic doubles gets its own second card. Adapters share capacity: a busy tenant slows the others. Ask the room which matters more to the head of visitor digital services; there is no single right answer, but there must be a stated condition to revisit.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO4">
   <div class="kicker">Checkpoint</div>
-  <h2>Where does the name go?</h2>
+  <h2>A fourth tenant arrives</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">Product wants Musamir to greet each visitor by first name, so the name must be in the prompt. Prefix caching and a salt per tenant are on. Where should the name go?</p>
+    <p class="lead">A fourth organiser joins with a rank-32 adapter. The engine runs with three slots of rank 16 and meets the objective. What is the right first change?</p>
     <div class="opts">
-      <div class="opt" data-why="The salt separates tenants, not visitors: a name at the start still defeats every block after it">At the start: the salt keeps it private</div>
-      <div class="opt" data-ok>After everything shared, next to the question</div>
-      <div class="opt" data-why="The tenant part is shared by every visitor of the tenant; a name there breaks reuse for all of them">Inside the tenant's rules, so each tenant handles it</div>
-      <div class="opt" data-why="Moving it out of the prompt does not meet the requirement: the model must see it to use it">Nowhere: names cannot be used with a prefix cache</div>
+      <div class="opt" data-why="Four slots of rank 16 cannot load a rank-32 adapter; the engine refuses it">Raise the slots to four and keep rank 16</div>
+      <div class="opt" data-ok>Four slots sized for rank 32, priced in cache blocks and rerun at the peak</div>
+      <div class="opt" data-why="The salt separates cache blocks; it does not give the adapter a slot">Add a cache salt for the new tenant</div>
+      <div class="opt" data-why="Merging trades one card for four; nothing measured says one card cannot serve four tenants">Merge all four adapters into separate cards at once</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Anything that differs per request must come after the parts others can reuse; next to the question it costs one block at most.</div>
+    <div class="callout tip why"><b>Why.</b> Every slot takes the largest rank: four slots of rank 32 cost about 4 × 175 MB, about 296 blocks, before any request runs.</div>
   </div>
-  <aside class="notes"><p>Answer: B. A good follow-up: does the name then sit in a block anyone else could reuse? No: the blocks after it are unique to that request.</p></aside>
+  <aside class="notes"><p>Answer: B. Rank 32 is 175 MB per adapter; four slots are about 698 MB, which is 296 blocks at 2.36 MB each. A good follow-up: ask the organiser whether rank 16 would pass their evaluation, as the heritage week did.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
-  <aside class="notes"><p>AI tutor allowed for how hashes work. The common mistake is putting the header last, after the question: it still works for reuse but it moves the question away from the end of the prompt, which some models answer worse. Ask them to justify their order, not only measure it.</p></aside>
+  <aside class="notes"><p>AI tutor allowed for the engine's adapter settings. Task 1 is arithmetic: insist that they write the seven projections out before coding. The common mistake in task 2 is to raise the sequence cap: it changes nothing, because the queue waits for a slot, not for a sequence.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" id="semantic-cache-offer" data-lo="LO4">
-  <div class="kicker">The vendor's offer</div>
-  <h2>A semantic cache returns a stored answer when a question looks similar enough</h2>
+<section class="slide" id="json-actions" data-lo="LO4">
+  <div class="kicker">A rescheduled evening</div>
+  <h2>When a concert moves, eight in ten chat requests end in a JSON action</h2>
+  <pre><code class="language-json">{"action":"change_booking","booking":"B-20417","to_day":"2027-03-12","seats":2}</code></pre>
   <ul class="bullets">
-    <li>Each question is embedded; the nearest stored question above a <b>threshold</b> returns its stored answer.</li>
-    <li>A hit skips the model entirely: no prefill, no decode.</li>
-    <li>Unlike the prefix cache, a hit can be a <b>wrong answer</b>: the model never sees the new question.</li>
+    <li>The booking system reads the object as it is: an answer that does not parse is a change the visitor must ask for again.</li>
+    <li>With the format asked for in the prompt only, <b>8.2%</b> of actions failed to parse or were cut.</li>
   </ul>
-  <aside class="notes"><p>Contrast with Session 3: the prefix cache reuses computed state for identical tokens, and the model still writes every answer. A semantic cache reuses answers. That is a product decision, not an engine setting, and the head of visitor digital services owns it.</p></aside>
+  <aside class="notes"><p>Synthetic: the simulator gives 6% of free-form actions a parse failure, plus the ones cut at the answer cap. The booking number above is a coded label, not a real booking. The question of the session is the engine's: what constrained decoding costs per step and per request, and which settings make it cheap.</p></aside>
 </section>
 
-<section class="slide" id="similar-not-same" data-lo="LO4">
-  <div class="kicker">Lab 2.4 · task 1</div>
-  <h2>Questions that differ in one day look more alike than true paraphrases</h2>
-  <table class="t">
-    <tr><th>Kind of pair</th><th class="num">Mean similarity</th><th class="num">Highest</th></tr>
-    <tr><td>Paraphrase, same answer</td><td class="num">0.61</td><td class="num">0.83</td></tr>
-    <tr class="hl"><td>One slot changed (day, venue, ticket)</td><td class="num">0.63</td><td class="num">0.93</td></tr>
-    <tr><td>Other intent</td><td class="num">0.38</td><td class="num">0.56</td></tr>
-  </table>
-  <p class="small mt">240 Arabic and English pairs, character trigram cosine. Synthetic pairs.</p>
-  <aside class="notes"><p>"Can I move my VIP ticket to Saturday?" and "... to Thursday?" share every character but one word. A neural embedding narrows the gap but does not close it; that is the general finding of the semantic-cache literature. Trigrams are used here so no model is downloaded.</p></aside>
+<section class="slide" id="grammar-to-mask" data-lo="LO4">
+  <div class="kicker">Constrained decoding</div>
+  <h2>A grammar becomes a mask over 151,936 tokens before every token</h2>
+  <div class="flow">
+    <div class="step"><b>Schema</b><span>JSON schema of the action</span></div>
+    <div class="step"><b>Compile</b><span>a grammar, once per schema</span></div>
+    <div class="step"><b>Mask</b><span>valid next tokens, every step</span></div>
+    <div class="step"><b>Sample</b><span>only among valid tokens</span></div>
+  </div>
+  <ul class="bullets mt">
+    <li>Outlines indexes the grammar's states over the vocabulary ahead of time.</li>
+    <li>XGrammar precomputes the tokens whose validity does not depend on the stack and checks only the rest at run time.</li>
+  </ul>
+  <aside class="notes"><p>Sources: Willard and Louf, 2023 (Outlines); Dong et al., 2024 (XGrammar), which reports mask generation up to 100 times faster than earlier systems and near-zero overhead end to end when the mask overlaps the accelerator. Two costs follow from the flow: a compile before the first token, and a mask at every step on the processor. Tasks 2 to 4 price each.</p></aside>
 </section>
 
-<section class="slide" id="threshold-table" data-lo="LO4">
+<section class="slide" id="structured-request" data-lo="LO4">
+  <div class="kicker">The request</div>
+  <h2>The schema travels with the request; the engine picks the grammar backend</h2>
+  <pre><code class="language-python">client.chat.completions.create(
+    model="Qwen/Qwen3-8B", messages=messages, max_tokens=96,
+    extra_body={"structured_outputs": {"json": BOOKING_ACTION_SCHEMA}})</code></pre>
+  <ul class="bullets">
+    <li>vLLM accepts a choice list, a regular expression, a JSON schema or a grammar; backends include XGrammar and guidance.</li>
+    <li>The same request with the OpenAI-compatible <code>response_format</code> and a <code>json_schema</code> works too.</li>
+  </ul>
+  <aside class="notes"><p>Source: vLLM structured outputs page. The page documents what can be constrained and how; it does not give compile or mask costs, which is why this session measures them. Note max_tokens: it comes back in task 5.</p></aside>
+</section>
+
+<section class="slide" id="serial-mask" data-lo="LO4">
   <div class="kicker">Lab 2.4 · task 2</div>
-  <h2>At every threshold, most hits are wrong answers</h2>
+  <h2>A mask walked on the critical path adds a third to every step</h2>
   <table class="t">
-    <tr><th class="num">Threshold</th><th class="num">Hit rate</th><th class="num">Wrong among hits</th><th class="num">Wrong per 1,000</th></tr>
-    <tr><td class="num">0.70</td><td class="num">22.9%</td><td class="num">58%</td><td class="num">133</td></tr>
-    <tr><td class="num">0.80</td><td class="num">9.6%</td><td class="num">74%</td><td class="num">71</td></tr>
-    <tr class="hl"><td class="num">0.90</td><td class="num">3.8%</td><td class="num">100%</td><td class="num">38</td></tr>
+    <tr><th>Setting</th><th class="num">TPOT p50</th><th class="num">Attainment</th><th class="num">Actions valid</th></tr>
+    <tr><td>Format in the prompt only</td><td class="num">98 ms</td><td class="num">93.5%</td><td class="num">91.8%</td></tr>
+    <tr class="hl"><td>Grammar, mask walked after each step</td><td class="num">131 ms</td><td class="num">82.9%</td><td class="num">98.5%</td></tr>
   </table>
-  <p class="small mt">Raising the threshold removes the paraphrases first: what is left is the near-identical wrong pairs.</p>
-  <aside class="notes"><p>The counter-intuitive row is 0.90: every hit is wrong. The pairs were drawn as near neighbours, so these are the rates of questions that reach the similarity check, not of all traffic; the comparison is what counts.</p></aside>
+  <p class="small mt">12 ms of processor time per constrained sequence per step (synthetic); about 2.7 constrained sequences per step at a cap of 8.</p>
+  <aside class="notes"><p>The step waits for the mask: every request in the batch, constrained or not, pays it. That is why attainment falls for everyone, not only for the actions. The remaining invalid actions are the ones cut at max_tokens; task 5. Ask the room to predict what happens at a cap of 32 before showing the next slide.</p></aside>
 </section>
 
-<section class="slide" id="by-language" data-lo="LO4">
+<section class="slide" id="overlap-or-precompute" data-lo="LO4">
   <div class="kicker">Lab 2.4 · task 3</div>
-  <h2>Neither language meets one wrong answer in a thousand</h2>
+  <h2>Overlap hides the mask while it is shorter than the step; precomputing removes it</h2>
   <table class="t">
-    <tr><th class="num">Threshold</th><th class="num">Arabic, wrong per 1,000</th><th class="num">English, wrong per 1,000</th></tr>
-    <tr><td class="num">0.70</td><td class="num">125</td><td class="num">142</td></tr>
-    <tr><td class="num">0.80</td><td class="num">67</td><td class="num">75</td></tr>
-    <tr><td class="num">0.90</td><td class="num">50</td><td class="num">25</td></tr>
+    <tr><th>Mask</th><th class="num">TPOT p50</th><th class="num">Attainment</th></tr>
+    <tr><td>Walked, after the step</td><td class="num">131 ms</td><td class="num">82.9%</td></tr>
+    <tr><td>Walked, during the step</td><td class="num">98 ms</td><td class="num">93.5%</td></tr>
+    <tr class="hl"><td>Precomputed index, during the step</td><td class="num">98 ms</td><td class="num">93.5%</td></tr>
   </table>
-  <p class="small mt">At 0.90 Arabic is twice as wrong as English: one threshold does not fit both languages.</p>
-  <aside class="notes"><p>The evaluation lead's point: a wrong answer in Arabic is no more acceptable than one in English. Report by language whenever a system serves both; an average hides the worse one.</p></aside>
+  <div class="callout tip mt"><b>The limit:</b> a 95 ms step hides at most 7 walked masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.</div>
+  <aside class="notes"><p>Overlap computes the next step's mask on the processor while the accelerator runs this step. It works until the mask is longer than the step. The precomputed index makes each mask tens of microseconds in the simulator. In a real engine, choose the backend and check the per-step time in a profile at the cap you will run, not at a small one.</p></aside>
 </section>
 
-<section class="slide" id="personal-data" data-lo="LO4">
+<section class="slide" id="compile-queue" data-lo="LO4">
   <div class="kicker">Lab 2.4 · task 4</div>
-  <h2>Mask before the lookup, refuse to store what carries personal data</h2>
-  <ul class="bullets">
-    <li>Phones (<code>05</code> and 8 digits) and bookings (<code>LW-</code> and 6 digits) are masked before the similarity is computed.</li>
-    <li>An entry whose question carried any is never stored: 42 of 240 refused.</li>
-    <li>A cached answer is served to other visitors; one written for a booking must not be.</li>
-  </ul>
-  <aside class="notes"><p>Two rules, not one: masking keeps numbers out of the index and logs; refusing keeps answers written for one person away from another. Regexes catch formats, not names; a production system would add a named-entity check. The data protection officer signs off on this list.</p></aside>
+  <h2>A schema built per request compiles every time, and actions queue for the compiler</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat center"><div class="big">150</div><div class="lbl">grammars compiled, against 3 with one schema per tenant</div></div>
+    <div class="stat center"><div class="big">5.0 s</div><div class="lbl">time to first token of actions, p90</div></div>
+    <div class="stat center"><div class="big">57.9%</div><div class="lbl">attainment, from 93.5%</div></div>
+  </div>
+  <p class="small mt">The integration listed each visitor's booking numbers in an <code>enum</code>, so no two schemas matched and the grammar cache never hit.</p>
+  <aside class="notes"><p>At 1.6 s per compile, one compiler serves at most 0.63 actions per second; this wave brings more. The fix is a design change, not an engine setting: one schema per tenant, the booking number as a string pattern, and the booking system checks that it belongs to the visitor. The compile cost of 1.6 s is a synthetic value; real compile times depend on the schema and the backend, so measure them.</p></aside>
 </section>
 
-<section class="slide" id="no-semantic-cache" data-lo="LO4">
+<section class="slide" id="format-tokens" data-lo="LO4">
   <div class="kicker">Lab 2.4 · task 5</div>
-  <h2>The decision: no semantic cache on text alone</h2>
-  <div class="callout tip"><b>Decision.</b> No threshold keeps wrong answers under 1 in 1,000 in both languages. Keep the prefix cache, which never returns a wrong answer.</div>
-  <p class="small mt">Stretch: keyed on the event, day, venue and ticket as well as the text, the cache hits 9.6% at 0.70 with no wrong answer in the sample.</p>
-  <aside class="notes"><p>"No" is a valid engineering answer and the lab checks for it. The stretch shows the condition under which a semantic cache becomes defensible: an extraction step that keys on the slots. That step can itself be wrong, which would need its own evaluation; a good capstone point.</p></aside>
+  <h2>Indented JSON spends a third more tokens and is cut at the answer cap</h2>
+  <table class="t">
+    <tr><th>Output style</th><th class="num">Tokens per action</th><th class="num">Actions valid</th></tr>
+    <tr class="hl"><td>Compact</td><td class="num">47</td><td class="num">98.5%</td></tr>
+    <tr><td>Indented</td><td class="num">62</td><td class="num">37.8%</td></tr>
+  </table>
+  <p class="small mt">Answer cap of 64 tokens. A grammar decides which tokens come next, not how many the request allows.</p>
+  <aside class="notes"><p>The booking system's examples were indented, so the integration asked for indented output. White space and new lines are tokens: decode time and money for nothing a machine reads. The cut actions never close their braces, with or without a grammar. Size the cap from the compact action's length distribution, with room above its longest values: 96 here.</p></aside>
+</section>
+
+<section class="slide" id="good-actions" data-lo="LO4">
+  <div class="kicker">Lab 2.4 · the settings</div>
+  <h2>Count good actions: parsed, complete and on time</h2>
+  <table class="t">
+    <tr><th>Setting</th><th class="num">Good actions</th><th class="num">Attainment</th></tr>
+    <tr><td>Format in the prompt only</td><td class="num">88.1%</td><td class="num">93.5%</td></tr>
+    <tr><td>Grammar, mask after the step</td><td class="num">78.4%</td><td class="num">82.9%</td></tr>
+    <tr><td>Schema per request</td><td class="num">37.0%</td><td class="num">57.9%</td></tr>
+    <tr class="hl"><td>Precomputed mask in overlap, schema per tenant, compact</td><td class="num">94.0%</td><td class="num">93.5%</td></tr>
+  </table>
+  <p class="small mt">Synthetic: the course simulator, 8 users, 240 requests on a rescheduled evening.</p>
+  <aside class="notes"><p>Goodput counts requests that met the latency objective; for actions, a fast answer that does not parse is not a success. Put the share of good actions next to goodput in the capstone whenever the service returns structured output. Of the 6% that are not good, 1.5% were cut at the cap of 64 tokens (the cap of 96 removes them) and the rest were valid but late on a busy evening.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO4">
   <div class="kicker">Checkpoint</div>
-  <h2>Will a higher threshold fix it?</h2>
+  <h2>Faster after the grammar, but not every action</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">The vendor answers the head of visitor digital services: "If wrong answers worry you, raise the threshold to 0.95." What does Lab 2.4's data say about that?</p>
+    <p class="lead">After the changes, actions are fast and on time, yet about 2 in 100 still fail to parse. The mask is precomputed and the schema is cached. What should the platform engineer check first?</p>
     <div class="opts">
-      <div class="opt" data-why="A higher threshold does remove hits, but the wrong ones are the most similar pairs and go last">It works: wrong answers fall to zero long before the hits do</div>
-      <div class="opt" data-ok>At 0.90 the remaining hits were all wrong; a higher threshold leaves few hits, mostly wrong</div>
-      <div class="opt" data-why="The language gap is real but not the reason: both languages miss the limit at every threshold">It works for English only</div>
-      <div class="opt" data-why="Masking keeps personal data out; it does not change whether the stored answer fits the new question">It works once personal data are masked</div>
+      <div class="opt" data-why="The grammar already prevents invalid tokens; a different backend enforces the same grammar">Switch to another grammar backend</div>
+      <div class="opt" data-ok>Whether those actions stopped at the answer cap before the object closed</div>
+      <div class="opt" data-why="The salt separates cache blocks; it does not change what the model writes">Add a cache salt for the booking actions</div>
+      <div class="opt" data-why="The mask cost is hidden already; overlap does not change the output">Turn the mask overlap off and on again</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Pairs that differ in one slot share almost every character, so they are the last to fall below any threshold.</div>
+    <div class="callout tip why"><b>Why.</b> A grammar constrains which token comes next, not how many are allowed; a finish reason of length means the cap cut the object.</div>
   </div>
-  <aside class="notes"><p>Answer: B. Ask what would change the answer: keying on the slots (the stretch), not the threshold.</p></aside>
+  <aside class="notes"><p>Answer: B. The finish reason of each request says why it stopped; AE-203 covers it for applications. Here the engine-side fix is the cap sized from the compact action's lengths.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
-  <aside class="notes"><p>AI tutor allowed for similarity measures. The lab runs on a laptop in seconds. Watch for participants who choose 0.90 because "the wrong rate per 1,000 is lowest": point them to the hit column and the wrong-among-hits column together.</p></aside>
+  <aside class="notes"><p>AI tutor allowed for how a grammar becomes a mask. All runs take a few seconds each. In task 3, push participants to write K_LIMIT before running: it is the arithmetic that predicts tomorrow's problem at a cap of 32.</p></aside>
 </section>
 
 <section class="slide" id="day-2-recap" data-lo="LO3 LO4">
   <div class="kicker">Day 2 · three things to keep</div>
-  <h2>Read the gauges, keep steps short, put what is stable first</h2>
+  <h2>Read the gauges, keep steps short, price what each request adds to a step</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-teal"><h4>Gauges before settings</h4><p class="small mb0">Queueing and preemption look alike in latency and need opposite fixes.</p></div>
     <div class="card c-cyan"><h4>Short steps</h4><p class="small mb0">Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.</p></div>
-    <div class="card c-coral"><h4>Stable first, salted</h4><p class="small mb0">TTFT p50 from 432 ms to 90 ms, no block across tenants, no semantic cache.</p></div>
+    <div class="card c-coral"><h4>Slots and masks</h4><p class="small mb0">Three rank-16 adapter slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.</p></div>
   </div>
-  <aside class="notes"><p>Ask each table which of today's four changes they would ship first. The prompt layout is the cheapest and the largest; the semantic cache is the one to refuse.</p></aside>
+  <aside class="notes"><p>Ask each table which of today's four changes they would ship first. Chunked prefill is the largest; the adapter slots are the one most often set wrong, because the defaults (one slot) look harmless until three tenants share a card.</p></aside>
 </section>
 
 <section class="slide dark" id="tomorrow-precision-and-models" data-lo="LO5">
   <div class="kicker">Next</div>
-  <h2>Tomorrow: fewer bits, a draft model and a smaller model, each against a quality floor</h2>
+  <h2>Tomorrow: fewer bits, a draft model and the card itself, each against a quality floor</h2>
   <ul class="bullets">
     <li>Keep the three diagnoses and the isolation test: the capstone report starts from them.</li>
     <li>Read the abstract of AWQ or LLM.int8() (in the sources).</li>
-    <li>Think of one question you would not trust a smaller model to answer in Arabic.</li>
+    <li>Compare the L40S and the L4 in data/accelerators.json: memory, bandwidth and operations per second.</li>
   </ul>
-  <aside class="notes"><p>Day 3 trades quality for capacity and measures it with intervals. The last bullet prepares the routing lab: questions about refunds and access are the ones a smaller model gets wrong.</p></aside>
+  <aside class="notes"><p>Day 3 trades quality for capacity and measures it with intervals, then asks which card to lease for next season. The last bullet prepares Session 4: most participants guess that the larger card is cheaper per request, and the answer depends on the spare card.</p></aside>
 </section>

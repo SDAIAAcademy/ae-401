@@ -7,9 +7,9 @@
   <h2>Four days on one service: predict, measure, fix, then design</h2>
   <div class="cols cols-4 gap-s">
     <div class="card c-teal"><h4>Day 1 · Model the cost</h4><p class="small mb0">Prefill, decode, cache arithmetic, goodput curves.</p></div>
-    <div class="card c-cyan"><h4>Day 2 · Inside the engine</h4><p class="small mb0">Three seeded faults, batching, chunking, caches.</p></div>
-    <div class="card c-coral"><h4>Day 3 · Cheaper tokens</h4><p class="small mb0">Precision, speculation, distillation, each re-evaluated.</p></div>
-    <div class="card c-purple"><h4>Day 4 · Over the day</h4><p class="small mb0">Disaggregation, routing, scaling, cost per success.</p></div>
+    <div class="card c-cyan"><h4>Day 2 · Inside the engine</h4><p class="small mb0">Three seeded faults, batching, chunking, adapters, constrained decoding.</p></div>
+    <div class="card c-coral"><h4>Day 3 · Cheaper tokens</h4><p class="small mb0">Precision and its kernels, speculation, the card, each re-evaluated.</p></div>
+    <div class="card c-purple"><h4>Day 4 · Several cards</h4><p class="small mb0">Disaggregation, routing, the waiting queue, one model on two cards.</p></div>
   </div>
   <p class="small mt">The capstone tunes the deployment you measure today until it meets its objectives at the lowest cost you can defend.</p>
   <aside class="notes"><p>Make the method explicit: every change in this course is predicted on paper first, then measured, then re-evaluated for quality in Arabic and English. A change that cannot be measured does not go into the capstone.</p></aside>
@@ -42,7 +42,7 @@
     <tr><td>Finance analyst</td><td>the node lease and the hosted-API quote</td></tr>
   </table>
   <p class="small mt">You are the inference engineer asked to fix it.</p>
-  <aside class="notes"><p>Each role returns: the evaluation lead on Day 3 when quality is at stake, the data protection officer on Day 2 for tenant isolation and personal data in caches, the finance analyst on Day 4 for cost. In the capstone defence the assessor may speak as any of them.</p></aside>
+  <aside class="notes"><p>Each role returns: the evaluation lead on Day 3 when quality is at stake, the data protection officer on Day 2 for tenant isolation in the cache, the finance analyst on Day 3 for the card leases. In the capstone defence the assessor may speak as any of them.</p></aside>
 </section>
 
 <section class="slide" id="objective-of-the-service" data-lo="LO2">
@@ -113,7 +113,7 @@ uv run jupyter lab</code></pre>
   <table class="t">
     <tr><th>Model</th><th class="num">Operations per token</th><th class="num">Bytes read per step (16-bit)</th><th class="num">Operations per byte</th></tr>
     <tr><td>Qwen3-8B (base)</td><td class="num">15.14 G</td><td class="num">16.40 GB</td><td class="num">0.92</td></tr>
-    <tr><td>Musamir-mini (1.7B student)</td><td class="num">3.42 G</td><td class="num">3.40 GB</td><td class="num">1.01</td></tr>
+    <tr><td>Qwen3-1.7B (smaller model)</td><td class="num">3.42 G</td><td class="num">3.40 GB</td><td class="num">1.01</td></tr>
   </table>
   <p class="small mt">Operations: 2 × (non-embedding parameters + the output head, hidden size × vocabulary). Bytes: every parameter, 2 bytes each.</p>
   <aside class="notes"><p>Numbers from Lab 1.1's run. The output head matters: 4,096 × 151,936 is 0.62 billion weights, almost a tenth of the work. The embedding is a lookup, not a multiply. Sources: Qwen3-8B model card and configuration on Hugging Face.</p></aside>
@@ -199,7 +199,7 @@ uv run jupyter lab</code></pre>
 #            = 2 * 36     * 8        * 128      * 2
 #            = 147,456 bytes = 144 KiB per token</code></pre>
   <p class="small mt">A 2,000-token conversation holds 0.29 GB of cache while it is served.</p>
-  <aside class="notes"><p>The cache exists so that decode does not recompute the whole prompt for every token. It is the price of fast decoding, paid in memory, per conversation, for as long as the conversation runs. Participants sized sequences per accelerator for a cluster in AE-307 (Day 4, capacity from first principles); keep the formula to a recap and spend the time on what is new here: the reserve, the block count the engine reports, and preemption when answers grow.</p></aside>
+  <aside class="notes"><p>The cache exists so that decode does not recompute the whole prompt for every token. It is the price of fast decoding, paid in memory, per conversation, for as long as the conversation runs. Participants sized sequences per accelerator for a cluster in AE-307 (capacity from first principles); keep the formula to a recap and spend the time on what is new here: the reserve, the block count the engine reports, and preemption when answers grow.</p></aside>
 </section>
 
 <section class="slide" id="grouped-query-attention" data-lo="LO1">
@@ -368,58 +368,7 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
     <tr class="hl"><td class="num">24</td><td class="num">28.19</td><td class="num">3.44</td><td class="num">19.05</td></tr>
   </table>
   <p class="small mt">Mean seconds per request, from the engine's own times in the simulator.</p>
-  <aside class="notes"><p>The client sees only the stream; the engine knows when a request was first scheduled. In production the same split comes from the engine's metrics (vllm:request_queue_time_seconds, vllm:request_prefill_time_seconds, vllm:request_decode_time_seconds) or from a profiler. This breakdown is the first tool of Day 2's diagnoses.</p></aside>
-</section>
-
-<section class="slide" id="photo-upload-dominates" data-lo="LO2 LO3">
-  <div class="kicker">Stage timings from the client's clock</div>
-  <h2>In the photo pilot, the upload takes 86% of the time to first token</h2>
-  <table class="t">
-    <tr><th>Stage of a photo question</th><th class="num">Median (s)</th><th class="num">Share</th></tr>
-    <tr><td>Phone prepares the photo</td><td class="num">0.00</td><td class="num">0%</td></tr>
-    <tr class="hl"><td>Upload</td><td class="num">3.85</td><td class="num">86%</td></tr>
-    <tr><td>Server decodes and resizes</td><td class="num">0.14</td><td class="num">3%</td></tr>
-    <tr><td>Queue</td><td class="num">0.11</td><td class="num">3%</td></tr>
-    <tr><td>Image encoding and prefill</td><td class="num">0.45</td><td class="num">9%</td></tr>
-  </table>
-  <p class="small mt">Time to first token: median 4.55 s, p90 8.21 s; 1% of photo questions meet 2.0 s. Synthetic: 3.4 MB median photo, 7 Mbit/s median uplink.</p>
-  <aside class="notes"><p>Musamir is piloting questions about a photo: a visitor photographs a sign or a printed programme and asks about it. The engine's metrics start when the decoded image reaches it, so its queue and prefill look healthy. Only a client-side trace (tap, upload finished, received, first token) shows the stages before; for a photo, the visitor's time to first token is those stages plus queue and prefill. Read the shares top down: the largest one decides where to work. Tuning the engine could save at most the 0.56 s it owns. Numbers: labs/_tools/stage_timings.py, seed 4011; the pilot model, the photo sizes and the network are synthetic course parameters.</p></aside>
-</section>
-
-<section class="slide" id="resize-on-the-phone" data-lo="LO2 LO3">
-  <div class="kicker">The fix, confirmed by a rerun</div>
-  <h2>The model keeps 1,024 pixels, so the phone should send only those</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li>The pilot model resizes every photo to 1,024 pixels on the long side; most of the 12 megapixels cross the network to be thrown away.</li>
-      <li>The app resizes and recompresses before upload: 3.4 MB becomes 0.24 MB.</li>
-      <li>The model receives an image of the same size, so its tokens and prefill do not change.</li>
-    </ul>
-    <table class="t small">
-      <tr><th>Median or share</th><th class="num">Before</th><th class="num">After</th></tr>
-      <tr><td>Phone prepares (s)</td><td class="num">0.00</td><td class="num">0.07</td></tr>
-      <tr class="hl"><td>Upload (s)</td><td class="num">3.85</td><td class="num">0.36</td></tr>
-      <tr><td>Server resizes (s)</td><td class="num">0.14</td><td class="num">0.01</td></tr>
-      <tr><td>TTFT p90 (s)</td><td class="num">8.21</td><td class="num">1.26</td></tr>
-      <tr><td>Meet 2.0 s</td><td class="num">1%</td><td class="num">100%</td></tr>
-    </table>
-  </div>
-  <aside class="notes"><p>Resizing on the server cannot help: the bytes have already crossed the network, and that stage is 3%. A faster network is not ours to buy for visitors. The phone's resampler and compression differ from the server's, so rerun the evaluation lead's photo evaluation in Arabic and English before switching; small Arabic print on signs is where a low compression quality hurts first. Re-encoding in the app is also where the photo's location metadata is dropped, which the data protection officer will ask about. Same script, same seed, same requests.</p></aside>
-</section>
-
-<section class="slide" id="same-table-other-decision" data-lo="LO2 LO3">
-  <div class="kicker">Your turn · a parallel case</div>
-  <h2>Athar's guides wait too: which stage do you work on?</h2>
-  <table class="t">
-    <tr><th>Stage of a photo question</th><th class="num">Median (s)</th><th class="num">Share</th></tr>
-    <tr><td>Phone prepares the photo</td><td class="num">0.08</td><td class="num">2%</td></tr>
-    <tr><td>Upload</td><td class="num">0.16</td><td class="num">5%</td></tr>
-    <tr><td>Server decodes and resizes</td><td class="num">0.01</td><td class="num">0%</td></tr>
-    <tr><td>Queue</td><td class="num">2.44</td><td class="num">80%</td></tr>
-    <tr><td>Image encoding and prefill</td><td class="num">0.45</td><td class="num">13%</td></tr>
-  </table>
-  <p class="small mt">Guides ask about artefact photos at the evening peak, over venue Wi-Fi; their app already sends 0.38 MB photos. TTFT p90 5.22 s; 10% meet 2.0 s.</p>
-  <aside class="notes"><p>Give the room one minute. Answer: the queue, at 80%, which is a capacity and admission problem for Day 2. Shrinking the photos further would save at most the 0.16 s of the upload. The same reading, a different decision: work on the stage with the largest share, then confirm by a rerun that it shrank. Script seed 4012.</p></aside>
+  <aside class="notes"><p>The client sees only the stream; the engine knows when a request was first scheduled. In production the same split comes from the engine's metrics (vllm:request_queue_time_seconds, vllm:request_prefill_time_seconds, vllm:request_decode_time_seconds) or from a profiler. This breakdown is the first tool of Day 2's diagnoses. Stages before the engine (upload, resizing on the device) are AE-206's subject; here the engine's own split is enough.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO2">

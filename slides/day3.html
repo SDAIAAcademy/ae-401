@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Day 3 trades quality for capacity, and measures the trade. Every change today has two numbers: what it buys in goodput, and what it costs on the Arabic and English evaluation set. Ask who brought a question they would not trust a smaller model to answer in Arabic; keep two of them on the board for Session 4.</p></aside>
+  <aside class="notes"><p>Day 3 trades quality for capacity, and measures the trade. Every change today has two numbers: what it buys in goodput, and what it costs on the Arabic and English evaluation set. Ask who compared the L40S with the L4 last night; write their guesses about cost per request on the board and come back to them in Session 4.</p></aside>
 </section>
 
 <section class="slide" id="where-day-2-left-us" data-lo="LO3 LO4">
@@ -11,23 +11,23 @@
     <div class="stat center"><div class="big">0%</div><div class="lbl">of those requests meet the objective in 16 bits</div></div>
   </div>
   <p class="small mt">Day 2 tripled the baseline's goodput. The memory is still full of weights.</p>
-  <aside class="notes"><p>The tuned engine of yesterday (cap, chunked prefill, stable-first prompt, salt) serves 0.49 good requests per second at 8 closed-loop users, three times the Day 1 knee. Played open loop against the first five minutes of the peak, every request misses: the queue grows without end. Today's levers change the number format and the model, not the scheduler.</p></aside>
+  <aside class="notes"><p>The tuned engine of yesterday (cap, chunked prefill, stable-first prompt, salt) serves 0.49 good requests per second at 8 closed-loop users, three times the Day 1 knee. Played open loop against the first five minutes of the peak, every request misses: the queue grows without end. Today's levers change the number format, the decoding and the card, not the scheduler.</p></aside>
 </section>
 
 <section class="slide" id="review-checkpoint" data-lo="LO4">
   <div class="kicker">Review</div>
-  <h2>Yesterday's caches, read again</h2>
+  <h2>Yesterday's adapter slots, read again</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">A colleague proposes to put the visitor's booking reference at the start of Musamir's prompt "so the cache can find the visitor's earlier turns faster". What happens to the prefix cache?</p>
+    <p class="lead">The platform engineer proposes slots of rank 64 "so that any future adapter loads", keeping three slots. The three adapters in use are rank 16. What does the change cost today?</p>
     <div class="opts">
-      <div class="opt" data-why="The salt separates tenants; it does nothing about a part that differs per visitor">It keeps working, because the salt isolates visitors</div>
-      <div class="opt" data-why="The history is reused only when everything before it matches; a per-visitor start breaks reuse of the shared parts for everyone">Reuse rises, because each visitor's history is found at once</div>
-      <div class="opt" data-why="Masking is a rule for the semantic cache; the prefix cache works on tokens and never returns stored answers">Nothing, as long as the reference is masked</div>
-      <div class="opt" data-ok>The shared instructions are no longer reused across visitors</div>
+      <div class="opt" data-why="Slots are reserved when the engine starts, at the largest rank allowed, whether a large adapter is loaded or not">Nothing until a rank-64 adapter is loaded</div>
+      <div class="opt" data-ok>About 333 more cache blocks reserved before any request runs</div>
+      <div class="opt" data-why="The engine starts with empty slots and loads adapters when requests name them">The engine refuses to start without a rank-64 adapter</div>
+      <div class="opt" data-why="Isolation comes from the adapter's identity in each block's hash, not from its rank">The isolation test fails because the ranks differ</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Each block's hash covers everything before it: a different first block makes every later block, including the 640 shared tokens, a miss.</div>
+    <div class="callout tip why"><b>Why.</b> Three slots of rank 64 take 1,048 MB against 262 MB at rank 16: 786 MB more, about 333 blocks of 2.36 MB.</div>
   </div>
-  <aside class="notes"><p>Answer: D. The visitor's own history would still be reused turn to turn, but only behind the reference; the base and tenant parts would be computed again for every visitor.</p></aside>
+  <aside class="notes"><p>Answer: B. 333 blocks are about 5,300 tokens, two or three long conversations, at the peak where the 16-bit cache is already short. The rule from Lab 2.3: size the slots for the adapters you serve, and revisit when one changes.</p></aside>
 </section>
 
 <section class="slide" id="two-numbers-per-change" data-lo="LO5">
@@ -85,6 +85,34 @@
   <aside class="notes"><p>Open loop matters here: arrivals do not slow down when the engine does, so 16-bit weights build a queue that never drains. 4-bit looks best. Ask the room whether to ship it before showing the next slide.</p></aside>
 </section>
 
+<section class="slide" id="kernel-paths" data-lo="LO5">
+  <div class="kicker">Inside the engine</div>
+  <h2>4-bit weights are unpacked to 16 bits; FP8 multiplies in 8 bits</h2>
+  <table class="t">
+    <tr><th>Format</th><th>Weights read per step</th><th>Matrix multiply on the L4</th><th>Extra work</th></tr>
+    <tr><td>BF16</td><td class="num">16.4 GB</td><td>16-bit, 121 TFLOPS</td><td>None</td></tr>
+    <tr class="hl"><td>FP8 weights and activations (W8A8)</td><td class="num">8.2 GB</td><td>8-bit, 242.5 TFLOPS</td><td>Scale the activations</td></tr>
+    <tr><td>4-bit weight-only (W4A16)</td><td class="num">4.3 GB</td><td>16-bit, 121 TFLOPS</td><td>Unpack every weight in the kernel</td></tr>
+  </table>
+  <p class="small mt">A step with few tokens reads weights (memory-bound); a step with a prefill chunk multiplies (compute-bound). The two formats win different steps.</p>
+  <aside class="notes"><p>AWQ and GPTQ checkpoints are weight-only: the engine's mixed-precision kernels unpack 4-bit weights and their group scales to 16 bits inside the multiply, so the arithmetic runs at the 16-bit rate. FP8 on Ada-generation cards such as the L4 uses the FP8 tensor cores for the multiply itself. The simulator charges 15% extra compute for unpacking 4-bit weights; that figure is a teaching assumption stated in labs/README.md. Sources: vLLM quantization page; AWQ (Lin et al., 2023).</p></aside>
+</section>
+
+<section class="slide" id="format-crossover" data-lo="LO5">
+  <div class="kicker">Lab 3.1 · task 3</div>
+  <h2>Above 107 tokens per step, 4-bit weights are slower than FP8</h2>
+  <table class="t">
+    <tr><th class="num">Tokens in the step</th><th class="num">BF16</th><th class="num">FP8</th><th class="num">4-bit</th></tr>
+    <tr><td class="num">16</td><td class="num">72 ms</td><td class="num">38 ms</td><td class="num">22 ms</td></tr>
+    <tr><td class="num">64</td><td class="num">72 ms</td><td class="num">38 ms</td><td class="num">25 ms</td></tr>
+    <tr class="hl"><td class="num">107</td><td class="num">72 ms</td><td class="num">38 ms</td><td class="num">38 ms</td></tr>
+    <tr><td class="num">256</td><td class="num">76 ms</td><td class="num">40 ms</td><td class="num">86 ms</td></tr>
+    <tr><td class="num">1,024</td><td class="num">295 ms</td><td class="num">149 ms</td><td class="num">338 ms</td></tr>
+  </table>
+  <p class="small mt">Step time from the course's step model on one L4. The Day 2 budget puts up to 1,024 tokens in a step.</p>
+  <aside class="notes"><p>Read the table by columns. 4-bit wins while the step only reads weights; once the step carries enough prompt tokens to be compute-bound, 4-bit pays the 16-bit rate plus unpacking, and FP8 pays half the 16-bit rate. At the evening peak 4-bit still served more requests (the peak table), because its larger cache and shorter decode steps outweighed slower prefill chunks. On a prefill-heavy service, such as the summaries of Session 4, the answer flips.</p></aside>
+</section>
+
 <section class="slide" id="quality-by-language" data-lo="LO5">
   <div class="kicker">Lab 3.1 · tasks 3 and 4</div>
   <h2>4-bit weights lose seven points in Arabic and almost none in English</h2>
@@ -107,7 +135,7 @@
     <tr class="hl"><td>FP8 weights, BF16 cache</td><td class="num">8.2 GB</td><td class="num">5,001</td><td class="num">82%</td><td class="num">0.757</td><td class="num">0.837</td></tr>
     <tr><td>INT4 weights, BF16 cache</td><td class="num">4.3 GB</td><td class="num">6,635</td><td class="num">96%</td><td class="num">0.693</td><td class="num">0.833</td></tr>
   </table>
-  <p class="small mt">Labs 3.2 to 3.4 add rows. The capstone's design document starts from this table.</p>
+  <p class="small mt">Labs 3.2 and 3.3 add rows, and Lab 3.4 a column for the card. The capstone's design document starts from this table.</p>
   <aside class="notes"><p>Insist that every row has both kinds of numbers. A row without quality is a benchmark, not a decision.</p></aside>
 </section>
 
@@ -260,7 +288,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
   <h2>Not one recorded answer changed; the rule is about load</h2>
   <div class="cols cols-2 gap-s">
     <div class="stat center"><div class="big">0 of 600</div><div class="lbl">items answered differently with speculation</div></div>
-    <div class="card c-teal"><h4>Rule</h4><p class="small mb0">On in the quiet hours, off at the evening peak. Day 4's scaling policy can switch it by hour.</p></div>
+    <div class="card c-teal"><h4>Rule</h4><p class="small mb0">On in the quiet hours, off at the evening peak. A schedule by hour can switch it.</p></div>
   </div>
   <aside class="notes"><p>Exactness is a property of the algorithm, but checking it on the evaluation set checks the deployment: a wrong sampling setting or a bug in the engine would show here. Speculation is the only change today with no quality cost; its cost is memory.</p></aside>
 </section>
@@ -289,106 +317,147 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
 
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" id="musamir-mini" data-lo="LO5">
-  <div class="kicker">Distillation</div>
-  <h2>Musamir-mini is a 1.7B model trained on the base model's answers</h2>
-  <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>Cheaper</h4><p class="small mb0">1,171 output tokens a second on one L4 while meeting the objective, against 441 for the base.</p></div>
-    <div class="card c-coral"><h4>Worse alone</h4><p class="small mb0">Arabic 0.583, English 0.703: under both floors by far.</p></div>
-  </div>
-  <p class="small mt">Musamir-mini is part of the case: Qwen3-1.7B distilled on the authority's traffic. Its outcomes are synthetic.</p>
-  <aside class="notes"><p>Distillation trains a small student on a large teacher's outputs (Hinton et al., 2015, arXiv 1503.02531). The student matches the teacher on what it saw a lot of and falls behind on the rest. The data team's traffic is mostly English, which is why Arabic falls further: 16 points against 13.</p></aside>
+<section class="slide" id="next-season" data-lo="LO5">
+  <div class="kicker">The question of the afternoon</div>
+  <h2>Next season brings three times today's peak: which card, and how many?</h2>
+  <table class="t">
+    <tr><th>Card</th><th class="num">Memory</th><th class="num">Bandwidth</th><th class="num">16-bit dense</th><th class="num">FP8 dense</th><th class="num">SAR per hour</th></tr>
+    <tr><td>T4</td><td class="num">16 GB</td><td class="num">320 GB/s</td><td class="num">65 TFLOPS</td><td class="num">none</td><td class="num">2.30</td></tr>
+    <tr><td>L4</td><td class="num">24 GB</td><td class="num">300 GB/s</td><td class="num">121 TFLOPS</td><td class="num">242.5 TFLOPS</td><td class="num">4.10</td></tr>
+    <tr><td>L40S</td><td class="num">48 GB</td><td class="num">864 GB/s</td><td class="num">362 TFLOPS</td><td class="num">733 TFLOPS</td><td class="num">9.50</td></tr>
+  </table>
+  <p class="small mt">Figures from the vendor's sheets (dense, without sparsity). Leases are the case's fictional prices plus 0.90 SAR of node share per card.</p>
+  <aside class="notes"><p>Today's busiest hour brings 7,656 requests, about 2.1 per second; next season's plan is 6.4 per second. The T4 is the card the authority already owns in a back office. The L40S has no NVLink, which matters on Day 4. The method of the session: fit first, then capacity at the objective from the step model, then price per request, then one simulator run to bracket the prediction. Sources: NVIDIA's L4, T4 and L40S pages.</p></aside>
 </section>
 
-<section class="slide" id="easy-requests" data-lo="LO5">
+<section class="slide" id="fit-first" data-lo="LO5">
   <div class="kicker">Lab 3.4 · task 1</div>
-  <h2>On easy requests the mini model is as good as the base</h2>
+  <h2>Fit comes first: on the T4 only 4-bit weights fit, and they fail the Arabic floor</h2>
   <table class="t">
-    <tr><th>Difficulty score</th><th class="num">Mini</th><th class="num">Base (8-bit)</th></tr>
-    <tr><td>0.0 to 0.2</td><td class="num">0.96</td><td class="num">0.96</td></tr>
-    <tr><td>0.2 to 0.4</td><td class="num">0.93</td><td class="num">0.94</td></tr>
-    <tr><td>0.4 to 0.6</td><td class="num">0.73</td><td class="num">0.85</td></tr>
-    <tr><td>0.6 to 0.8</td><td class="num">0.40</td><td class="num">0.68</td></tr>
-    <tr><td>0.8 to 1.0</td><td class="num">0.19</td><td class="num">0.50</td></tr>
+    <tr><th>Card, weights</th><th class="num">Weights</th><th class="num">Cache blocks</th><th>Servable</th></tr>
+    <tr><td>T4, 16-bit</td><td class="num">16.4 GB</td><td class="num">0</td><td>Does not fit</td></tr>
+    <tr><td>T4, 4-bit</td><td class="num">4.3 GB</td><td class="num">3,583</td><td>Arabic 0.693 &lt; 0.73</td></tr>
+    <tr><td>L4, 8-bit</td><td class="num">8.2 GB</td><td class="num">10,002</td><td>Yes</td></tr>
+    <tr class="hl"><td>L40S, 8-bit</td><td class="num">8.2 GB</td><td class="num">28,313</td><td>Yes</td></tr>
   </table>
-  <p class="small mt">Share correct by the supplied classifier's score, both languages. Synthetic.</p>
-  <aside class="notes"><p>Gate directions and opening hours are easy; refunds, access rights and long event terms are hard. The classifier is supplied: building one is outside this course. Its quality is the router's quality, which is why task 2 sweeps it on the evaluation set.</p></aside>
+  <p class="small mt">The T4 has no FP8 or BF16 tensor cores, so the 8-bit path of Session 1 is not available on it.</p>
+  <aside class="notes"><p>Two filters before any speed: does the model fit with room for a cache, and does the format the card can run pass both quality floors? The T4 fails both ways. The L40S in 8 bits keeps almost three times the L4's cache, because the weights take the same 8.2 GB on both and the rest of the 48 GB is cache.</p></aside>
 </section>
 
-<section class="slide" id="route-sweep" data-lo="LO5">
-  <div class="kicker">Lab 3.4 · tasks 2 and 3</div>
-  <h2>Up to half the requests can go to the mini model before Arabic breaks the floor</h2>
+<section class="slide" id="decode-capacity" data-lo="LO5">
+  <div class="kicker">Lab 3.4 · task 2</div>
+  <h2>Decode capacity: the largest batch that fits the cache and keeps a step under 100 ms</h2>
   <table class="t">
-    <tr><th class="num">Threshold</th><th class="num">Sent to mini</th><th class="num">Arabic</th><th class="num">English</th><th class="num">SAR per million tokens</th></tr>
-    <tr><td class="num">0.2</td><td class="num">15%</td><td class="num">0.740</td><td class="num">0.833</td><td class="num">2.34</td></tr>
-    <tr class="hl"><td class="num">0.4</td><td class="num">36%</td><td class="num">0.737</td><td class="num">0.833</td><td class="num">2.00</td></tr>
-    <tr><td class="num">0.5</td><td class="num">50%</td><td class="num">0.733</td><td class="num">0.830</td><td class="num">1.78</td></tr>
-    <tr><td class="num">0.6</td><td class="num">62%</td><td class="num">0.690</td><td class="num">0.820</td><td class="num">1.58</td></tr>
+    <tr><th>Card, weights</th><th class="num">Batch</th><th class="num">Step</th><th class="num">Output tokens/s</th><th class="num">Per SAR-hour</th></tr>
+    <tr><td>L4, 16-bit</td><td class="num">11</td><td class="num">88 ms</td><td class="num">126</td><td class="num">31</td></tr>
+    <tr><td>L4, 8-bit</td><td class="num">73</td><td class="num">91 ms</td><td class="num">805</td><td class="num">196</td></tr>
+    <tr><td>L40S, 16-bit</td><td class="num">77</td><td class="num">67 ms</td><td class="num">1,143</td><td class="num">120</td></tr>
+    <tr class="hl"><td>L40S, 8-bit</td><td class="num">206</td><td class="num">74 ms</td><td class="num">2,781</td><td class="num">293</td></tr>
   </table>
-  <p class="small mt">Base alone: 2.58 SAR per million output tokens; mini alone: 0.97. Case prices, synthetic capacities.</p>
-  <aside class="notes"><p>Cost per million output tokens = card and node share per hour divided by the tokens produced per hour while meeting the objective. It assumes each card runs at that load all the time; Day 4 replaces it with the cost of a successful request over the whole day.</p></aside>
+  <p class="small mt">A chat sequence holds about 2,180 tokens. Both 8-bit batches are limited by the cache, not by the 100 ms step.</p>
+  <aside class="notes"><p>The objective allows 150 ms per output token; 100 ms leaves room for the prefill chunks that share each step. Each step reads the weights once for the whole batch, so the batch the cache allows decides how many tokens each weight read buys. That is why the L40S is 1.5 times the L4 per SAR-hour in 8 bits, while its price is 2.3 times.</p></aside>
 </section>
 
-<section class="slide" id="choose-with-margin" data-lo="LO5">
-  <div class="kicker">Lab 3.4 · task 4</div>
-  <h2>0.5 holds the floor by 0.3 points; 0.4 keeps a margin worth having</h2>
-  <ul class="bullets">
-    <li>At 0.5, Arabic is 0.733 against 0.73: inside the noise of 300 items.</li>
-    <li>At 0.4, Arabic is 0.737, 36% of requests go to mini, the cost falls by 22%.</li>
-    <li>The classifier was tuned on this set: on new traffic, expect the margin to shrink.</li>
-  </ul>
-  <aside class="notes"><p>The lab accepts any threshold that holds both floors; the solution chooses 0.4 and says why. If a table chooses 0.5, ask them what they would monitor in production to know when the router has drifted under the floor.</p></aside>
-</section>
-
-<section class="slide" id="decision-page" data-lo="LO5">
-  <div class="kicker">Lab 3.4 · task 5</div>
-  <h2>The one-page decision: what to serve, the evidence, what the Director accepts</h2>
-  <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Decision</h4><p class="small mb0">8-bit weights and cache; route under 0.4 to mini; speculation off at the peak.</p></div>
-    <div class="card c-cyan"><h4>Evidence</h4><p class="small mb0">The serving table: memory, goodput, scores with intervals, cost per million tokens.</p></div>
-    <div class="card c-coral"><h4>To accept</h4><p class="small mb0">Long Arabic documents lose five points; the Arabic margin is under one point.</p></div>
+<section class="slide" id="prefill-capacity" data-lo="LO5">
+  <div class="kicker">Lab 3.4 · task 2</div>
+  <h2>Prefill is limited by operations, and the L40S has three times the L4's</h2>
+  <div class="cols cols-2 gap-m">
+    <div class="stat center"><div class="big">6,836</div><div class="lbl">prompt tokens per second, L4 in 8 bits</div></div>
+    <div class="stat center"><div class="big">20,112</div><div class="lbl">prompt tokens per second, L40S in 8 bits</div></div>
   </div>
-  <aside class="notes"><p>The page is written by the lab from the participant's own numbers. It is the first draft of the capstone's decision page; Day 4 adds the topology, the day's replay and the cost per successful request.</p></aside>
+  <p class="small mt">A step of 2,048 prompt tokens: 0.30 s on the L4 and 0.10 s on the L40S, both bound by the matrix units.</p>
+  <aside class="notes"><p>Recall Day 1: prefill of a long prompt is compute-bound and decode is memory-bound. Per SAR-hour the prefill rates are 1,667 and 2,117 tokens per second, closer than decode, because the L40S's advantage in operations (3.0 times) is close to its price ratio (2.3 times). The cache advantage does not help prefill.</p></aside>
+</section>
+
+<section class="slide" id="by-workload" data-lo="LO5">
+  <div class="kicker">Lab 3.4 · task 3</div>
+  <h2>Per request, the L40S costs less on both workloads at full use</h2>
+  <table class="t">
+    <tr><th>Card, weights</th><th class="num">Chat (req/s)</th><th class="num">SAR per 1,000 chat</th><th class="num">Summaries (req/s)</th><th class="num">SAR per 1,000 summaries</th></tr>
+    <tr><td>L4, 16-bit</td><td class="num">0.67</td><td class="num">1.70</td><td class="num">0.27</td><td class="num">4.25</td></tr>
+    <tr><td>L4, 8-bit</td><td class="num">3.31</td><td class="num">0.34</td><td class="num">0.84</td><td class="num">1.35</td></tr>
+    <tr><td>L40S, 16-bit</td><td class="num">4.77</td><td class="num">0.55</td><td class="num">1.23</td><td class="num">2.14</td></tr>
+    <tr class="hl"><td>L40S, 8-bit</td><td class="num">10.82</td><td class="num">0.24</td><td class="num">1.02</td><td class="num">1.02</td></tr>
+  </table>
+  <p class="small mt">Chat: 680 prompt tokens computed after reuse, 163 output. Summaries: 6,000 prompt tokens never reused, 250 output. One request = its prefill time plus its decode time.</p>
+  <aside class="notes"><p>"At full use" is the catch: a card costs its lease whether it is busy or not. Today's peak of 2.1 requests per second does not fill one L40S. The summaries service is planned, not running; its profile is the case's assumption. The model is simple on purpose: prefill and decode share each step in a real engine, which is why task 4 brackets the prediction with the simulator.</p></aside>
+</section>
+
+<section class="slide" id="bracket-prediction" data-lo="LO5">
+  <div class="kicker">Lab 3.4 · task 4</div>
+  <h2>The simulator holds the objective at 80% of the prediction and fails at 150%</h2>
+  <table class="t">
+    <tr><th>Replayed load on one L4, 8-bit, cap 73</th><th class="num">Attainment</th><th class="num">TTFT p90</th></tr>
+    <tr class="hl"><td>80% of the predicted 3.31 requests/s</td><td class="num">100%</td><td class="num">0.43 s</td></tr>
+    <tr><td>150% of the prediction</td><td class="num">50.4%</td><td class="num">5.7 s</td></tr>
+  </table>
+  <p class="small mt">Two minutes of the evening peak, replayed faster. The knee sits between the prediction and 150% of it.</p>
+  <aside class="notes"><p>A prediction is a claim until a run supports it. The prediction is conservative: the 100 ms step limit keeps a margin and prefix reuse shortens some prefills. Planning at 80% of a conservative prediction leaves a margin that is the spare capacity for a bad evening; say so in the design document rather than claiming the knee exactly.</p></aside>
+</section>
+
+<section class="slide" id="spare-card" data-lo="LO5">
+  <div class="kicker">Lab 3.4 · task 5</div>
+  <h2>Without a spare card one L40S is cheapest; with one spare, four L4s are</h2>
+  <table class="t">
+    <tr><th>Card, 8-bit</th><th class="num">Cards at 80%</th><th class="num">SAR per hour</th><th class="num">With one spare</th><th class="num">SAR per hour</th></tr>
+    <tr><td>L4</td><td class="num">3</td><td class="num">12.30</td><td class="num">4</td><td class="num">16.40</td></tr>
+    <tr><td>L40S</td><td class="num">1</td><td class="num">9.50</td><td class="num">2</td><td class="num">19.00</td></tr>
+  </table>
+  <p class="small mt">Next season's peak: 6.4 requests per second. A spare is a whole card, so smaller cards cost less to protect.</p>
+  <aside class="notes"><p>The head of visitor digital services asked what one card failure at the peak would do. With one L40S and no spare, the answer is: everything stops. With three L4s and no spare, two thirds of capacity remain. Which to buy is her decision; the engineer's job is to put both rows in front of her with the condition that would change the answer: if the summaries service launches, the L40S's prefill rate matters more.</p></aside>
+</section>
+
+<section class="slide" id="card-method" data-lo="LO5">
+  <div class="kicker">The method</div>
+  <h2>Choose a card in four steps, then bracket the result with a run</h2>
+  <div class="flow">
+    <div class="step"><b>Fit</b><span>weights, cache, formats the card runs</span></div>
+    <div class="step"><b>Quality</b><span>the format passes both floors</span></div>
+    <div class="step"><b>Capacity</b><span>prefill and decode at the objective</span></div>
+    <div class="step"><b>Price</b><span>per request, then cards for the peak with a spare</span></div>
+  </div>
+  <p class="small mt">AE-312 turns this capacity into a cost over a whole day and compares it with a hosted quote.</p>
+  <aside class="notes"><p>The same four steps work for a card that is not on the list: read its sheet, compute the cache and the two rates, price it. The capstone asks for this table for the card you choose and one you reject.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO5">
   <div class="kicker">Checkpoint</div>
-  <h2>What breaks first?</h2>
+  <h2>The bigger card per request</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">Finance asks for a threshold of 0.6 to cut cost further: 62% of requests to the mini model, English 0.820, Arabic 0.690. What do you answer?</p>
+    <p class="lead">Finance reads the table: one L40S in 8 bits costs 0.24 SAR per 1,000 chat requests against 0.34 for the L4, so "lease L40S cards for every service from now on". What is missing from the argument?</p>
     <div class="opts">
-      <div class="opt" data-why="English passing does not cover Arabic; the floors are per language">Accept: English still passes its floor</div>
-      <div class="opt" data-ok>Refuse: Arabic falls under its floor; 0.4 is the largest saving that holds both with a margin</div>
-      <div class="opt" data-why="The mini model alone is far under both floors; routing exists because it cannot serve everything">Go further and send everything to the mini model</div>
-      <div class="opt" data-why="Quantising the mini model changes its cost, not the base's quality on the hard requests now routed away">Accept, and recover quality by quantising the mini model</div>
+      <div class="opt" data-why="The per-request figures already include the lease and the node share">The node's share of the cost per card</div>
+      <div class="opt" data-ok>Both figures assume the card is full; a service with little traffic pays the whole lease</div>
+      <div class="opt" data-why="The L40S has FP8 tensor cores; the 8-bit format runs on it">Whether the 8-bit format runs on the L40S</div>
+      <div class="opt" data-why="The quality floors depend on the format, not on the card; 8-bit passes both on either card">A new quality evaluation for the L40S</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Between 0.5 and 0.6 the router starts sending Arabic requests the mini model gets wrong; the Arabic score falls 4.3 points while English falls 1.</div>
+    <div class="callout tip why"><b>Why.</b> At today's 2.1 requests per second one L40S is a fifth busy; the cost per request is the lease divided by the requests actually served.</div>
   </div>
-  <aside class="notes"><p>Answer: B. This is the conversation the capstone panel will have with them: a cost request answered with the evidence and the floor.</p></aside>
+  <aside class="notes"><p>Answer: B. 2.1 out of a predicted 10.8 is about 19%. Ask what the per-request cost of the L40S is at today's peak: 9.50 SAR per hour over 7,656 requests, about 1.24 SAR per 1,000, worse than the L4's.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
-  <aside class="notes"><p>AI tutor allowed for the plot and the wording of the page, not the threshold. Task 3 runs two capacity measurements of about thirty seconds each. Read three decision pages aloud at the end of the lab if time allows.</p></aside>
+  <aside class="notes"><p>AI tutor allowed for reading the sheets. Task 2 is the heart: insist that participants say why the 8-bit batches stop where they do (the cache). The two simulator runs in task 4 take about a minute together on a laptop. Read two DECISION entries aloud; the good ones state the spare policy.</p></aside>
 </section>
 
 <section class="slide" id="day-3-recap" data-lo="LO4 LO5">
   <div class="kicker">Day 3 · three things to keep</div>
-  <h2>Measure quality per language, pair the comparison, name what is accepted</h2>
+  <h2>Measure quality per language, pair the comparison, fill the card's batch</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-teal"><h4>Per language</h4><p class="small mb0">4-bit weights pass in English and fail in Arabic. An average would have shipped them.</p></div>
     <div class="card c-cyan"><h4>Paired</h4><p class="small mb0">The cache's long-context loss is real on the same items and invisible in two separate intervals.</p></div>
-    <div class="card c-coral"><h4>Memory is the currency</h4><p class="small mb0">Weights, cache precision and the draft model all trade in the same 24 GB.</p></div>
+    <div class="card c-coral"><h4>Memory is the currency</h4><p class="small mb0">Weights, cache precision and the draft model trade in the same 24 GB; a larger card pays only when traffic fills its batch.</p></div>
   </div>
   <aside class="notes"><p>Ask each table for the row of the serving table they would defend to the head of visitor digital services, and the one thing she must accept with it.</p></aside>
 </section>
 
 <section class="slide dark" id="tomorrow-topology" data-lo="LO6">
   <div class="kicker">Next</div>
-  <h2>Tomorrow: the whole day, several cards, and the cost of a successful request</h2>
+  <h2>Tomorrow: several cards, the router, the queue and the tail</h2>
   <ul class="bullets">
-    <li>Bring your serving table and your decision page: the capstone starts from them.</li>
+    <li>Bring your serving table and your card plan: the capstone starts from them.</li>
     <li>Read the abstract of DistServe or Splitwise (in the sources).</li>
-    <li>Look at the daily demand file: when is the quietest hour, and how quiet?</li>
+    <li>Little's law says L = λW. At today's peak, what are λ and W for Musamir, and what is L?</li>
   </ul>
-  <aside class="notes"><p>Day 4 asks how many cards, arranged how, scaled when, and at what cost against the hosted quote. The last bullet prepares the scaling lab.</p></aside>
+  <aside class="notes"><p>Day 4 asks how to arrange two or more cards: split prefill from decode, route between replicas, order the queue, or split one model across two cards. The last bullet prepares Session 3: in the first two minutes of the peak, about 1.9 requests per second times about 9 s per request gives about 17 requests inside the engine.</p></aside>
 </section>

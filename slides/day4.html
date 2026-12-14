@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>The last teaching day leaves the single card. Four questions, one per session: split the phases or not, which replica gets a request, how many replicas when, and whether Liwan should run any of this itself. The last answer surprises most rooms; do not give it away in the opening.</p></aside>
+  <aside class="notes"><p>The last teaching day leaves the single card. Four questions, one per session: split the phases or not, which replica gets a request, in what order the waiting queue runs, and whether one model should span two cards. The answers depend on measurements the room makes today; do not give them away in the opening.</p></aside>
 </section>
 
 <section class="slide" id="where-day-3-left-us" data-lo="LO5">
@@ -8,10 +8,10 @@
   <div class="cols cols-3 gap-s">
     <div class="stat center"><div class="big">100%</div><div class="lbl">attainment, 8-bit weights and cache, first five minutes of the peak</div></div>
     <div class="stat center"><div class="big">2.5</div><div class="lbl">good requests per second one replica sustains</div></div>
-    <div class="stat center"><div class="big">0.737</div><div class="lbl">Arabic score with routing at 0.4, floor 0.73</div></div>
+    <div class="stat center"><div class="big">3 + 1</div><div class="lbl">L4 cards in 8 bits for next season's peak, with one spare</div></div>
   </div>
-  <p class="small mt">Today: a whole day, a festival's closing night, several cards, and the bill.</p>
-  <aside class="notes"><p>Five minutes of a usual peak is not a closing night, and one card has no spare for a failure. The capacity of 2.5 good requests per second comes from the 48-user run of Day 3's engine; Lab 4.3 measures it again.</p></aside>
+  <p class="small mt">Today: a festival's closing night, several cards, the waiting queue and the tail.</p>
+  <aside class="notes"><p>Five minutes of a usual peak is not a closing night, and one card has no spare for a failure. The capacity of 2.5 good requests per second comes from the 48-user run of Day 3's engine; Lab 4.3 finds the knee of one card in open loop, and Lab 3.4's plan is the starting point for Session 4.</p></aside>
 </section>
 
 <section class="slide" id="review-checkpoint" data-lo="LO5">
@@ -111,6 +111,17 @@
 
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
+<section class="slide" id="block-hash-recall" data-lo="LO6">
+  <div class="kicker">Recall: the engine's prefix cache</div>
+  <h2>A replica reuses a block only if every token before it, and its salt or adapter, match</h2>
+  <ul class="bullets">
+    <li>Each full block of 16 tokens is hashed with the hash of the block before it and extra keys: the cache salt, the adapter.</li>
+    <li>The stable-first layout (AE-312) puts the shared instructions in the first blocks; a conversation's history follows.</li>
+    <li>Each replica holds its own blocks: a history computed on one is a miss on another.</li>
+  </ul>
+  <aside class="notes"><p>One slide, no more: the layout was AE-312's work and the adapter keys were Lab 2.3's. What matters for routing is the last bullet. Source: vLLM design page on prefix caching.</p></aside>
+</section>
+
 <section class="slide" id="where-it-lands" data-lo="LO6">
   <div class="kicker">Routing</div>
   <h2>Round robin sends a conversation's next turn to a replica that has not seen it</h2>
@@ -119,7 +130,7 @@
     <li>A prefix-aware router sends each turn where its prefix is cached.</li>
     <li>Affinity piles bursts on one replica unless the router also watches load.</li>
   </ul>
-  <p class="small mt">Recap from AE-307, Day 4: inference-aware gateways. Here the question is narrower: what affinity does to one tenant's night and to the tail of the objective.</p>
+  <p class="small mt">Recap from AE-307: inference-aware gateways. Here the question is narrower: what affinity does to one tenant's night and to the tail of the objective.</p>
   <aside class="notes"><p>Participants compared round robin with queue- and prefix-aware pickers at the gateway in AE-307; do not teach the gateway again. Production routers that are prefix-aware exist in several open-source serving stacks; the design is always a cache score traded against a load score. The lab writes the simplest version: a hash of the conversation, and a load limit, and adds what AE-307 did not: the hot spot of routing by tenant and the per-request objective as the judge.</p></aside>
 </section>
 
@@ -184,169 +195,258 @@
 
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" id="closing-day" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · task 1</div>
-  <h2>The closing day: 160,000 requests, from 0.3 to 11 per second</h2>
-  <figure class="figure">
-    <img src="../assets/d4-closing-day.svg" alt="Requests per second over the 24 hours of the closing day: near 0.3 at night, rising through the morning, about 2 to 3 in the afternoon, and peaking near 11 per second in the evening, against one replica's 2.25 requests per second at 90% of capacity">
-    <figcaption>Four times a usual day, minute by minute. Synthetic demand.</figcaption>
-  </figure>
-  <aside class="notes"><p>One replica at 90% of its 2.5 good requests per second carries the night alone and needs help from mid-morning. Five replicas carry the peak. The question is what to run between. AE-307 (Day 3) already showed why processor load is the wrong signal and what scale to zero costs; today's step is to choose between two serving signals, request rate and queue length, judged by the per-request objective and priced in SAR.</p></aside>
+<section class="slide" id="littles-law" data-lo="LO6">
+  <div class="kicker">Queueing</div>
+  <h2>Little's law: requests inside equal arrival rate times time inside</h2>
+  <div class="cols cols-2 gap-m">
+    <div>
+      <ul class="bullets">
+        <li>L = λW holds for any stable system, whatever the order of service.</li>
+        <li>The engine log gives L: running plus waiting, averaged over time.</li>
+        <li>The client table gives λ and W: arrivals per second, and each request's end-to-end time.</li>
+      </ul>
+    </div>
+    <div class="callout tip"><b>Lab 4.3 · task 1:</b> L = 21.2 from the engine log; λW = 20.4 from the client. One L4 in 8 bits, cap 32, the peak at 1.15 times its speed.</div>
+  </div>
+  <aside class="notes"><p>Little (1961). The law is a check on your instruments: if the engine's L is much smaller than the client's λW, requests spend time somewhere the engine cannot see, such as a gateway queue or a load generator that cannot keep up. The two must agree for the same boundary. With the log sampled at each step, the mean must be weighted by the time between samples; an unweighted mean over-counts busy moments.</p></aside>
 </section>
 
-<section class="slide" id="two-signals" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · tasks 2 and 3</div>
-  <h2>Scaling on the request rate costs 41% of five cards all day</h2>
-  <table class="t">
-    <tr><th>Policy, at least 1 replica, 4-minute cold start</th><th class="num">Replica-hours</th><th class="num">SAR</th><th class="num">Worst hour</th></tr>
-    <tr><td>Five replicas all day</td><td class="num">120.0</td><td class="num">492</td><td class="num">100%</td></tr>
-    <tr class="hl"><td>Request rate, at 50% of capacity</td><td class="num">49.6</td><td class="num">203</td><td class="num">99.8%</td></tr>
-    <tr><td>Queue over 20, down after 10 quiet minutes</td><td class="num">50.5</td><td class="num">207</td><td class="num">96.8%</td></tr>
-  </table>
-  <p class="small mt">The course's scaling simulator, a fluid model calibrated from the capacity runs.</p>
-  <aside class="notes"><p>The rate signal starts replicas while there is still room; the queue signal acts once visitors already wait, then keeps adding while its first replicas start, and overshoots. In vLLM terms the rate is requests per second at the router, the queue is vllm:num_requests_waiting.</p></aside>
+<section class="slide" id="the-knee" data-lo="LO6">
+  <div class="kicker">Lab 4.3 · task 2</div>
+  <h2>Waiting stays near zero, then 13% more load multiplies it by ten</h2>
+  <img src="../assets/d4-queue-knee.svg" alt="Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective.">
+  <p class="small mt">Two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic: the course simulator.</p>
+  <aside class="notes"><p>At 1.15 times the speed the 90th percentile of waiting is 0.21 s; at 1.3 it is 2.16 s, past the objective on its own. A team that sizes for the average load and plans to "add a card when it gets slow" adds it after the visitors have waited. This is why the card plan of Lab 3.4 used 80% of capacity, not 100%.</p></aside>
 </section>
 
-<section class="slide" id="cold-start" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · task 4</div>
-  <h2>An 8-minute cold start breaks the queue signal, not the rate signal</h2>
-  <table class="t">
-    <tr><th>Signal</th><th class="num">Cold 2 min</th><th class="num">Cold 4 min</th><th class="num">Cold 8 min</th></tr>
-    <tr><td>Request rate, worst hour</td><td class="num">100%</td><td class="num">99.8%</td><td class="num">99.6%</td></tr>
-    <tr><td>Queue, worst hour</td><td class="num">97.9%</td><td class="num">96.8%</td><td class="num">88.5%</td></tr>
-  </table>
-  <p class="small mt">At least one replica. A second minimum replica adds 12.5 replica-hours and changes little.</p>
-  <aside class="notes"><p>Cold start is the machine, the engine, the weights from disk or network, the warm-up. Plan for the slow case: the day the weights come over a congested link is the day the policy must still hold.</p></aside>
-</section>
-
-<section class="slide" id="scale-to-zero" data-lo="LO6">
-  <div class="kicker">Stretch · recap from AE-307, Day 3</div>
-  <h2>Scaling to zero saves almost nothing and strands the first visitors of the morning</h2>
-  <ul class="bullets">
-    <li>With a minimum of zero, the closing day costs 0.1 replica-hours less.</li>
-    <li>The first morning visitors wait a whole cold start: the worst hour falls to 77%.</li>
-    <li>One replica at night is the price of never making a visitor wait minutes.</li>
+<section class="slide" id="why-the-knee" data-lo="LO6">
+  <div class="kicker">Why the curve bends</div>
+  <h2>Waiting grows with utilisation over its remainder, and with the spread of service times</h2>
+  <div class="callout tip"><b>Kingman's approximation, one server:</b> wait ≈ ρ / (1 − ρ) × (c<sub>a</sub>² + c<sub>s</sub>²) / 2 × mean service time</div>
+  <ul class="bullets mt">
+    <li>At ρ = 0.8 the first factor is 4; at 0.9 it is 9; at 0.95 it is 19.</li>
+    <li>Musamir's answers run from 19 to 520 tokens: the service times vary widely, so c<sub>s</sub> is large.</li>
+    <li>A batching engine is many servers sharing one step, so the formula gives the shape, not the number.</li>
   </ul>
-  <aside class="notes"><p>Participants measured cold starts and chose a minimum replica count in AE-307; this slide only checks that their rule holds on Liwan's closing day. On a usual day the saving is larger in share but still small in SAR. The decision belongs to the head of visitor digital services; the table makes it easy.</p></aside>
+  <aside class="notes"><p>Kingman (1961) for a single server under heavy traffic. The engine is closer to a many-server queue whose servers slow each other down, so do not fit the formula to the measured curve; use it to explain the two levers. Utilisation: more capacity or less load. Variability: requests of more similar lengths, or an order of service that stops short requests waiting behind long ones, which is the rest of the session.</p></aside>
+</section>
+
+<section class="slide" id="head-of-line" data-lo="LO6">
+  <div class="kicker">First come, first served</div>
+  <h2>A 500-token answer admitted first makes the short ones behind it wait</h2>
+  <ul class="bullets">
+    <li>With the cap reached, a new request waits until a running one finishes.</li>
+    <li>First come, first served admits the next arrival, however long its answer will be.</li>
+    <li>Serving the shortest job first minimises the mean wait of jobs whose lengths are known (a classic scheduling result); answer lengths are not known in advance.</li>
+  </ul>
+  <div class="callout tip mt"><b>In vLLM:</b> <code>--scheduling-policy priority</code> orders the waiting queue by a <code>priority</code> sent with each request, lower first, then by arrival.</div>
+  <aside class="notes"><p>Head-of-line blocking is the term. The engine cannot know the answer length; a gateway can predict it and set the priority. Fu et al. (2024) train a model to rank requests by predicted length and report up to 2.8 times lower latency in chatbot serving than first come, first served. Source for the engine setting: vLLM engine arguments.</p></aside>
+</section>
+
+<section class="slide" id="shortest-first" data-lo="LO6">
+  <div class="kicker">Lab 4.3 · task 3</div>
+  <h2>Shortest answer first lifts attainment from 84% to 94%, and long answers pay</h2>
+  <table class="t">
+    <tr><th>Order of the queue</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TTFT p99</th><th class="num">Worst wait</th></tr>
+    <tr><td>First come, first served</td><td class="num">84.0%</td><td class="num">2.23 s</td><td class="num">2.64 s</td><td class="num">2.73 s</td></tr>
+    <tr class="hl"><td>Shortest first, exact lengths</td><td class="num">93.6%</td><td class="num">1.30 s</td><td class="num">5.63 s</td><td class="num">8.94 s</td></tr>
+  </table>
+  <p class="small mt">The peak at 1.3 times its speed on one L4, cap 32. Synthetic: the course simulator.</p>
+  <aside class="notes"><p>Two percentiles move in opposite directions: p90 improves because most requests are short, p99 worsens because the long ones now wait behind every short arrival. Which one the objective cares about decides whether this is a gain. Here the objective is per request at the 90% level, so attainment rises.</p></aside>
+</section>
+
+<section class="slide" id="who-pays" data-lo="LO6">
+  <div class="kicker">Lab 4.3 · task 3</div>
+  <h2>Short answers wait a quarter as long; long answers wait twice as long</h2>
+  <table class="t">
+    <tr><th>Answer length</th><th class="num">Mean wait, first come</th><th class="num">Mean wait, shortest first</th></tr>
+    <tr><td>Under 100 tokens</td><td class="num">0.80 s</td><td class="num">0.18 s</td></tr>
+    <tr><td>100 to 299 tokens</td><td class="num">0.61 s</td><td class="num">0.48 s</td></tr>
+    <tr class="hl"><td>300 tokens and over</td><td class="num">0.83 s</td><td class="num">1.69 s</td></tr>
+  </table>
+  <p class="small mt">Long answers are event terms and access rules: often the visitors with the hardest questions.</p>
+  <aside class="notes"><p>Ask the room who the long-answer visitors are. In Musamir's trace they are mostly document questions and accessibility rules. A policy that makes them wait longest needs the head of visitor digital services to agree, or a bound on their wait: task 5.</p></aside>
+</section>
+
+<section class="slide" id="noisy-predictions" data-lo="LO6">
+  <div class="kicker">Lab 4.3 · task 4</div>
+  <h2>With real predictions most of the gain remains</h2>
+  <table class="t">
+    <tr><th>Predicted length</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TTFT p99</th></tr>
+    <tr><td>Exact</td><td class="num">93.6%</td><td class="num">1.30 s</td><td class="num">5.63 s</td></tr>
+    <tr class="hl"><td>Error spread 0.5 (within about 1.6 times)</td><td class="num">92.0%</td><td class="num">1.46 s</td><td class="num">7.67 s</td></tr>
+    <tr><td>Error spread 1.0 (within about 2.7 times)</td><td class="num">90.4%</td><td class="num">1.86 s</td><td class="num">7.64 s</td></tr>
+  </table>
+  <p class="small mt">First come, first served: 84.0%. The error is log-normal on the true length.</p>
+  <aside class="notes"><p>Ranking needs only the order to be right more often than not, which is why a rough predictor keeps most of the gain: Fu et al. make the same point. The predictor is itself a model to run, monitor and keep current; if its error drifts, the gain shrinks quietly. Put its error on the dashboard.</p></aside>
+</section>
+
+<section class="slide" id="aging" data-lo="LO6">
+  <div class="kicker">Lab 4.3 · task 5</div>
+  <h2>Aging bounds the worst wait at 4.4 s for two points of attainment</h2>
+  <table class="t">
+    <tr><th>Policy (error spread 0.5)</th><th class="num">Attainment</th><th class="num">TTFT p99</th><th class="num">Worst wait</th></tr>
+    <tr><td>Shortest first</td><td class="num">92.0%</td><td class="num">7.67 s</td><td class="num">8.61 s</td></tr>
+    <tr class="hl"><td>Shortest first, aging at 4 s</td><td class="num">89.6%</td><td class="num">4.21 s</td><td class="num">4.36 s</td></tr>
+  </table>
+  <p class="small mt">Aging: a request that has waited more than 4 s goes to the front. In the simulator the engine applies it; vLLM's priority is fixed at arrival, so a gateway must apply it.</p>
+  <aside class="notes"><p>89.6% is just under the 90% objective at 1.3 times the peak, where first come, first served gives 84%. At the usual peak speed every policy meets the objective, because the queue is empty and order does not matter. That is the condition to state: the policy pays only near the knee. The stretch sweeps the aging limit from 2 to 8 s.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
-  <h2>Which signal?</h2>
+  <h2>The log and the client disagree</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
-    <p class="lead">A replica takes 8 minutes to start. Demand rises from 2 to 10 requests a second in half an hour every evening. Which policy keeps the worst hour above 90% at the lowest cost?</p>
+    <p class="lead">At the peak, the engine log averages 18 requests inside the engine. The load generator reports 2.0 arrivals per second and a mean end-to-end time of 15 s. What should the platform engineer suspect first?</p>
     <div class="opts">
-      <div class="opt" data-why="The queue appears only once visitors already wait; with an 8-minute start they wait for 8 minutes">Scale up when more than 20 requests are waiting</div>
-      <div class="opt" data-why="Meets the objective at more than twice the cost: the cards idle most of the day">Run enough replicas for the peak all day</div>
-      <div class="opt" data-why="Saves almost nothing and leaves the first visitors of the day waiting a cold start">Scale on the rate with a minimum of zero</div>
-      <div class="opt" data-ok>Scale on the request rate at half of a replica's capacity, never below one replica</div>
+      <div class="opt" data-why="The law holds for any order of service; a policy change cannot break it">The scheduling policy breaks Little's law</div>
+      <div class="opt" data-ok>Requests wait about 6 s somewhere outside the engine, such as a gateway queue</div>
+      <div class="opt" data-why="A cap limits running requests; waiting ones still count in the engine's log">The cap hides waiting requests from the log</div>
+      <div class="opt" data-why="Preemptions keep requests inside the engine, so the engine's count would include them">Preemptions remove requests from the count</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The rate rises before the queue does, and the headroom of 50% covers the minutes a new replica needs to start.</div>
+    <div class="callout tip why"><b>Why.</b> λW = 2.0 × 15 = 30 requests, against 18 in the engine: 12 requests, about 6 s each at 2.0 per second, are inside the system but not the engine.</div>
   </div>
-  <aside class="notes"><p>Answer: D. The headroom is what absorbs the cold start; ask what headroom a 2-minute start would allow.</p></aside>
+  <aside class="notes"><p>Answer: B. The fix is to draw the boundary where you measure: add the gateway's queue to the dashboard, or time requests from the moment the engine receives them.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-3" data-auto="lab" data-lab="4.3">
-  <aside class="notes"><p>AI tutor allowed for reading the simulator. scaling_sim.py is short; ask the room to read its first lines before task 2, because its fluid model is an assumption they must state in the capstone. Task 1 runs one capacity measurement of about ten seconds.</p></aside>
+  <aside class="notes"><p>AI tutor allowed for queueing formulas. Each replay takes ten to twenty seconds on a laptop. The common mistake in task 1 is an unweighted mean of the log, which lands far from λW; ask what a sample at every step over-counts.</p></aside>
 </section>
 
 <!-- Session 4 -->
 
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" id="per-successful-request" data-lo="LO6">
-  <div class="kicker">The number that decides</div>
-  <h2>Cost per successful request: what was paid, over who was served</h2>
-  <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>Paid</h4><p class="small mb0">Every replica-hour, starting, serving or idle: card lease plus the node's share.</p></div>
-    <div class="card c-cyan"><h4>Served</h4><p class="small mb0">Only the requests that met the objective: a late answer was paid for and did not serve.</p></div>
+<section class="slide" id="second-card" data-lo="LO6">
+  <div class="kicker">A second L4 in the node</div>
+  <h2>Two cards can be two replicas, or one engine that splits every layer</h2>
+  <div class="cols cols-2 gap-m">
+    <div class="card c-teal"><h4>Two replicas</h4><p class="small mb0">Each card holds the whole model and its own cache; a router chooses (Session 2). A failure stops half.</p></div>
+    <div class="card c-coral"><h4>Tensor parallel over two cards</h4><p class="small mb0">Each card holds half of every weight matrix and half of the cache; the halves are added after each block. A failure stops both.</p></div>
   </div>
-  <p class="small mt">Case prices in SAR (fictional): 3.20 per L4 hour, 0.90 node share, hosted 0.40 and 1.60 per million input and output tokens.</p>
-  <aside class="notes"><p>Dividing by all requests would reward overload: an engine at 30% attainment would look cheap. The prices are invented for the case and marked so in data/prices.json; the method is what transfers.</p></aside>
+  <p class="small mt">The two L4s talk over PCIe, with no NVLink between them.</p>
+  <aside class="notes"><p>Tensor parallelism splits each layer's matrices across cards (Shoeybi et al., 2019, Megatron-LM). vLLM's guidance: if the model fits on one card, distributed inference is probably unnecessary; use tensor parallelism when the model is too large for one card. Musamir's model fits; the question is whether splitting it still pays. Sources: vLLM parallelism and scaling page.</p></aside>
 </section>
 
-<section class="slide" id="three-volumes" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · tasks 1 and 2</div>
-  <h2>At Liwan's usual volume, the hosted quote costs 2.5 times less per request</h2>
+<section class="slide" id="tp-cache" data-lo="LO6">
+  <div class="kicker">Lab 4.4 · task 1</div>
+  <h2>Stored once over two cards, the weights leave a third more cache</h2>
+  <div class="cols cols-2 gap-m">
+    <div class="stat center"><div class="big">20,004</div><div class="lbl">blocks: two replicas of 10,002</div></div>
+    <div class="stat center"><div class="big">26,957</div><div class="lbl">blocks: one engine over two cards</div></div>
+  </div>
+  <p class="small mt">8-bit weights (8.2 GB) and cache, memory use 0.90, a runtime reserve of 1.6 GB per card.</p>
+  <aside class="notes"><p>Two replicas store the 8.2 GB of weights twice; tensor parallelism stores them once, split. Only the reserve is paid twice. In 16 bits the difference is larger: two replicas have 1,525 blocks each, the split engine 10,002. The stretch of the lab shows it.</p></aside>
+</section>
+
+<section class="slide" id="allreduce-bill" data-lo="LO6">
+  <div class="kicker">Lab 4.4 · task 2</div>
+  <h2>Each step pays 72 all-reduces, and reads half the weights per card</h2>
   <table class="t">
-    <tr><th class="num">Requests a day</th><th class="num">Replica-hours</th><th class="num">Node, SAR per 1,000 served</th><th class="num">Hosted, SAR per 1,000</th></tr>
-    <tr><td class="num">10,000</td><td class="num">24.0</td><td class="num">9.83</td><td class="num">1.05</td></tr>
-    <tr class="hl"><td class="num">40,000</td><td class="num">26.2</td><td class="num">2.69</td><td class="num">1.05</td></tr>
-    <tr><td class="num">160,000</td><td class="num">49.7</td><td class="num">1.27</td><td class="num">1.05</td></tr>
+    <tr><th>Decode step</th><th class="num">Sequences</th><th class="num">Step</th><th class="num">All-reduce</th><th class="num">Tokens/s on two cards</th></tr>
+    <tr><td>Two replicas</td><td class="num">32 each</td><td class="num">61.2 ms</td><td class="num">0</td><td class="num">1,046</td></tr>
+    <tr class="hl"><td>Tensor parallel</td><td class="num">64</td><td class="num">49.8 ms</td><td class="num">4.0 ms</td><td class="num">1,286</td></tr>
   </table>
-  <p class="small mt">A mean request: 2,004 prompt tokens and 157 answer tokens. Scaling on rate, at least one replica, 8-minute cold start.</p>
-  <aside class="notes"><p>The node is mostly one card idling at night at the lower volumes. This is the answer most engineers do not expect after four days of tuning: the tuning made self-hosting possible at the peak, not cheaper than a hosted model at this volume. Prefix caching would also lower a hosted bill if the provider discounts cached input; the quote here does not.</p></aside>
+  <p class="small mt">Two all-reduces per layer (after attention and after the feed-forward block), 36 layers. Simulator's link: about 30 µs per all-reduce plus 20 GB/s.</p>
+  <aside class="notes"><p>Why tensor parallelism is faster here: each card reads half the weights for 64 sequences, instead of all the weights for 32. The 72 fixed latencies are its price. The 30 µs figure is the simulator's assumption for two cards over PCIe; task 4 tests how much the decision depends on it.</p></aside>
 </section>
 
-<section class="slide" id="break-even" data-lo="LO6">
+<section class="slide" id="replay-busy" data-lo="LO6">
   <div class="kicker">Lab 4.4 · task 3</div>
-  <h2>Self-hosting breaks even near 360,000 requests a day, nine times today's</h2>
-  <figure class="figure">
-    <img src="../assets/d4-break-even.svg" alt="SAR per 1,000 successful requests on the node falls from about 5 at 20,000 requests a day to about 1 at 400,000, crossing the hosted quote's flat 1.05 near 360,000 requests a day">
-    <figcaption>Case prices; the course's scaling simulator. With the lease 30% cheaper, the break-even falls to about 140,000 a day.</figcaption>
-  </figure>
-  <aside class="notes"><p>The break-even moves most with the lease price and the replica's capacity, which is why Days 2 and 3 matter: without them a replica serves 0.15 good requests a second instead of 2.5, and self-hosting never breaks even. Reasons the quote does not price, such as where the data is processed, are the Director's to weigh.</p></aside>
+  <h2>At three times the peak, the split engine meets the objective and the replicas do not</h2>
+  <table class="t">
+    <tr><th>Two L4s, 8-bit</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TPOT p50</th></tr>
+    <tr><td>Two replicas, round robin, cap 32 each</td><td class="num">81.1%</td><td class="num">2.72 s</td><td class="num">67 ms</td></tr>
+    <tr class="hl"><td>Tensor parallel, cap 64</td><td class="num">100%</td><td class="num">0.54 s</td><td class="num">51 ms</td></tr>
+  </table>
+  <p class="small mt">90 s of the evening peak at three times its speed: 6.8 requests per second. Synthetic: the course simulator.</p>
+  <aside class="notes"><p>Connect it to Session 3: a shorter time per token means a shorter time inside (W), so fewer requests inside (L) at the same arrival rate, and fewer reach the cap. The replicas run near their cap of 32 and queue. A fair question from the room: why not cap 64 on each replica? Their caches would hold it; try it in the stretch time if there is any.</p></aside>
 </section>
 
-<section class="slide" id="energy" data-lo="LO6">
+<section class="slide" id="link-sensitivity" data-lo="LO6">
   <div class="kicker">Lab 4.4 · task 4</div>
-  <h2>Idle cards dominate the energy: 117 Wh per 1,000 requests on a usual day</h2>
-  <div class="bars">
-    <div class="row"><span>10,000 a day</span><div class="bar c-coral" style="--w:100%"></div><span class="val">426 Wh</span></div>
-    <div class="row"><span>40,000 a day</span><div class="bar c-amber" style="--w:27%"></div><span class="val">117 Wh</span></div>
-    <div class="row"><span>160,000 a day</span><div class="bar c-teal" style="--w:13%"></div><span class="val">55 Wh</span></div>
+  <h2>At 300 µs per all-reduce, the split engine falls to half</h2>
+  <table class="t">
+    <tr><th>All-reduce time</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TPOT p50</th></tr>
+    <tr class="hl"><td>30 µs (simulator's assumption)</td><td class="num">100%</td><td class="num">0.54 s</td><td class="num">51 ms</td></tr>
+    <tr><td>100 µs</td><td class="num">100%</td><td class="num">1.26 s</td><td class="num">59 ms</td></tr>
+    <tr><td>300 µs</td><td class="num">49.7%</td><td class="num">5.63 s</td><td class="num">75 ms</td></tr>
+  </table>
+  <p class="small mt">Two replicas: 81.1% at any link speed. Measure the node's all-reduce time before choosing, for example with the NCCL tests.</p>
+  <aside class="notes"><p>72 all-reduces of 0.3 ms add about 22 ms to every step, prefill chunks included, and the knee moves below the load. The decision rests on one number you did not measure; a sensitivity run says how much it matters. vLLM's documentation recommends pipeline parallelism over tensor parallelism on nodes without NVLink, such as L40S cards.</p></aside>
+</section>
+
+<section class="slide" id="pipeline-stages" data-lo="LO6">
+  <div class="kicker">Lab 4.4 · task 5</div>
+  <h2>Pipeline stages send one small transfer per step, and do not shorten a token</h2>
+  <div class="cols cols-2 gap-m">
+    <div class="stat center"><div class="big">524 kB</div><div class="lbl">activations between two stages, 64 sequences, about 56 µs</div></div>
+    <div class="stat center"><div class="big">4.0 ms</div><div class="lbl">of all-reduce per step with tensor parallelism</div></div>
   </div>
-  <p class="small mt">Per 1,000 successful requests: card at its 72 W maximum, 55 W of host, PUE 1.4. An upper bound.</p>
-  <aside class="notes"><p>An idle card draws less than its maximum, so these are upper bounds; a measured figure would come from the card's power counter. The shape is the point: energy per request, like cost, falls with utilisation.</p></aside>
+  <p class="small mt">Each card holds 18 of the 36 layers. A token passes both stages one after the other; throughput comes from a different batch in each stage.</p>
+  <aside class="notes"><p>Pipeline parallelism needs far less from the link, which is why it suits nodes without NVLink. It does not lower the time per output token, and with too few batches in flight one stage idles while the other works (the pipeline bubble). The simulator does not model it; the arithmetic on this slide is enough to place it in the decision.</p></aside>
+</section>
+
+<section class="slide" id="topology-decision" data-lo="LO6">
+  <div class="kicker">The decision</div>
+  <h2>Split the model only when you have measured the link and accepted one failure domain</h2>
+  <table class="t">
+    <tr><th>Question</th><th>Two replicas</th><th>Tensor parallel</th></tr>
+    <tr><td>Cache and time per token</td><td>Less cache, slower tokens</td><td>More cache, faster tokens</td></tr>
+    <tr><td>Depends on the link</td><td>No</td><td>Yes: measure the all-reduce</td></tr>
+    <tr><td>One card fails</td><td>Half the capacity remains</td><td>Both stop</td></tr>
+    <tr><td>Router of Session 2</td><td>Chooses between two</td><td>One target</td></tr>
+  </table>
+  <aside class="notes"><p>The lab's DECISION has three parts: the design, the measured condition it rests on, and what it costs in failure. A design document that says "tensor parallel, because it was faster" without the link time and the failure domain gets half marks in the capstone rubric.</p></aside>
 </section>
 
 <section class="slide" id="capstone-plan" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · task 5</div>
+  <div class="kicker">The capstone</div>
   <h2>The capstone starts from the deployment of Monday morning</h2>
   <div class="cols cols-2 gap-s">
     <div class="card c-teal"><h4>You get</h4><p class="small mb0">The baseline configuration, the trace, the evaluation outcomes, the prices, the simulator and the stand-in endpoint.</p></div>
     <div class="card c-cyan"><h4>You submit</h4><p class="small mb0">A public repository: raw benchmark files, engine logs, quality by language, a design document and the commit history.</p></div>
   </div>
   <p class="small mt">Defence: 12 minutes of talk and 8 of questions, in front of a panel playing the head of visitor digital services, the data protection officer and the finance analyst.</p>
-  <aside class="notes"><p>The plan written by the lab lists the changes in the order of the week. Encourage participants to change the order if their measurements say so; the panel rewards a decision backed by a measurement over the course's order.</p></aside>
+  <aside class="notes"><p>Encourage participants to change the order of the week's changes if their measurements say so; the panel rewards a decision backed by a measurement over the course's order. The cost per successful request in the design document uses AE-312's method on the capacity measured here.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
-  <h2>Which number goes to the Director?</h2>
+  <h2>The second card on a slow link</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
-    <p class="lead">The finance analyst's slide says self-hosting costs 2.58 SAR per million output tokens against a hosted 1.60, "so the hosted API is cheaper". The head of visitor digital services asks if that is the right comparison. What do you answer?</p>
+    <p class="lead">On the authority's node the measured all-reduce between the two L4s takes 280 µs. The service must hold the objective at twice today's peak, and one card failure must not stop the service. Which design fits?</p>
     <div class="opts">
-      <div class="opt" data-ok>No: compare cost per successful request over a replayed day, input tokens included</div>
-      <div class="opt" data-why="Right conclusion by accident: the comparison leaves out input tokens and the idle hours, which point in opposite directions">Yes: per-token prices are how providers compare</div>
-      <div class="opt" data-why="The minimum replica's idle night is a real cost on the bill, not an accounting choice">No: idle hours should be left out of the node's cost</div>
-      <div class="opt" data-why="Peak capacity is not what the authority pays for; it pays for every hour of every card">No: compare the node at its peak capacity only</div>
+      <div class="opt" data-why="At this link time the split engine loses its advantage, and a card failure stops both cards">Tensor parallel over the two cards</div>
+      <div class="opt" data-why="Disaggregation splits the phases across the two cards; a failure of either stops every request">One prefill card and one decode card</div>
+      <div class="opt" data-why="Pipeline stages also put both cards in one engine, so a failure still stops the service">Pipeline stages over the two cards</div>
+      <div class="opt" data-ok>Two replicas behind the router with a load limit, sized at 80% of one card's capacity each</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The hosted bill counts 2,004 input tokens a request; the node's bill counts idle hours. Only the cost per served request over a real day includes both.</div>
+    <div class="callout tip why"><b>Why.</b> The failure rule excludes every design that makes one engine of both cards; at 280 µs the split engine would not pay anyway.</div>
   </div>
-  <aside class="notes"><p>Answer: A. The conclusion happens to be the same at today's volume, and the method is wrong: at nine times the volume it would give the wrong answer.</p></aside>
+  <aside class="notes"><p>Answer: D. Twice today's peak is about 4.3 requests per second; one L4 in 8 bits was predicted at 3.3 in Lab 3.4, so each replica runs at about 65% of its predicted capacity, and one replica alone would hold the usual peak during a failure.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
-  <aside class="notes"><p>AI tutor allowed for the plot and the plan's wording. The whole lab runs in under half a minute. Spend the last minutes on the plan: each participant reads their first measurement and their open question for the Director to a neighbour.</p></aside>
+  <aside class="notes"><p>AI tutor allowed for all-reduce and pipeline arithmetic. The four replays take about a minute together on a laptop. In task 4, check that every participant restores the link setting in a finally block; a forgotten change spoils every later run in the notebook.</p></aside>
 </section>
 
 <section class="slide" id="course-recap" data-lo="LO1 LO2 LO3 LO4 LO5 LO6">
   <div class="kicker">Four days · what to keep</div>
-  <h2>Predict, measure with spread, change one thing, re-evaluate in both languages, price it</h2>
+  <h2>Predict, measure with spread, change one thing, re-evaluate in both languages, then arrange the cards</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-teal"><h4>From 0.15 to 2.5</h4><p class="small mb0">Good requests per second on one L4: scheduling, the prompt, 8-bit weights and cache.</p></div>
     <div class="card c-cyan"><h4>Quality held</h4><p class="small mb0">Every change scored against the floors per language, with intervals and paired differences.</p></div>
-    <div class="card c-coral"><h4>The honest bill</h4><p class="small mb0">Cost per successful request over a real day, against the quote, with the break-even.</p></div>
+    <div class="card c-coral"><h4>The topology from measurements</h4><p class="small mb0">The card and its spare, replicas or a split model, the router's limit and the queue's order: each with the run that supports it.</p></div>
   </div>
-  <aside class="notes"><p>The factor of about seventeen came from configuration and number formats on the same card, none of it from buying hardware. And the bill still says hosted, at Liwan's volume. Both facts belong in the capstone.</p></aside>
+  <aside class="notes"><p>The factor of about seventeen came from configuration and number formats on the same card, none of it from buying hardware. The capstone adds the bill: AE-312's cost per successful request over a replayed day, computed on the capacity measured here.</p></aside>
 </section>
 
 <section class="slide dark" id="next-capstone" data-lo="LO6">
   <div class="kicker">Next</div>
   <h2>Capstone: tune Monday's deployment and defend it</h2>
   <ul class="bullets">
-    <li>Start from <code>labs/capstone/</code> and your plan from Lab 4.4.</li>
+    <li>Start from <code>labs/capstone/</code>, your serving table and your card plan.</li>
     <li>Commit as you go: the history is part of the evidence.</li>
     <li>Bring the one decision you want the Director to take.</li>
   </ul>

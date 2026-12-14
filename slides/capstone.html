@@ -16,10 +16,10 @@
   <div class="kicker">Capstone</div>
   <h2>Monday's deployment, tuned to the objective at the lowest cost per successful request</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>The brief from the head of visitor digital services</h4><p class="small mb0">90% of peak requests within 2.0 s to the first token, 150 ms a token and no pause over 1.0 s; Arabic at least 0.73 and English 0.81; no cache block across tenants; no personal data in a cached entry.</p></div>
-    <div class="card c-cyan"><h4>The evidence</h4><p class="small mb0">A public repository: raw benchmark rows, engine logs, quality by language, the isolation test, a design document with cost and energy per request, and the commit history.</p></div>
+    <div class="card c-teal"><h4>The brief from the head of visitor digital services</h4><p class="small mb0">90% of peak requests within 2.0 s to the first token, 150 ms a token and no pause over 1.0 s; Arabic at least 0.73 and English 0.81; no cache block across tenants; valid JSON actions.</p></div>
+    <div class="card c-cyan"><h4>The evidence</h4><p class="small mb0">A public repository: raw benchmark rows, engine logs, quality by language, the isolation test, a design document with the topology and the cost per successful request, and the commit history.</p></div>
   </div>
-  <aside class="notes"><p>The panel plays the head of visitor digital services (the objective and the decision), the data protection officer (isolation and personal data) and the finance analyst (cost). Remind presenters that every number must come from a run in their repository, and that saying the hosted quote is cheaper is an acceptable conclusion if the evidence says so.</p></aside>
+  <aside class="notes"><p>The panel plays the head of visitor digital services (the objective and the decision), the data protection officer (isolation between tenants) and the finance analyst (cost). Remind presenters that every number must come from a run in their repository, and that saying the hosted quote is cheaper is an acceptable conclusion if the evidence says so.</p></aside>
 </section>
 
 <section class="slide" id="rubric" data-label="The rubric">
@@ -33,7 +33,7 @@
     <div class="row"><span>Reproducibility</span><div class="bar c-amber" style="--w:60%"></div><span class="val">15%</span></div>
   </div>
   <div class="callout tip mt"><b>Three runs a point, raw rows in the repository.</b> A claim without a number is a plan, not a result.</div>
-  <aside class="notes"><p>Full marks, briefly: cost model, a replayed day with input tokens in the quote and a break-even; benchmark method, three runs a point and all three clocks; optimisations, one change at a time with quality per language; topology, a router with a load limit and a scaling policy justified by cold start; reproducibility, a stranger reruns the repository. The details are in labs/capstone/README.md.</p></aside>
+  <aside class="notes"><p>Full marks, briefly: cost model, a replayed day with input tokens in the quote and a break-even; benchmark method, three runs a point and all three clocks; optimisations, one change at a time with quality per language; topology, the card and its spare from a bracketed capacity prediction, replicas or a split model with the link time it assumes, a router with a load limit and the order of the waiting queue; reproducibility, a stranger reruns the repository. The details are in labs/capstone/README.md.</p></aside>
 </section>
 
 <section class="slide" id="format" data-label="Format">
