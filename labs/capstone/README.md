@@ -8,8 +8,9 @@ chunked prefill off, a prompt that starts with a per-request header and no cache
   per output token of at most 150 ms and no pause between tokens over 1.0 s.
 - **Quality.** Arabic at least 0.73 and English at least 0.81 on the evaluation set.
 - **Isolation.** No cache block reused across tenants.
-- **Personal data.** Never in a cached entry.
-- **Cost.** The lowest cost per successful request over a whole day, compared with the hosted quote.
+- **Actions.** Booking actions returned as JSON that parses, counted as good only when on time.
+- **Cost.** The lowest cost per successful request over a whole day, compared with the hosted quote
+  (AE-312's method, on the capacity you measure here).
 
 You tune the deployment, re-evaluate every change, design the topology for a usual day and for the closing
 day, and defend the result in 12 minutes of talk and 8 minutes of questions.
@@ -22,7 +23,8 @@ day, and defend the result in 12 minutes of talk and 8 minutes of questions.
 | `data/trace_day.csv`, `data/daily_demand.csv` | A synthetic day of 40,000 requests, and requests per minute |
 | `data/eval/` | Recorded Arabic and English outcomes of six variants, and the floors |
 | `data/prices.json` | The case's prices in SAR (fictional) |
-| `servelab.py`, `standin_server.py`, `loadgen.py`, `scaling_sim.py` | The simulator, the streaming stand-in, the load generator and the scaling simulator |
+| `data/accelerators.json`, `data/engine_features.json` | The T4, L4 and L40S sheets, and the synthetic costs of adapters and JSON constraints |
+| `servelab.py`, `standin_server.py`, `loadgen.py` | The simulator, the streaming stand-in and the load generator |
 | `capstone/starter.py` | Measures the provided deployment and writes raw rows to `capstone/results/` |
 
 Start with `cd labs && uv run python capstone/starter.py`. With a notebook GPU you may also load a real
@@ -36,8 +38,9 @@ A link to a **public GitHub repository**, before the defence, containing:
 2. **Quality by language**: the scores of the variant you serve, with intervals, and paired differences where two
    variants answered the same items.
 3. **A design document** (about four pages): the three diagnoses, each change with its measurement and
-   re-evaluation, the topology (disaggregation or not, router, replicas, scaling policy), the cost per successful
-   request against the hosted quote at three volumes with the break-even, and the energy per thousand requests.
+   re-evaluation, the topology (the card and its spare, replicas or tensor parallelism with the all-reduce time
+   assumed, disaggregation or not, the router and the order of the waiting queue), and the cost per successful
+   request against the hosted quote at three volumes with the break-even.
 4. **The isolation test** as code that runs on every benchmark.
 5. **A commit history** that shows the work in order.
 
@@ -48,7 +51,7 @@ A link to a **public GitHub repository**, before the defence, containing:
 | Cost model | 15 | Cost per successful request over a replayed day, input and output tokens in the quote, the break-even and its sensitivity to the lease |
 | Benchmark method | 25 | Curves over concurrency with three runs a point, the objective's three clocks, raw rows kept, open loop for the peak |
 | Optimisations with re-evaluation | 25 | One change at a time, each with goodput and quality per language, paired differences, what the Director must accept |
-| Topology design | 20 | A router with a load limit, a scaling signal and minimum justified by cold start and cost, a stated condition for disaggregation |
+| Topology design | 20 | The card and its count from a capacity prediction bracketed by a run, replicas or a split model with the link time it assumes, a router with a load limit, the queue's order with its tail, a stated condition for disaggregation |
 | Reproducibility | 15 | Someone else reruns your repository and gets your tables |
 
 AI assistants may be used throughout the capstone. Every number in the defence must come from a run in your

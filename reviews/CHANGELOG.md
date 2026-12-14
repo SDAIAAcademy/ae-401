@@ -1,5 +1,19 @@
 # Changes
 
+## 2027.3.0 (2026-12-15)
+
+- Changed: the course keeps to the serving engine. Prompt layout for prefix caching, semantic caching, routing by difficulty and cost per successful request are taught in AE-312 (now a prerequisite); autoscaling and cold starts in AE-307; distillation in AE-310; input resizing on the device in AE-206.
+- Changed: day 2, session 3 is now "Many adapters on one base model": adapter slots sized before the cache, `--max-loras` and `--max-lora-rank`, one slot serialising the tenants, the adapter in the block hash, adapters against merged models. Lab 2.3 is now `D2_3_serve_tenant_adapters.ipynb`.
+- Changed: day 2, session 4 is now "Structured output in the decoder": a grammar compiled to a token mask, the mask on or off the critical path, the compile queue of per-request schemas, indented output against the answer cap, good actions. Lab 2.4 is now `D2_4_price_json_constraints.ipynb`.
+- Changed: day 3, session 1 is now "Quantised weights in the engine": new slides `kernel-paths` (4-bit weight-only unpacks to 16 bits; FP8 multiplies in 8 bits) and `format-crossover` (above 107 tokens a step 4-bit is slower than FP8); Lab 3.1 adds the step-time crossover.
+- Changed: day 3, session 4 is now "Choosing the accelerator for the workload" (T4, L4, L40S: fit, decode and prefill capacity, cost per request at full use, a prediction bracketed by a run, a spare card). Lab 3.4 is now `D3_4_choose_card_workload.ipynb`.
+- Changed: day 4, session 3 is now "Queueing, answer length and the tail" (Little's law on the engine log, the knee, shortest predicted answer first, noisy predictions, aging). Lab 4.3 is now `D4_3_queue_tail_policy.ipynb`.
+- Changed: day 4, session 4 is now "One model on two cards" (tensor parallelism against two replicas: cache, all-reduce per step, link sensitivity, pipeline stages, one failure domain). Lab 4.4 is now `D4_4_tensor_parallel_or_replicas.ipynb`.
+- Removed: the photo-upload slides of day 1, session 3 and `labs/_tools/stage_timings.py`; `labs/scaling_sim.py`; `data/paraphrase_pairs.jsonl`; the distilled student in Lab 1.1 (now Qwen3-1.7B).
+- Added: to the simulator, adapter slots, constrained decoding, queue order by predicted length with aging, tensor parallelism; `data/engine_features.json` (synthetic) and the L40S sheet. Outcomes LO4, LO5 and LO6, the capstone brief and rubric notes follow the new sessions.
+- Added: 25 exam-style practice questions; 22 practice questions lengthened with figures and context; 9 questions of removed sessions removed. Every question links to a slide.
+- Added: sources for vLLM LoRA, structured outputs and parallelism, LoRA, Punica, S-LoRA, Outlines, XGrammar, Megatron-LM, Fu et al. 2024, Little 1961, Kingman 1961, the NVIDIA L40S sheet and NCCL tests; removed Hinton et al. and KEDA.
+
 ## 2027.2.0 (2026-11-24)
 
 - Added: stage timings of a photo question read from the client's clock, where the upload of a full-size photo dominates the time to first token, and the fix of resizing on the phone confirmed by a rerun: `photo-upload-dominates`, `resize-on-the-phone`, and a parallel case where the queue dominates instead, `same-table-other-decision` (day 1, session 3).

@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-401 · Level 400
 
 Make a language model service meet its latency objectives at the lowest cost you can defend, with quality held in Arabic and English
 
-Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then apply batching, caching, quantisation, speculative decoding, distillation, routing, disaggregated serving and autoscaling, re-running an Arabic and English task evaluation after every change.
+Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then work inside the serving engine: batching and admission, chunked prefill, adapter slots for several tenants, the cost of constrained decoding, quantisation kernels, speculative decoding, the choice of accelerator, disaggregated serving, routing, queue order and tensor parallelism, re-running an Arabic and English task evaluation after every change.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -31,9 +31,9 @@ Participants take the bilingual visitor assistant of a fictional national events
 | Unit | Title | Sessions | Slides |
 |---|---|---|---|
 | Day 1 | Model the cost first | Prefill and decode are different problems; Key-value cache arithmetic; Goodput against an objective; Curves, not single numbers | [`slides/day1.html`](slides/day1.html) |
-| Day 2 | Scheduling and caching in the engine | Continuous batching and admission; Long prompts slow short ones; Prefix caching starts with prompt layout; Semantic caching and wrong answers | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | Cheaper tokens, same quality | Quantising weights; Cache precision buys concurrency; Speculative decoding; Distilled models and routing to them | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Across replicas and over the day | Disaggregated prefill and decode; Routing across replicas; Autoscaling and cold starts; Cost per successful request | [`slides/day4.html`](slides/day4.html) |
+| Day 2 | Scheduling, adapters and constrained decoding in the engine | Continuous batching and admission; Long prompts slow short ones; Many adapters on one base model; Structured output in the decoder | [`slides/day2.html`](slides/day2.html) |
+| Day 3 | Cheaper tokens, same quality | Quantised weights in the engine; Cache precision buys concurrency; Speculative decoding; Choosing the accelerator for the workload | [`slides/day3.html`](slides/day3.html) |
+| Day 4 | Across replicas and cards | Disaggregated prefill and decode; Routing across replicas; Queueing, answer length and the tail; One model on two cards | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone project presentations |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
 
@@ -54,16 +54,16 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 1.4 | Day 1 · Session 4 | A seven-point goodput curve | [`D1_4_build_seven_point.ipynb`](labs/D1_4_build_seven_point.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb) |
 | 2.1 | Day 2 · Session 1 | The concurrency cap | [`D2_1_vary_concurrency_cap.ipynb`](labs/D2_1_vary_concurrency_cap.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb) |
 | 2.2 | Day 2 · Session 2 | Long documents and chat, chunked or not | [`D2_2_mix_long_document.ipynb`](labs/D2_2_mix_long_document.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb) |
-| 2.3 | Day 2 · Session 3 | Prompt layout and tenant isolation | [`D2_3_reorder_prompt_reuse.ipynb`](labs/D2_3_reorder_prompt_reuse.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_reorder_prompt_reuse.ipynb) |
-| 2.4 | Day 2 · Session 4 | Semantic cache thresholds | [`D2_4_measure_hit_rate.ipynb`](labs/D2_4_measure_hit_rate.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_measure_hit_rate.ipynb) |
+| 2.3 | Day 2 · Session 3 | Three tenant adapters on one base model | [`D2_3_serve_tenant_adapters.ipynb`](labs/D2_3_serve_tenant_adapters.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb) |
+| 2.4 | Day 2 · Session 4 | What a JSON constraint costs the decoder | [`D2_4_price_json_constraints.ipynb`](labs/D2_4_price_json_constraints.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb) |
 | 3.1 | Day 3 · Session 1 | Two weight precisions | [`D3_1_compare_two_weight.ipynb`](labs/D3_1_compare_two_weight.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb) |
 | 3.2 | Day 3 · Session 2 | Lower cache precision | [`D3_2_lower_cache_precision.ipynb`](labs/D3_2_lower_cache_precision.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb) |
 | 3.3 | Day 3 · Session 3 | Acceptance rate at two loads | [`D3_3_measure_acceptance_rate.ipynb`](labs/D3_3_measure_acceptance_rate.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb) |
-| 3.4 | Day 3 · Session 4 | Route by difficulty | [`D3_4_route_supplied_difficulty.ipynb`](labs/D3_4_route_supplied_difficulty.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_route_supplied_difficulty.ipynb) |
+| 3.4 | Day 3 · Session 4 | Choose the accelerator for the workload | [`D3_4_choose_card_workload.ipynb`](labs/D3_4_choose_card_workload.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb) |
 | 4.1 | Day 4 · Session 1 | When disaggregation pays | [`D4_1_predict_when_disaggregation.ipynb`](labs/D4_1_predict_when_disaggregation.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb) |
 | 4.2 | Day 4 · Session 2 | Round robin or prefix-aware | [`D4_2_compare_round_robin.ipynb`](labs/D4_2_compare_round_robin.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb) |
-| 4.3 | Day 4 · Session 3 | Scaling over the day | [`D4_3_replay_daily_pattern.ipynb`](labs/D4_3_replay_daily_pattern.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_replay_daily_pattern.ipynb) |
-| 4.4 | Day 4 · Session 4 | Self-hosting or a hosted API | [`D4_4_compare_self_hosting.ipynb`](labs/D4_4_compare_self_hosting.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_compare_self_hosting.ipynb) |
+| 4.3 | Day 4 · Session 3 | Queueing, answer length and the tail | [`D4_3_queue_tail_policy.ipynb`](labs/D4_3_queue_tail_policy.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_queue_tail_policy.ipynb) |
+| 4.4 | Day 4 · Session 4 | One model on two cards: tensor parallel or two replicas | [`D4_4_tensor_parallel_or_replicas.ipynb`](labs/D4_4_tensor_parallel_or_replicas.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_tensor_parallel_or_replicas.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone
@@ -105,7 +105,8 @@ Each line is a capability; the examples are interchangeable.
 - **Profiling and metrics:** PyTorch profiler, Prometheus with Grafana
 - **Analytical performance model:** MLSys·im, a spreadsheet roofline and queueing model
 - **Quality regression harness:** lm-evaluation-harness, Inspect
-- **Autoscaling:** a course-supplied scaling simulator, KEDA on the provided node
+- **Constrained decoding backend:** XGrammar, guidance
+- **Collective communication benchmark:** NCCL tests
 <!-- /academy:tools -->
 
 <!-- academy:sources -->
@@ -118,6 +119,7 @@ Each line is a capability; the examples are interchangeable.
 - [Qwen3-0.6B model card (Hugging Face)](https://huggingface.co/Qwen/Qwen3-0.6B)
 - [NVIDIA L4 Tensor Core GPU specifications](https://www.nvidia.com/en-us/data-center/l4/)
 - [NVIDIA T4 Tensor Core GPU specifications](https://www.nvidia.com/en-us/data-center/tesla-t4/)
+- [NVIDIA L40S GPU specifications](https://www.nvidia.com/en-us/data-center/l40s/)
 
 ### Serving engines and their documentation
 
@@ -128,6 +130,9 @@ Each line is a capability; the examples are interchangeable.
 - [vLLM: quantization](https://docs.vllm.ai/en/latest/features/quantization/)
 - [vLLM: speculative decoding](https://docs.vllm.ai/en/latest/features/speculative_decoding/)
 - [vLLM: quantized KV cache](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache.html)
+- [vLLM: LoRA adapters](https://docs.vllm.ai/en/latest/features/lora/)
+- [vLLM: structured outputs](https://docs.vllm.ai/en/latest/features/structured_outputs/)
+- [vLLM: parallelism and scaling](https://docs.vllm.ai/en/latest/serving/parallelism_scaling.html)
 - [vLLM (GitHub)](https://github.com/vllm-project/vllm)
 - [SGLang (GitHub)](https://github.com/sgl-project/sglang)
 - [llama.cpp (GitHub)](https://github.com/ggml-org/llama.cpp)
@@ -141,9 +146,17 @@ Each line is a capability; the examples are interchangeable.
 - [Patel et al., Splitwise: Efficient generative LLM inference using phase splitting (2023)](https://arxiv.org/abs/2311.18677)
 - [Leviathan et al., Fast Inference from Transformers via Speculative Decoding (2022)](https://arxiv.org/abs/2211.17192)
 - [Chen et al., Accelerating Large Language Model Decoding with Speculative Sampling (2023)](https://arxiv.org/abs/2302.01318)
-- [Hinton et al., Distilling the Knowledge in a Neural Network (2015)](https://arxiv.org/abs/1503.02531)
 - [Lin et al., AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration (2023)](https://arxiv.org/abs/2306.00978)
 - [Dettmers et al., LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale (2022)](https://arxiv.org/abs/2208.07339)
+- [Hu et al., LoRA: Low-Rank Adaptation of Large Language Models (2021)](https://arxiv.org/abs/2106.09685)
+- [Chen et al., Punica: Multi-Tenant LoRA Serving (2023)](https://arxiv.org/abs/2310.18547)
+- [Sheng et al., S-LoRA: Serving Thousands of Concurrent LoRA Adapters (2023)](https://arxiv.org/abs/2311.03285)
+- [Willard and Louf, Efficient Guided Generation for Large Language Models (2023)](https://arxiv.org/abs/2307.09702)
+- [Dong et al., XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models (2024)](https://arxiv.org/abs/2411.15100)
+- [Shoeybi et al., Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism (2019)](https://arxiv.org/abs/1909.08053)
+- [Fu et al., Efficient LLM Scheduling by Learning to Rank (2024)](https://arxiv.org/abs/2408.15792)
+- [Little, A Proof for the Queuing Formula: L = λW (Operations Research, 1961)](https://doi.org/10.1287/opre.9.3.383)
+- [Kingman, The single server queue in heavy traffic (1961)](https://doi.org/10.1017/S0305004100036094)
 
 ### Tools
 
@@ -153,7 +166,7 @@ Each line is a capability; the examples are interchangeable.
 - [MLSYSIM whitepaper (Harvard)](https://harvard-edge.github.io/cs249r_book_dev/mlsysim/whitepaper.html)
 - [lm-evaluation-harness (EleutherAI)](https://github.com/EleutherAI/lm-evaluation-harness)
 - [Inspect](https://inspect.aisi.org.uk/)
-- [KEDA](https://keda.sh/)
+- [NCCL tests (NVIDIA)](https://github.com/NVIDIA/nccl-tests)
 
 ### National references
 
