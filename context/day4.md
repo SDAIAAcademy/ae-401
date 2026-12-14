@@ -123,7 +123,7 @@ Lab 4.1 · 25 min
 
 Predict when splitting prefill and decode pays on long prompts, then check the prediction against a supplied run.
 
-[D4_1_predict_when_disaggregation.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_1_predict_when_disaggregation.ipynb)
+[D4_1_predict_when_disaggregation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
 
 - [ ] Predict prefill and decode pool load (6 min)
 - [ ] Cache transfer time per request (4 min)
@@ -207,7 +207,7 @@ Lab 4.2 · 25 min
 
 Replay a multi-turn trace on three replicas, round robin against a prefix-aware router you write, and compare hits, latency and balance.
 
-[D4_2_compare_round_robin.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_2_compare_round_robin.ipynb)
+[D4_2_compare_round_robin.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
 
 - [ ] Replay round robin on three replicas (5 min)
 - [ ] Write a prefix-aware router (7 min)
@@ -280,7 +280,7 @@ Lab 4.3 · 25 min
 
 Replay the daily demand pattern in the course scaling simulator and choose the scaling signal and the minimum number of replicas.
 
-[D4_3_replay_daily_pattern.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_3_replay_daily_pattern.ipynb)
+[D4_3_replay_daily_pattern.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_replay_daily_pattern.ipynb)
 
 - [ ] Load the daily pattern and a replica's capacity (4 min)
 - [ ] Scale on request rate (5 min)
@@ -364,7 +364,7 @@ Lab 4.4 · 25 min
 
 Compare the cost per successful request of the node with a hosted API quote at three volumes, add energy per thousand requests and plan the capstone.
 
-[D4_4_compare_self_hosting.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_4_compare_self_hosting.ipynb)
+[D4_4_compare_self_hosting.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_compare_self_hosting.ipynb)
 
 - [ ] Cost per successful request on the node (6 min)
 - [ ] The hosted API at three volumes (5 min)

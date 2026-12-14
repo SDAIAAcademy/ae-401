@@ -167,7 +167,7 @@ Lab 2.1 · 25 min
 
 Diagnose two seeded deployments, one queueing and one preempting under cache pressure, by varying the sequence cap and plotting tail latency against throughput.
 
-[D2_1_vary_concurrency_cap.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_1_vary_concurrency_cap.ipynb)
+[D2_1_vary_concurrency_cap.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
 
 - [ ] Run the queueing deployment and read its metrics (5 min)
 - [ ] Vary the sequence cap over five values (6 min)
@@ -260,7 +260,7 @@ Lab 2.2 · 25 min
 
 Mix long-document and chat traffic, measure chat TPOT with chunked prefill off and with three token budgets, and confirm the fix.
 
-[D2_2_mix_long_document.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_2_mix_long_document.ipynb)
+[D2_2_mix_long_document.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
 
 - [ ] Load the mixed trace (3 min)
 - [ ] Chunked prefill off: chat TPOT and document TTFT (6 min)
@@ -350,7 +350,7 @@ Lab 2.3 · 25 min
 
 Reorder Musamir's prompt for reuse, measure the hit rate and the gain, find the cross-tenant hits and remove them with a per-tenant salt.
 
-[D2_3_reorder_prompt_reuse.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_3_reorder_prompt_reuse.ipynb)
+[D2_3_reorder_prompt_reuse.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_reorder_prompt_reuse.ipynb)
 
 - [ ] Hit rate of the prompt as deployed (4 min)
 - [ ] Reorder the prompt layout (7 min)
@@ -446,7 +446,7 @@ Lab 2.4 · 25 min
 
 Score 240 Arabic and English paraphrase pairs at three similarity thresholds for hits and wrong answers, then keep personal data out of the cache.
 
-[D2_4_measure_hit_rate.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_4_measure_hit_rate.ipynb)
+[D2_4_measure_hit_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_measure_hit_rate.ipynb)
 
 - [ ] Embed the pairs with character n-grams (5 min)
 - [ ] Hit rate and wrong answers at three thresholds (7 min)

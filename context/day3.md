@@ -149,7 +149,7 @@ Lab 3.1 · 25 min
 
 Compare two weight precisions, 8-bit and 4-bit, against the 16-bit base model on memory, goodput at the peak and Arabic and English task scores with intervals.
 
-[D3_1_compare_two_weight.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_1_compare_two_weight.ipynb)
+[D3_1_compare_two_weight.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
 
 - [ ] Memory and cache left for each precision (5 min)
 - [ ] Goodput at the peak for each precision (6 min)
@@ -239,7 +239,7 @@ Lab 3.2 · 25 min
 
 Switch the cache to 8 bits, measure the concurrency and goodput gained and the long-context accuracy lost in each language.
 
-[D3_2_lower_cache_precision.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_2_lower_cache_precision.ipynb)
+[D3_2_lower_cache_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
 
 - [ ] Blocks at 16-bit and 8-bit cache (4 min)
 - [ ] Concurrency and goodput gained (6 min)
@@ -317,7 +317,7 @@ Lab 3.3 · 25 min
 
 Measure the draft model's acceptance rate by language and the time per output token with and without speculation at low and at high load.
 
-[D3_3_measure_acceptance_rate.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_3_measure_acceptance_rate.ipynb)
+[D3_3_measure_acceptance_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
 
 - [ ] Expected tokens per step from acceptance (5 min)
 - [ ] Acceptance rate by language (5 min)
@@ -405,7 +405,7 @@ Lab 3.4 · 25 min
 
 Route requests by a supplied difficulty classifier between the distilled model and the base, sweep the threshold for quality and cost, and pick one that holds both floors.
 
-[D3_4_route_supplied_difficulty.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_4_route_supplied_difficulty.ipynb)
+[D3_4_route_supplied_difficulty.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_route_supplied_difficulty.ipynb)
 
 - [ ] Quality of each model by language (5 min)
 - [ ] Sweep the threshold: quality against share routed (7 min)

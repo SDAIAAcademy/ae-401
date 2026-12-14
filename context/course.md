@@ -209,7 +209,7 @@ Lab 1.1 · 25 min
 
 By hand, without AI: operations and bytes per token for two models on the L4, which resource bounds each phase, and a prediction checked against a single-request run.
 
-[D1_1_compute_operations_bytes.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D1_1_compute_operations_bytes.ipynb)
+[D1_1_compute_operations_bytes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb)
 
 - [ ] Read the model card and the spec sheet into numbers (4 min)
 - [ ] Operations and bytes per decoded token for two models (6 min)
@@ -319,7 +319,7 @@ Lab 1.2 · 25 min
 
 Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, then check against the engine's block count and a saturation run.
 
-[D1_2_predict_concurrency_limit.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D1_2_predict_concurrency_limit.ipynb)
+[D1_2_predict_concurrency_limit.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb)
 
 - [ ] Cache bytes per token for the base model (4 min)
 - [ ] Memory left for the cache after weights and reserve (5 min)
@@ -467,7 +467,7 @@ Lab 1.3 · 25 min
 
 Load the as-deployed Musamir through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.
 
-[D1_3_load_baseline_three.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D1_3_load_baseline_three.ipynb)
+[D1_3_load_baseline_three.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
 
 - [ ] Start the endpoint and stream one request (4 min)
 - [ ] Measure TTFT, TPOT and end-to-end time from the stream (6 min)
@@ -563,7 +563,7 @@ Lab 1.4 · 25 min
 
 Combine supplied runs at six concurrency levels with three repeats of your own at a seventh, plot the curve with its spread and state the capacity.
 
-[D1_4_build_seven_point.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D1_4_build_seven_point.ipynb)
+[D1_4_build_seven_point.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb)
 
 - [ ] Load the supplied runs and their raw rows (3 min)
 - [ ] Aggregate each point with mean and spread (6 min)
@@ -744,7 +744,7 @@ Lab 2.1 · 25 min
 
 Diagnose two seeded deployments, one queueing and one preempting under cache pressure, by varying the sequence cap and plotting tail latency against throughput.
 
-[D2_1_vary_concurrency_cap.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_1_vary_concurrency_cap.ipynb)
+[D2_1_vary_concurrency_cap.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
 
 - [ ] Run the queueing deployment and read its metrics (5 min)
 - [ ] Vary the sequence cap over five values (6 min)
@@ -837,7 +837,7 @@ Lab 2.2 · 25 min
 
 Mix long-document and chat traffic, measure chat TPOT with chunked prefill off and with three token budgets, and confirm the fix.
 
-[D2_2_mix_long_document.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_2_mix_long_document.ipynb)
+[D2_2_mix_long_document.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
 
 - [ ] Load the mixed trace (3 min)
 - [ ] Chunked prefill off: chat TPOT and document TTFT (6 min)
@@ -927,7 +927,7 @@ Lab 2.3 · 25 min
 
 Reorder Musamir's prompt for reuse, measure the hit rate and the gain, find the cross-tenant hits and remove them with a per-tenant salt.
 
-[D2_3_reorder_prompt_reuse.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_3_reorder_prompt_reuse.ipynb)
+[D2_3_reorder_prompt_reuse.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_reorder_prompt_reuse.ipynb)
 
 - [ ] Hit rate of the prompt as deployed (4 min)
 - [ ] Reorder the prompt layout (7 min)
@@ -1023,7 +1023,7 @@ Lab 2.4 · 25 min
 
 Score 240 Arabic and English paraphrase pairs at three similarity thresholds for hits and wrong answers, then keep personal data out of the cache.
 
-[D2_4_measure_hit_rate.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D2_4_measure_hit_rate.ipynb)
+[D2_4_measure_hit_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_measure_hit_rate.ipynb)
 
 - [ ] Embed the pairs with character n-grams (5 min)
 - [ ] Hit rate and wrong answers at three thresholds (7 min)
@@ -1186,7 +1186,7 @@ Lab 3.1 · 25 min
 
 Compare two weight precisions, 8-bit and 4-bit, against the 16-bit base model on memory, goodput at the peak and Arabic and English task scores with intervals.
 
-[D3_1_compare_two_weight.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_1_compare_two_weight.ipynb)
+[D3_1_compare_two_weight.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
 
 - [ ] Memory and cache left for each precision (5 min)
 - [ ] Goodput at the peak for each precision (6 min)
@@ -1276,7 +1276,7 @@ Lab 3.2 · 25 min
 
 Switch the cache to 8 bits, measure the concurrency and goodput gained and the long-context accuracy lost in each language.
 
-[D3_2_lower_cache_precision.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_2_lower_cache_precision.ipynb)
+[D3_2_lower_cache_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
 
 - [ ] Blocks at 16-bit and 8-bit cache (4 min)
 - [ ] Concurrency and goodput gained (6 min)
@@ -1354,7 +1354,7 @@ Lab 3.3 · 25 min
 
 Measure the draft model's acceptance rate by language and the time per output token with and without speculation at low and at high load.
 
-[D3_3_measure_acceptance_rate.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_3_measure_acceptance_rate.ipynb)
+[D3_3_measure_acceptance_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
 
 - [ ] Expected tokens per step from acceptance (5 min)
 - [ ] Acceptance rate by language (5 min)
@@ -1442,7 +1442,7 @@ Lab 3.4 · 25 min
 
 Route requests by a supplied difficulty classifier between the distilled model and the base, sweep the threshold for quality and cost, and pick one that holds both floors.
 
-[D3_4_route_supplied_difficulty.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D3_4_route_supplied_difficulty.ipynb)
+[D3_4_route_supplied_difficulty.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_route_supplied_difficulty.ipynb)
 
 - [ ] Quality of each model by language (5 min)
 - [ ] Sweep the threshold: quality against share routed (7 min)
@@ -1579,7 +1579,7 @@ Lab 4.1 · 25 min
 
 Predict when splitting prefill and decode pays on long prompts, then check the prediction against a supplied run.
 
-[D4_1_predict_when_disaggregation.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_1_predict_when_disaggregation.ipynb)
+[D4_1_predict_when_disaggregation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
 
 - [ ] Predict prefill and decode pool load (6 min)
 - [ ] Cache transfer time per request (4 min)
@@ -1663,7 +1663,7 @@ Lab 4.2 · 25 min
 
 Replay a multi-turn trace on three replicas, round robin against a prefix-aware router you write, and compare hits, latency and balance.
 
-[D4_2_compare_round_robin.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_2_compare_round_robin.ipynb)
+[D4_2_compare_round_robin.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
 
 - [ ] Replay round robin on three replicas (5 min)
 - [ ] Write a prefix-aware router (7 min)
@@ -1736,7 +1736,7 @@ Lab 4.3 · 25 min
 
 Replay the daily demand pattern in the course scaling simulator and choose the scaling signal and the minimum number of replicas.
 
-[D4_3_replay_daily_pattern.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_3_replay_daily_pattern.ipynb)
+[D4_3_replay_daily_pattern.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_replay_daily_pattern.ipynb)
 
 - [ ] Load the daily pattern and a replica's capacity (4 min)
 - [ ] Scale on request rate (5 min)
@@ -1820,7 +1820,7 @@ Lab 4.4 · 25 min
 
 Compare the cost per successful request of the node with a hosted API quote at three volumes, add energy per thousand requests and plan the capstone.
 
-[D4_4_compare_self_hosting.ipynb](https://sdaiaacademy.github.io/ae-401/labs/D4_4_compare_self_hosting.ipynb)
+[D4_4_compare_self_hosting.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_compare_self_hosting.ipynb)
 
 - [ ] Cost per successful request on the node (6 min)
 - [ ] The hosted API at three volumes (5 min)
