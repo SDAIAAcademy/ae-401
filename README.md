@@ -1,7 +1,7 @@
 <!-- academy:title -->
 # Inference Performance and Cost Engineering
 
-هندسة أداء الاستدلال وتكلفته
+هندسة أداء الاستنتاج وتكلفته
 
 AI Engineering Track · SDAIA Academy · AE-401 · Level 400
 

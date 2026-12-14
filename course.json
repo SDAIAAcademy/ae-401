@@ -7,7 +7,7 @@
   "lang": "en",
   "title": {
     "en": "Inference Performance and Cost Engineering",
-    "ar": "هندسة أداء الاستدلال وتكلفته"
+    "ar": "هندسة أداء الاستنتاج وتكلفته"
   },
   "tagline": "Make a language model service meet its latency objectives at the lowest cost you can defend, with quality held in Arabic and English",
   "description": "Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then apply batching, caching, quantisation, speculative decoding, distillation, routing, disaggregated serving and autoscaling, re-running an Arabic and English task evaluation after every change.",
