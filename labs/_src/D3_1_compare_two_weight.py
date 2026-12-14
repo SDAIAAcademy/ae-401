@@ -5,12 +5,13 @@
 # %% [markdown]
 # # Lab 3.1 · Two weight precisions
 #
-# Day 3 · Session 1 (Quantising weights) · 25 min.
+# Day 3 · Session 1 (Quantised weights in the engine) · 25 min.
 #
 # Yesterday's engine meets the objective at a few visitors and is still far from the evening peak. Fewer bytes per
 # weight leave more of the card to the cache and make each decode step read less. You compare Musamir's base
-# model in 16-bit, 8-bit (FP8) and 4-bit weights on memory, on goodput at the peak, and on the Arabic and English
-# evaluation set with intervals, then check each against the quality floors the head of visitor digital services set.
+# model in 16-bit, 8-bit (FP8) and 4-bit weights on memory, on goodput at the peak, on step time by tokens per step
+# (where the kernel decides), and on the Arabic and English evaluation set with intervals, then check each against
+# the quality floors the head of visitor digital services set.
 #
 # **AI tutor allowed**: it may explain number formats; it does not choose the variant.
 #
@@ -18,11 +19,11 @@
 # and the recorded evaluation outcomes in `data/eval/` (synthetic; 300 items per language).
 #
 # **Tasks**
-# - [ ] 1 · Memory and cache left for each precision (5 min)
-# - [ ] 2 · Goodput at the peak for each precision (6 min)
-# - [ ] 3 · Arabic and English scores with intervals (7 min)
-# - [ ] 4 · Check each against the floors (4 min)
-# - [ ] 5 · Write the rows of the serving table (3 min)
+# - [ ] 1 · Memory and cache left for each precision (4 min)
+# - [ ] 2 · Goodput at the peak for each precision (5 min)
+# - [ ] 3 · Step time by tokens per step: where 4-bit stops paying (5 min)
+# - [ ] 4 · Arabic and English scores with intervals (7 min)
+# - [ ] 5 · Check against the floors and write the serving rows (4 min)
 # - [ ] ✱ Stretch · Which formats the T4 of a notebook can run
 
 # %%
@@ -53,7 +54,7 @@ print(f"{len(peak)} requests in the first {S.pick(300, 120)} s of the peak: {len
 print("floors:", FLOORS)
 
 # %% [markdown]
-# ## 1 · Memory and cache left for each precision (5 min)
+# ## 1 · Memory and cache left for each precision (4 min)
 #
 # `S.weight_bytes(model, dtype)` gives the bytes of the weights (4-bit counts 0.53 bytes per weight: the scales
 # take the rest). `S.cache_blocks(cfg)` gives the blocks the engine reports at start.
@@ -82,7 +83,7 @@ S.check(mem.loc["fp8", "cache_blocks"] > 3 * mem.loc["bf16", "cache_blocks"], "8
 # %% [markdown]
 # 🔍 **Look at** the step from 16 to 8 bits: the weights shrink by 8.2 GB, and almost all of it goes to the cache.
 #
-# ## 2 · Goodput at the peak for each precision (6 min)
+# ## 2 · Goodput at the peak for each precision (5 min)
 #
 # Open loop: the peak's requests arrive at their own times, whatever the engine does. Sequence cap 32, the rest
 # as tuned on Day 2.
@@ -107,7 +108,36 @@ S.check(runs.loc["bf16", "attainment"] < 0.1 and runs.loc["fp8", "goodput_rps"] 
         "16-bit weights drown at the peak; 8-bit weights serve most of it")
 
 # %% [markdown]
-# ## 3 · Arabic and English scores with intervals (7 min)
+# ## 3 · Step time by tokens per step: where 4-bit stops paying (5 min)
+#
+# The two low-bit formats run through different kernels. 4-bit weights here are **weight-only** (W4A16, as in AWQ or
+# GPTQ checkpoints): the kernel unpacks each weight to 16 bits and multiplies at the 16-bit rate, 121 TFLOPS on the L4.
+# FP8 is **weights and activations** in 8 bits (W8A8): it multiplies on the FP8 tensor cores at twice that rate. A
+# decode step with few tokens reads weights and is limited by memory; a step that carries a prefill chunk computes.
+#
+# ✏️ **Exercise** · With `S.step_time(cfg, tokens, tokens * tokens // 2, 0, 0)` (a prefill chunk of `tokens`), find
+# the smallest number of tokens per step at which 4-bit becomes slower than FP8. Write it in `CROSSOVER`.
+
+# %%
+f8, i4 = base.but(weight_dtype="fp8"), base.but(weight_dtype="int4")
+try:
+    # BEGIN SOLUTION
+    CROSSOVER = next(n for n in range(1, 2049)
+                     if S.step_time(i4, n, n * n // 2, 0, 0) > S.step_time(f8, n, n * n // 2, 0, 0))
+    # END SOLUTION
+except NotImplementedError:
+    CROSSOVER = S.reference("d3_1")["crossover"]
+steps = pd.DataFrame([{"tokens_per_step": n, **{wd: round(1000 * S.step_time(base.but(weight_dtype=wd), n, n * n // 2, 0, 0), 1)
+                                                 for wd in VARIANTS}} for n in (16, 64, CROSSOVER, 256, 1024)])
+print("step time in ms\n", steps.to_string(index=False))
+print(f"4-bit is slower than FP8 from {CROSSOVER} tokens per step; the Day 2 budget is 1,024 tokens per step")
+S.check(50 < CROSSOVER < 200, "the crossover sits far below the chunked-prefill budget")
+
+# %% [markdown]
+# 🔍 **Look at** the 1,024 row: every step that carries a prefill chunk takes more than twice as long in 4-bit as in
+# FP8, and the decodes batched with it wait for it. 4-bit weights shorten pure decode steps; FP8 shortens both.
+#
+# ## 4 · Arabic and English scores with intervals (7 min)
 #
 # `S.eval_outcomes()[variant][item]` is 1 when the variant answered the item correctly. Every item was answered
 # by every variant, so the comparison is paired.
@@ -145,7 +175,7 @@ q = pd.DataFrame(q)
 print(q.to_string(index=False))
 
 # %% [markdown]
-# ## 4 · Check each against the floors (4 min)
+# ## 5 · Check against the floors and write the serving rows (4 min)
 #
 # The floor is the base model's score less three points, per language. The rule of the head of visitor digital services: a variant passes when its
 # score is at or above the floor **in both languages**. The interval is reported with it, not used to excuse a miss.
@@ -168,8 +198,6 @@ S.check(verdict == {"bf16": True, "fp8": True, "int4": False}, "4-bit weights fa
 # %% [markdown]
 # 🔍 **Look at** the 4-bit rows: English barely moves, Arabic loses seven points. An English-only evaluation would
 # have shipped it.
-#
-# ## 5 · Write the rows of the serving table (3 min)
 #
 # The serving table collects, for every variant you try this week, its memory, its goodput at the peak and its
 # quality, one row each. Labs 3.2 to 3.4 add rows; the capstone starts from it.
@@ -198,8 +226,8 @@ for wd in ("fp16", "int8", "int4"):
 #
 # 1. Why did 8-bit weights raise goodput far more than they shortened one decode step?
 #    <details><summary>Answer</summary>Most of the freed memory became cache: three times the blocks, so the engine held enough conversations to keep up with the peak instead of queueing.</details>
-# 2. The 4-bit variant has the highest goodput per card. Why not ship it?
-#    <details><summary>Answer</summary>It misses the Arabic floor by four points; capacity does not buy back quality the visitors notice.</details>
+# 2. The 4-bit variant has the shortest decode step. Why not ship it?
+#    <details><summary>Answer</summary>It misses the Arabic floor by four points, and its weight-only kernel makes every step that carries a prefill chunk slower than FP8.</details>
 # 3. The 8-bit Arabic score is 0.757 with an interval from 0.705 to 0.802, and the floor is 0.73. Is the interval a problem?
 #    <details><summary>Answer</summary>It says 300 items cannot separate 0.757 from the floor with confidence; report it, and add items if the decision is close.</details>
 #

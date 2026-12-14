@@ -8,7 +8,7 @@
 # Day 1 · Session 1 (Prefill and decode are different problems) · 25 min.
 #
 # **AI off.** This is the hand sizing of Day 1: no assistant, a calculator is fine. You size Musamir's base
-# model (Qwen3-8B) and the distilled student on the authority's L4 accelerator, decide which resource bounds
+# model (Qwen3-8B) and a smaller model of its family (Qwen3-1.7B) on the authority's L4 accelerator, decide which resource bounds
 # each phase, and check your prediction against a single-request run of the course simulator.
 #
 # **Starts from** `data/model_cards.json` and `data/accelerators.json` (copied from the official pages).
@@ -39,7 +39,7 @@ sys.path.insert(0, os.getcwd())
 import servelab as S
 
 cards, accs = S.models(), S.accelerators()
-m8, mini, l4 = cards["qwen3-8b"], cards["musamir-mini"], accs["L4"]
+m8, mini, l4 = cards["qwen3-8b"], cards["qwen3-1.7b"], accs["L4"]
 print("Qwen3-8B:", {k: m8[k] for k in ("params", "params_nonembedding", "num_hidden_layers", "hidden_size", "vocab_size")})
 print("L4 sheet:", l4["sheet"])
 print("Node efficiencies measured by the platform team:", {k: S.CAL[k] for k in ("compute_eff", "mem_eff")})
@@ -92,7 +92,7 @@ try:
 except NotImplementedError:
     cost8 = (S.flops_per_token(m8), S.weight_bytes(m8))
     costmini = (S.flops_per_token(mini), S.weight_bytes(mini))
-for name, (ops, b) in (("qwen3-8b", cost8), ("musamir-mini", costmini)):
+for name, (ops, b) in (("qwen3-8b", cost8), ("qwen3-1.7b", costmini)):
     print(f"{name:13s} {ops / 1e9:6.2f} GFLOP per token | {b / 1e9:5.2f} GB read per step | {ops / b:.2f} FLOP per byte")
 S.check(abs(cost8[0] - S.flops_per_token(m8)) < 1e6, "operations per token of the 8B model")
 
