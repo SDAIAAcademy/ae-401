@@ -5,17 +5,17 @@
     {
       "id": "q-lo1-decode-bound",
       "type": "single",
-      "prompt": "A 7B model in 16 bits decodes one sequence on a card with 400 GB/s of bandwidth reached at 80%. About how long is one decode step, ignoring the cache?",
+      "prompt": "A platform engineer predicts the decode speed of a 7-billion-parameter model served in 16 bits, for a single visitor, before any load test. The card's sheet gives 400 GB/s of memory bandwidth, and the engine reaches about 80% of it. The cache of one short conversation is small enough to ignore, and the arithmetic needed per token is far below the card's rate. About how long is one decode step?",
       "options": [
-        "About 4 ms",
-        "About 44 ms",
-        "About 88 ms",
-        "About 22 ms"
+        "About 4 ms, because the step is limited by two operations per weight on the card",
+        "About 44 ms, because every step reads 14 GB of weights at about 320 GB/s",
+        "About 88 ms, because every step reads four bytes for each of the 7 billion weights",
+        "About 22 ms, because every step reads one byte for each of the 7 billion weights"
       ],
       "correct": [
         1
       ],
-      "explanation": "14 GB of weights read at 320 GB/s takes about 44 ms; at batch 1 the step waits on memory.",
+      "explanation": "7 billion weights at 2 bytes are 14 GB; read at 0.80 × 400 = 320 GB/s, one step takes about 44 ms. At batch 1 the step waits on memory, not on arithmetic.",
       "misconceptions": [
         "Divides by the operation rate as if decode were bound by arithmetic",
         "",
@@ -27,6 +27,7 @@
       ],
       "day": "day1",
       "session": 1,
+      "slide": "decode-is-memory-bound",
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -34,28 +35,29 @@
     {
       "id": "q-lo1-prefill-bound",
       "type": "single",
-      "prompt": "A visitor pastes a 6,000-token event terms document. Which resource mostly sets the time to its first token on Musamir's L4?",
+      "prompt": "A visitor pastes a 6,000-token document of event terms and asks one question about refunds. The assistant runs on one L4 card with 121 TFLOPS of dense 16-bit arithmetic and 300 GB/s of memory bandwidth. The request is alone on the card, nothing is cached, and the visitor's network is fast. Which resource mostly sets the time until the first token of the answer?",
       "options": [
-        "The accelerator's arithmetic rate",
-        "The network between the visitor and the node",
-        "Memory bandwidth, because the weights are read for every token",
-        "The size of the cache"
+        "The card's arithmetic rate, because all 6,000 tokens share one read of the weights",
+        "The network between the visitor and the node, because the document is long",
+        "Memory bandwidth, because the weights are read again for each of the 6,000 tokens",
+        "The size of the cache, because the 6,000 tokens of the document fill most of the free memory"
       ],
       "correct": [
         0
       ],
-      "explanation": "A prefill processes all 6,000 tokens in one pass that shares one read of the weights, so it is bound by arithmetic.",
+      "explanation": "A prefill processes all 6,000 tokens in one pass that shares one read of the weights: about 12,000 operations per weight read, far above the ridge, so it waits on arithmetic.",
       "misconceptions": [
         "",
-        "Blames transport for compute time: the tokens are small",
-        "Assumes the prompt is read token by token as in decode",
-        "Confuses whether it fits with how fast it runs"
+        "Blames transport for compute time: 6,000 tokens are a few tens of kilobytes",
+        "Assumes the prompt is read token by token, as in decode",
+        "Confuses whether the prompt fits with how fast it runs"
       ],
       "lo": [
         "LO1"
       ],
       "day": "day1",
       "session": 1,
+      "slide": "prefill-is-compute-bound",
       "level": "understand",
       "pool": "practice",
       "weight": 1
@@ -63,17 +65,17 @@
     {
       "id": "q-lo1-kv-gqa",
       "type": "single",
-      "prompt": "A model has 40 layers, 40 query heads and 8 key-value heads of size 128, with a 16-bit cache. How many bytes of cache does one token take?",
+      "prompt": "A platform engineer copies the attention settings from a model's configuration file to size its cache.\nnum_hidden_layers: 40;\nnum_attention_heads: 40;\nnum_key_value_heads: 8;\nhead_dim: 128;\ncache precision: 16 bits.\nThe engine stores keys and values for every layer. How many bytes of cache does one token take?",
       "options": [
-        "819,200 bytes",
-        "81,920 bytes",
-        "40,960 bytes",
-        "163,840 bytes"
+        "819,200 bytes, counting keys and values for all 40 attention heads of each layer",
+        "81,920 bytes, counting only the keys of the 8 key-value heads in each layer",
+        "40,960 bytes, counting the keys of the 8 key-value heads at one byte each",
+        "163,840 bytes, counting keys and values of the 8 key-value heads in each layer"
       ],
       "correct": [
         3
       ],
-      "explanation": "2 × 40 layers × 8 KV heads × 128 × 2 bytes = 163,840 bytes; only the key-value heads are stored.",
+      "explanation": "2 (keys and values) × 40 layers × 8 key-value heads × 128 × 2 bytes = 163,840 bytes. With grouped-query attention only the key-value heads are stored.",
       "misconceptions": [
         "Sizes with the 40 query heads as if every head were stored",
         "Stores only keys, or only values",
@@ -85,6 +87,7 @@
       ],
       "day": "day1",
       "session": 2,
+      "slide": "grouped-query-attention",
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -92,28 +95,29 @@
     {
       "id": "q-lo1-reserve",
       "type": "single",
-      "prompt": "Your prediction says 18 conversations of 2,000 tokens fit; the engine holds 12 and preempts. The model and length are right. What did the prediction most likely leave out?",
+      "prompt": "Your prediction says that 18 conversations of 2,000 tokens fit in the cache of the card. Under load the engine holds 12 at once, and the preemption counter rises when more arrive. You have checked that the model, the cache precision and the conversation length in your formula match the deployment. What did the prediction most likely leave out?",
       "options": [
-        "The speed of the accelerator",
-        "The query heads",
-        "The engine's reserve for activations and the memory-utilisation limit",
-        "The tokenizer's vocabulary"
+        "The speed of the accelerator, which limits how many conversations decode at once",
+        "The query heads, which take cache memory in addition to the key-value heads",
+        "The engine's memory-use limit and its reserve for activations, taken before the cache",
+        "The tokenizer's vocabulary, whose embedding table is stored inside the cache"
       ],
       "correct": [
         2
       ],
-      "explanation": "The cache gets only what is left after the utilisation limit, the weights and the reserve; leaving those out overstates the cache.",
+      "explanation": "The cache gets only what is left after the memory-use limit, the weights and the runtime reserve. Leaving the limit and the reserve out overstates the cache, here by about half.",
       "misconceptions": [
-        "Speed does not change how many conversations fit",
-        "Would make the prediction four times too low, not too high",
+        "Speed sets time, not how many sequences fit",
+        "Only key-value heads are cached",
         "",
-        "The vocabulary affects weights, already counted"
+        "The embedding table is part of the weights, not the cache"
       ],
       "lo": [
         "LO1"
       ],
       "day": "day1",
       "session": 2,
+      "slide": "memory-left-for-cache",
       "level": "analyze",
       "pool": "practice",
       "weight": 1
@@ -121,57 +125,59 @@
     {
       "id": "q-lo1-binding",
       "type": "single",
-      "prompt": "Musamir in 16 bits holds about 12 conversations of 2,000 tokens, and decoding reaches the ridge point only at about 246 sequences. What binds the baseline's concurrency?",
+      "prompt": "The baseline serves the assistant in 16 bits on one L4. Your arithmetic says that the cache holds about 12 conversations of 2,000 tokens. Decode would reach the card's ridge point, where arithmetic starts to limit a step, only at about 246 sequences per step. The engine's sequence cap is set to 64. What binds the number of conversations the baseline serves at once?",
       "options": [
-        "The sequence cap of the engine",
-        "Cache memory: the batch never grows enough to use the arithmetic",
-        "The network bandwidth",
-        "Arithmetic: the card is too slow"
+        "The sequence cap of 64, which stops the engine from admitting more conversations than it runs at once",
+        "Cache memory, which fills at about 12 conversations, far below the 246 the arithmetic allows",
+        "The network bandwidth, which limits how fast new conversations reach the node",
+        "Arithmetic, because the card runs out of operations before its memory fills up"
       ],
       "correct": [
         1
       ],
-      "explanation": "The cache fills at about 12 sequences, far below the 246 at which decode would use the arithmetic: memory capacity binds.",
+      "explanation": "The smallest of the three limits binds: about 12 conversations from the cache, 64 from the cap and about 246 before arithmetic matters. Memory capacity binds.",
       "misconceptions": [
-        "Blames a setting that could be raised without more room",
+        "The cap is never reached: the cache fills first",
         "",
-        "Moves the problem outside the node",
-        "Reads a memory-bound step as a slow processor"
+        "Requests are small; the network does not limit concurrency",
+        "The ridge is at 246 sequences, twenty times what fits"
       ],
       "lo": [
         "LO1"
       ],
       "day": "day1",
       "session": 2,
-      "level": "evaluate",
+      "slide": "three-limits",
+      "level": "apply",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo2-goodput",
       "type": "single",
-      "prompt": "In 100 seconds an engine finishes 60 requests; 45 met the whole objective (TTFT, TPOT and stall), 10 missed only the TPOT limit, 5 missed only the TTFT limit. What is the goodput?",
+      "prompt": "A load test summary for one configuration reads:\nDuration: 100 s;\nRequests finished: 60;\nMet the time to first token, time per output token and longest stall limits: 45;\nMissed only the time per output token limit: 10;\nMissed only the time to first token limit: 5.\nThe objective requires each request to meet all three limits. What is the goodput of this configuration?",
       "options": [
-        "0.45 requests per second",
-        "0.60 requests per second",
-        "0.55 requests per second",
-        "0.50 requests per second"
+        "0.45 requests per second, counting only the 45 requests that met all three limits",
+        "0.60 requests per second, counting every finished request whatever its clocks",
+        "0.55 requests per second, counting the requests that met the first-token limit",
+        "0.50 requests per second, counting the requests that met the per-token limit"
       ],
       "correct": [
         0
       ],
-      "explanation": "Only requests meeting the whole objective count: 45 in 100 s is 0.45 per second.",
+      "explanation": "Only requests that met the whole objective count: 45 in 100 s is 0.45 per second. 55 met the first-token limit and 50 the per-token limit, but each missed something.",
       "misconceptions": [
         "",
-        "Counts throughput, every finished request",
-        "Counts the requests that met TTFT",
-        "Counts the requests that met TPOT"
+        "Counts throughput, not goodput",
+        "Checks only one clock",
+        "Checks only one clock"
       ],
       "lo": [
         "LO2"
       ],
       "day": "day1",
       "session": 3,
+      "slide": "goodput-defined",
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -179,21 +185,21 @@
     {
       "id": "q-lo2-mean",
       "type": "single",
-      "prompt": "Two configurations have the same mean TTFT of 1.4 s. A has a p90 of 1.9 s, B a p90 of 4.2 s. Against Musamir's objective, which serves visitors better?",
+      "prompt": "Two engine configurations were each run three times at the evening peak with the same traffic.\nConfiguration A: mean time to first token (TTFT) 1.4 s; TTFT p90 1.9 s; time per output token p90 120 ms.\nConfiguration B: mean TTFT 1.4 s; TTFT p90 4.2 s; time per output token p90 95 ms.\nThe objective is 90% of requests within 2.0 s to the first token and 150 ms a token. Which configuration serves visitors better against this objective?",
       "options": [
-        "Neither can be judged without throughput",
-        "They are equal: the means are the same",
-        "B, because its spread shows it handles bursts",
-        "A: more of its requests meet the 2.0 s objective"
+        "Neither can be judged until the throughput of both configurations is known",
+        "They are equal, because their mean times to the first token are the same",
+        "B, because its faster tokens make up for the longer wait for the first one",
+        "A, because more than 10% of B's requests wait over 2.0 s for the first token"
       ],
       "correct": [
         3
       ],
-      "explanation": "The objective is per request; A's 90th percentile is under 2.0 s, B's is not.",
+      "explanation": "The objective is per request. B's 90th percentile of TTFT is 4.2 s, so more than 10% of its requests miss 2.0 s whatever its mean; A's p90 is inside the limit.",
       "misconceptions": [
         "Throughput does not tell who was served well",
         "Treats the mean as the objective",
-        "Reads a long tail as a strength",
+        "Trades one clock against another: each request must meet both",
         ""
       ],
       "lo": [
@@ -201,65 +207,37 @@
       ],
       "day": "day1",
       "session": 3,
+      "slide": "three-clocks",
       "level": "evaluate",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-lo3-photo-upload",
-      "type": "single",
-      "prompt": "Qamra Festival pilots photo questions: a visitor photographs a wristband and asks about entry. Client-side medians per request: upload 4.09 s, server decode and resize 0.14 s, queue 0.09 s, image encoding and prefill 0.45 s; 1% meet the 2.0 s time to first token. The model resizes every photo to 1,024 pixels on the long side. Which change comes first?",
-      "options": [
-        "Raise the sequence cap so more requests run at once",
-        "Move the resizing to a faster server",
-        "Resize the photo in the app before upload",
-        "Switch to 8-bit weights to speed up prefill"
-      ],
-      "correct": [
-        2
-      ],
-      "explanation": "The upload is 87% of the time to first token, and the model discards most of the pixels it receives; a photo sent at the size the model keeps cuts the upload without changing what the model sees.",
-      "misconceptions": [
-        "Tunes the engine when the queue is 2% of the time",
-        "Resizes after the bytes have already crossed the network",
-        "",
-        "Speeds up a stage that is 8% of the time"
-      ],
-      "lo": [
-        "LO2",
-        "LO3"
-      ],
-      "day": "day1",
-      "session": 3,
-      "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo2-knee",
       "type": "single",
-      "prompt": "A curve shows throughput rising from 0.25 to 0.44 requests per second between 4 and 16 users, while goodput falls from 0.23 to 0.00. Where should the engine be run?",
+      "prompt": "A goodput curve from closed-loop runs, three repeats a point:\n4 users: throughput 0.25 requests/s; goodput 0.23 requests/s.\n8 users: throughput 0.36 requests/s; goodput 0.20 requests/s.\n16 users: throughput 0.44 requests/s; goodput 0.00 requests/s.\nThe head of visitor digital services asks at what load the engine should run during the evening peak. What do you answer?",
       "options": [
-        "Anywhere: the objective is met on average",
-        "At 16 users, where throughput is highest",
-        "Near 4 users, with admission control holding it there",
-        "At 1 user, where every request meets the objective"
+        "Anywhere on the curve, because the objective is met on average across the runs",
+        "At 16 users, where the engine finishes the most requests per second",
+        "Near 4 users, with admission control holding the engine at that load",
+        "At 1 user, where every request is certain to meet the objective"
       ],
       "correct": [
         2
       ],
-      "explanation": "The knee of goodput is the operating point; beyond it extra load is served late.",
+      "explanation": "Goodput peaks near 4 users and falls as throughput keeps rising: beyond the knee the extra work is served late. Admission control keeps the engine near the knee.",
       "misconceptions": [
-        "Averages away a per-request objective",
-        "Optimises the busy measure, not the served one",
+        "Averages hide the requests served late",
+        "Maximises throughput, not goodput",
         "",
-        "Wastes the batching that is free until the knee"
+        "Gives up goodput that 4 users still delivers"
       ],
       "lo": [
         "LO2"
       ],
       "day": "day1",
       "session": 4,
+      "slide": "the-knee",
       "level": "analyze",
       "pool": "practice",
       "weight": 1
@@ -267,28 +245,29 @@
     {
       "id": "q-lo2-repeats",
       "type": "single",
-      "prompt": "One run of a new setting gives a p90 TTFT 0.3 s lower than the baseline, whose three runs spread by 0.6 s. What do you report?",
+      "prompt": "You test a new scheduler setting once at 8 users and find a time to first token p90 of 1.5 s. The baseline was run three times at the same load and gave 1.5 s, 1.8 s and 2.1 s, a mean of 1.8 s. The platform engineer wants to report an improvement of 0.3 s to the head of visitor digital services this afternoon. What do you report?",
       "options": [
-        "An improvement of 0.3 s",
-        "No difference established yet; repeat the new setting three times",
-        "A regression, because the result is noisy",
-        "An improvement, because throughput held"
+        "An improvement of 0.3 s, since the new run is faster than the baseline's mean",
+        "No difference yet, since 0.3 s is inside the baseline's 0.6 s spread; run it twice more",
+        "A regression, since a single run of a new setting is always too noisy to be reported as a gain",
+        "An improvement, since the throughput of the new run held at the baseline's level"
       ],
       "correct": [
         1
       ],
-      "explanation": "A difference smaller than the run-to-run spread is not evidence until repeated.",
+      "explanation": "The baseline's runs spread from 1.5 to 2.1 s, so a single run 0.3 s under its mean is inside the noise. Three runs of the new setting can show a difference.",
       "misconceptions": [
-        "Takes one run as a measurement",
+        "Compares one run with a mean whose own runs spread wider than the gap",
         "",
-        "Treats noise as evidence of harm",
-        "Swaps the question for another measure"
+        "Noise makes a result unproven, not worse",
+        "Throughput says nothing about the latency difference"
       ],
       "lo": [
         "LO2"
       ],
       "day": "day1",
       "session": 4,
+      "slide": "one-run-is-an-anecdote",
       "level": "evaluate",
       "pool": "practice",
       "weight": 1
@@ -296,50 +275,81 @@
     {
       "id": "q-lo2-open-loop",
       "type": "single",
-      "prompt": "Why can a closed-loop test at 16 users look survivable when the real evening peak is not?",
+      "prompt": "A closed-loop test with 16 simulated users meets the objective with a small margin. At the real evening peak, visitors arrive at a rate that does not depend on how fast the assistant answers, and the same engine misses the objective badly. The platform engineer asks why the closed-loop test looked survivable. What explains the gap?",
       "options": [
-        "Closed-loop users wait for each answer, so the load eases when the engine slows",
-        "Closed-loop tests use shorter prompts",
-        "Open-loop tests add network delay",
-        "Closed-loop tests skip the warm-up"
+        "Closed-loop users wait for each answer, so the load eases whenever the engine slows",
+        "Closed-loop tests send shorter prompts, so each request takes less work on the card",
+        "Open-loop tests add the visitors' network delay, which the closed loop leaves out",
+        "Closed-loop tests skip the warm-up period, when the engine compiles its graphs"
       ],
       "correct": [
         0
       ],
-      "explanation": "Real arrivals keep coming whatever the engine does; a closed loop throttles itself.",
+      "explanation": "Real arrivals keep coming whatever the engine does; a closed loop throttles itself, so it never builds the queue that real traffic builds.",
       "misconceptions": [
         "",
-        "The prompts are the same in both",
-        "Neither adds delay by itself",
-        "Warm-up is dropped in both"
+        "The prompts come from the same trace",
+        "Both measure from the client the same way",
+        "Warm-up affects the first minutes, not the peak"
       ],
       "lo": [
         "LO2"
       ],
       "day": "day1",
       "session": 4,
+      "slide": "closed-loop-hides-the-queue",
       "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo2-capacity-claim",
+      "type": "single",
+      "prompt": "A vendor's sales sheet says its appliance serves the authority's model at 3,000 output tokens per second. The platform engineer runs the appliance with the assistant's own traffic and objective: time to first token 2.0 s, 150 ms a token and a longest stall of 1.0 s, for 90% of requests. Closed-loop runs, three repeats a point, give the following. At 16 users: 1,100 tokens per second, with 97% of requests meeting the objective. At 32 users: 1,900 tokens per second, with 91%. At 64 users: 2,950 tokens per second, with 42%. A typical answer has 160 tokens. The head of visitor digital services asks how many requests per second the appliance serves within the objective. About what do you report?",
+      "options": [
+        "About 18.8 requests per second, the sheet's 3,000 tokens divided by 160 tokens",
+        "About 18.4 requests per second, from the run at 64 users with the most tokens",
+        "About 10.8 requests per second, from the highest load where 90% meet the objective",
+        "About 6.7 requests per second, from the run at 16 users where 97% meet it"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "At 32 users: 1,900 / 160 = 11.9 requests a second, of which 91% meet the objective: about 10.8. At 64 users the throughput is higher but only 42% are served well; the sheet's figure is throughput, not goodput.",
+      "misconceptions": [
+        "Takes throughput from the sheet, with no objective",
+        "Counts requests served late",
+        "",
+        "Stops at a load with room to spare"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 4,
+      "slide": "capacity-claim",
+      "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo3-queueing",
       "type": "single",
-      "prompt": "At 8 visitors an engine shows 4 sequences running (its cap is 4), 4 waiting, and 22% of the cache in use. The TTFT p90 is 9 s. What is the diagnosis?",
+      "prompt": "An engine's metrics at the evening peak, with 8 visitors in a closed loop:\nSequences running: 4, with a sequence cap of 4;\nSequences waiting: 4;\nCache in use: 22%;\nPreemptions: 0;\nTime to first token p90: 9.0 s; time per output token p90: 70 ms.\nWhat is the diagnosis, and which change comes first?",
       "options": [
-        "Preemption under cache pressure: lower the cap",
-        "Prefill interference: switch on chunked prefill",
-        "The card is too slow: add a second card",
-        "Queueing at the sequence cap: raise the cap"
+        "Preemption under cache pressure, so lower the cap to keep answers from being evicted",
+        "Prefill interference from long prompts, so switch on chunked prefill",
+        "The card is too slow for the load, so add a second card behind a router",
+        "Queueing at the sequence cap while the cache is mostly free, so raise the cap"
       ],
       "correct": [
         3
       ],
-      "explanation": "The engine runs at its cap with a queue while most of the cache is free: the cap refuses work the card has room for.",
+      "explanation": "The engine runs at its cap with a queue while 78% of the cache is free: the cap refuses work the card has room for.",
       "misconceptions": [
-        "Preemption needs a nearly full cache; here it is four-fifths empty",
-        "Interference shows as stalls in running answers, not as a queue",
-        "Buys hardware for a limit set by one setting",
+        "There are no preemptions and the cache is mostly free",
+        "Tokens flow at 70 ms: decode is not interrupted",
+        "The card has room it is not allowed to use",
         ""
       ],
       "lo": [
@@ -347,6 +357,7 @@
       ],
       "day": "day2",
       "session": 1,
+      "slide": "queueing-signature",
       "level": "analyze",
       "pool": "practice",
       "weight": 1
@@ -354,57 +365,89 @@
     {
       "id": "q-lo3-preemption",
       "type": "single",
-      "prompt": "A deployment with a cap of 48 shows the cache 96% in use and the preemption counter rising by about 10 per 100 requests. Which change should come first?",
+      "prompt": "A deployment's dashboard over one peak hour:\nSequence cap: 48;\nCache in use: 96%;\nPreemptions: about 10 per 100 requests, rising;\nSequences waiting: 2;\nTime per output token p90: 180 ms.\nThe platform engineer can change one setting before tonight. Which change should come first?",
       "options": [
-        "Switch off prefix caching",
-        "Raise the cap to 64 so waiting requests are admitted",
-        "Lower the cap or give the cache more memory",
-        "Raise the token budget per step"
+        "Switch off prefix caching, so that shared blocks stop taking memory from answers",
+        "Raise the cap to 64, so that the two waiting requests are admitted at once",
+        "Lower the cap, or give the cache more memory, so admitted answers can keep growing",
+        "Raise the token budget per step, so that more prefill work fits into each step"
       ],
       "correct": [
         2
       ],
-      "explanation": "Answers outgrow the blocks the engine admitted them with; fewer sequences or more blocks stop the evictions and the recomputation.",
+      "explanation": "Answers outgrow the blocks the engine admitted them with, so it evicts and recomputes. Fewer sequences or more blocks stop the evictions.",
       "misconceptions": [
-        "Shared blocks save memory; removing them adds pressure",
-        "More admissions mean more evictions when the cache is the limit",
+        "Shared blocks save memory; removing them makes pressure worse",
+        "Admits more sequences into a cache that is already full",
         "",
-        "The budget limits work per step, not the blocks answers hold"
+        "The budget limits work per step, not the blocks held by answers"
       ],
       "lo": [
         "LO3"
       ],
       "day": "day2",
       "session": 1,
+      "slide": "preemption-signature",
       "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo3-closed-cap",
+      "type": "single",
+      "prompt": "In a closed-loop test with 6 users, a participant runs the engine with sequence caps of 6, 8 and 12. The three runs give the same goodput, the same time to first token p90 and the same number of steps, and the cache is never more than half full. The participant concludes that the simulator ignores the cap. What actually explains the identical results?",
+      "options": [
+        "The cache limits the engine to six sequences, so a cap above six makes no difference",
+        "The token budget per step limits each batch to six sequences, whatever the cap",
+        "The engine rounds every cap down to a multiple of six to fit its batch kernels",
+        "Six closed-loop users never put more than six requests into the engine at once"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Each closed-loop user waits for an answer before sending again, so the engine never holds more requests than there are users; any cap of 6 or more is never reached.",
+      "misconceptions": [
+        "The cache is never more than half full",
+        "The budget counts tokens, not sequences",
+        "Invents a rounding rule the engine does not have",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "cap-sweep",
+      "level": "understand",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo3-stall",
       "type": "single",
-      "prompt": "Chat answers freeze for about two seconds whenever a long document arrives, yet the chat TPOT p90 is 110 ms. Why does TPOT miss the problem?",
+      "prompt": "Chat visitors complain that answers freeze for about two seconds whenever someone pastes a long document. The dashboard shows a chat time per output token p90 of 110 ms, well inside the 150 ms limit. A typical chat answer has 150 tokens and streams at about 95 ms a token on a quiet evening. Why does the per-token figure miss the freezes?",
       "options": [
-        "TPOT is measured on the server, the freeze on the client",
-        "A two-second gap spread over 150 tokens moves the mean pace by only about 13 ms",
-        "TPOT ignores the first token, where the freeze happens",
-        "The freeze is in the network, which TPOT does not include"
+        "It is measured on the server, while the freezes happen in the visitor's browser",
+        "It is a mean over the answer: 2 s spread over 150 tokens adds about 13 ms",
+        "It leaves out the first token of each answer, which is where every freeze of this kind happens",
+        "The freezes happen in the network, which is not part of the time between tokens"
       ],
       "correct": [
         1
       ],
-      "explanation": "TPOT is a mean over the answer; one long gap barely moves it, which is why the objective also limits the longest stall.",
+      "explanation": "Time per output token averages the gaps of one answer: 2 s / 150 tokens is about 13 ms. One long gap barely moves it, which is why the objective also limits the longest stall.",
       "misconceptions": [
-        "Both can be measured from the client's stream",
+        "Both are measured from the stream the client receives",
         "",
         "The freezes happen mid-answer, after the first token",
-        "The gap comes from one long engine step, not transport"
+        "The freeze lines up with document prefills on the card"
       ],
       "lo": [
         "LO3"
       ],
       "day": "day2",
       "session": 2,
+      "slide": "interference-measured",
       "level": "understand",
       "pool": "practice",
       "weight": 1
@@ -412,231 +455,330 @@
     {
       "id": "q-lo3-budget",
       "type": "single",
-      "prompt": "With chunked prefill, budgets of 512, 1,024 and 2,048 tokens give chat stall p90 of 0.18, 0.35 and 0.68 s and document TTFT p90 of 2.47, 2.20 and 2.09 s. Under Musamir's objective, which budget do you choose?",
+      "prompt": "Chunked prefill is on, and three token budgets per step were each run three times at the evening peak. The objective needs 90% of all requests to meet every limit, including a longest stall of 1.0 s; documents are 18% of requests.\nBudget 512: attainment 93%; chat stall p90 0.18 s; document time to first token p90 2.47 s.\nBudget 1,024: attainment 96%; chat stall p90 0.35 s; document time to first token p90 2.20 s.\nBudget 2,048: attainment 96%; chat stall p90 0.68 s; document time to first token p90 2.09 s.\nWhich budget do you choose?",
       "options": [
-        "1,024: both clocks meet the objective with margin on the stall",
-        "2,048, because documents start fastest",
-        "8,192, to finish documents in one step",
-        "512, because chat stalls are smallest"
+        "1,024, which meets the objective with more margin under the stall limit",
+        "2,048, because documents reach their first token fastest of the three budgets",
+        "8,192, so that each long document finishes its prefill in a single step",
+        "512, because chat stalls are smallest at 0.18 s, and stalls are what visitors complain about"
       ],
       "correct": [
         0
       ],
-      "explanation": "512 pushes document TTFT over 2.0 s; 2,048 meets both but with less margin under the 1 s stall; 1,024 balances the two.",
+      "explanation": "1,024 and 2,048 both meet the objective at 96%. The two columns move in opposite directions; 1,024 keeps the stall p90 at 0.35 s, far under 1.0 s, for almost no cost to documents.",
       "misconceptions": [
         "",
-        "Defensible on these numbers but trades away the stall margin for 0.1 s",
-        "Brings back the stalls chunking was switched on to remove",
-        "Optimises one clock and breaks the other"
+        "Optimises the documents' clock at the cost of the stall margin",
+        "One-step prefill is the interference the budget removes",
+        "Lowers attainment by making documents wait"
       ],
       "lo": [
         "LO3"
       ],
       "day": "day2",
       "session": 2,
+      "slide": "budget-trade-off",
       "level": "evaluate",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo3-closed-cap",
+      "id": "q-lo3-chunking-off",
       "type": "single",
-      "prompt": "In a closed-loop test with 6 users, caps of 6, 8 and 12 give identical results. What explains it?",
+      "prompt": "On the evening of a concert sale, chat visitors complain that answers stop mid-sentence for about two seconds, several times an hour. The platform engineer reads the engine's dashboard for that hour. About 20 sequences are running with a cap of 32, and nothing waits. The cache is 60% in use, and the preemption counter is at zero. The chat time per output token p90 is 105 ms, inside the 150 ms limit, but the longest stall p90 is 2.1 s. About one request in six is a pasted document of 5,000 to 8,000 tokens. The engine was started with chunked prefill switched off. Which change comes first?",
       "options": [
-        "The cache limits the engine to six sequences",
-        "The token budget caps the batch at six",
-        "The simulator ignores the cap above 6",
-        "Six users never put more than six requests in the engine at once"
+        "Raise the sequence cap to 48, so that more chat requests run in each step",
+        "Lower the sequence cap to 16, so that answers stop losing their cache blocks",
+        "Move to an 8-bit cache, so that the long documents take fewer cache blocks",
+        "Switch on chunked prefill with a token budget of about 1,024 tokens a step"
       ],
       "correct": [
         3
       ],
-      "explanation": "Each closed-loop user waits for an answer before sending again, so the engine never holds more requests than users.",
+      "explanation": "Nothing waits and nothing is preempted, so neither cap nor cache is the problem. Each whole-document prefill holds a step for about two seconds; chunking it into 1,024-token pieces keeps every step short.",
       "misconceptions": [
-        "The cache holds far more than six sequences at this load",
-        "The budget limits tokens per step, not sequences",
-        "The cap works; there is simply nothing more to admit",
+        "Nothing waits; the cap is not reached",
+        "Nothing is preempted",
+        "The cache is not under pressure",
         ""
       ],
       "lo": [
         "LO3"
       ],
       "day": "day2",
-      "session": 1,
-      "level": "understand",
+      "session": 2,
+      "slide": "chunked-prefill",
+      "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo4-layout",
+      "id": "q-lo4-adapter-slots",
       "type": "single",
-      "prompt": "A prompt is built as: request id, system instructions, tenant rules, conversation history, question. Prefix caching hits almost nothing. What change fixes it?",
+      "prompt": "A platform engineer prepares the engine for three tenants, each with its own low-rank adapter on the 8-billion-parameter base model.\nEngine flags: --enable-lora --max-loras 3 --max-lora-rank 32;\nAdapter parameters per unit of rank: 2,727,936;\nAdapter precision: 16 bits;\nOne cache block: 16 tokens, 2.36 MB.\nThe engine reserves every slot before it sizes the cache. About how many cache blocks do the slots take?",
       "options": [
-        "Switch to a block size of 32 tokens",
-        "Raise the cache's memory",
-        "Move the request id after the history, next to the question",
-        "Shorten the system instructions"
+        "About 74 blocks, because only the slot of the adapter running now is reserved",
+        "About 111 blocks, because each slot is sized at the default rank of 16",
+        "About 222 blocks, because three slots of rank 32 take about 524 MB",
+        "About 444 blocks, because each slot holds a rank-32 adapter in 32-bit precision"
       ],
       "correct": [
         2
       ],
-      "explanation": "A block is reused only if every token before it is identical; a changing first token makes every block a miss.",
+      "explanation": "One rank-32 slot: 32 × 2,727,936 × 2 bytes = 175 MB. Three slots: 524 MB, or 222 blocks of 2.36 MB, taken before any request runs.",
       "misconceptions": [
-        "Larger blocks make reuse harder, not easier",
-        "The blocks miss because their hashes differ, not because they were evicted",
+        "The engine reserves all slots at start-up",
+        "Sizes the slots at the default, not at --max-lora-rank",
         "",
-        "A shorter shared part is still never reused behind a changing id"
+        "Counts four bytes per parameter; the adapters are in 16 bits"
       ],
       "lo": [
         "LO4"
       ],
       "day": "day2",
       "session": 3,
+      "slide": "slots-before-cache",
       "level": "apply",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo4-salt",
+      "id": "q-lo4-one-slot",
       "type": "single",
-      "prompt": "Why does a per-tenant cache salt barely lower the hit rate in Lab 2.3?",
+      "prompt": "After the three tenants' adapters go live, attainment at the peak falls from 99% to 33%. The time to first token p90 is 60 s, but the time per output token p50 is 79 ms, as fast as before. The engine log shows few sequences running, a long waiting queue grouped by tenant, and most of the cache free. The engine was started with --enable-lora and its other settings unchanged. What is the most likely cause?",
       "options": [
-        "The salt is ignored by the engine for short prompts",
-        "Most reuse is within a tenant: its own rules, documents and conversation history",
-        "The salt is applied only to the last block",
-        "Salting doubles the cache size"
+        "The sequence cap is too low for three tenants, so the engine needs a higher --max-num-seqs",
+        "The default of one adapter per batch makes the engine serve one tenant at a time",
+        "The adapters make each step slower, so decode cannot keep up with the arrivals",
+        "The adapter slots take most of the cache, so the engine preempts running requests"
       ],
       "correct": [
         1
       ],
-      "explanation": "Only the shared base text was reused across tenants; tenants mostly reuse their own blocks, which the salt keeps.",
+      "explanation": "vLLM's --max-loras defaults to 1: a waiting request whose adapter is not in the batch is skipped until the running tenant's requests finish. Fast tokens, a free cache and a queue grouped by tenant point to it.",
       "misconceptions": [
-        "The salt changes every block's hash, whatever the length",
+        "Few sequences run, far below any cap",
         "",
-        "It is mixed into the first block, so it changes every hash after it",
-        "The salt changes hashes, not memory"
+        "Tokens still flow at 79 ms; the steps are fast",
+        "Most of the cache is free and nothing is preempted"
       ],
       "lo": [
         "LO4"
       ],
       "day": "day2",
       "session": 3,
+      "slide": "one-slot-serialises",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-adapters-or-merged",
+      "type": "single",
+      "prompt": "The events authority's assistant serves three organisers on one leased L4 card at 4.10 SAR an hour, the lease plus the node's share. Each organiser has trained a rank-16 adapter on its own rules and tone, and each adapter passed its organiser's evaluation. The platform engineer measured two designs at the evening peak. Design A, one base model with three adapter slots of rank 16, met the objective for 98.9% of requests. Design B merges each adapter into its own copy of the model on its own card, and met it for 99.1%. A merged copy in 16 bits takes 16.4 GB, so two copies do not fit on one card. The concert organiser expects more traffic next season, but no figure exists yet. The head of visitor digital services wants the cheaper design, with a stated condition for revisiting it. What do you recommend?",
+      "options": [
+        "Design B at 12.30 SAR an hour, so that each organiser's growth and failures stay on its own card",
+        "Design A at 4.10 SAR an hour, revisited when a tenant's traffic or adapter rank outgrows the card",
+        "Design A with one adapter slot, which saves cache memory at the same lease of 4.10 SAR an hour",
+        "Design B on one card at 4.10 SAR an hour, loading each merged copy when its requests arrive"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Both designs meet the objective; A costs a third of B's 3 × 4.10 = 12.30 SAR an hour. The condition to revisit is a tenant that outgrows its share of the card or needs a larger rank.",
+      "misconceptions": [
+        "Pays three times as much for growth that has no figure yet",
+        "",
+        "One slot serves one tenant at a time: attainment collapses",
+        "Swapping 16.4 GB copies on each request makes every first token wait for a load"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "adapters-or-merged",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-adapter-hash",
+      "type": "single",
+      "prompt": "Each tenant's requests now run with the tenant's own adapter, and the cache salt per tenant has been switched off by mistake. Two tenants' prompts start with the same 500 tokens of public base instructions. Why does the engine still not reuse those cache blocks across the two tenants?",
+      "options": [
+        "The engine adds the adapter's identity to the hash of every block, as it does a salt",
+        "The adapters shorten the prompts, so the shared base instructions are no longer sent with each request",
+        "Prefix caching is switched off whenever the engine runs with adapters enabled",
+        "The base instructions are split into different tokens for each tenant's adapter"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "vLLM's block hash includes extra keys: the adapter's identity, multimodal inputs and the cache salt. Different adapters give different hashes, so the blocks are never shared.",
+      "misconceptions": [
+        "",
+        "The instructions are still in the prompt; only tenant rules moved into adapters",
+        "Prefix caching works with adapters; the hash just includes them",
+        "The tokenizer is the base model's, the same for every adapter"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "adapter-in-hash",
       "level": "understand",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo4-isolation",
+      "id": "q-lo4-mask-overlap",
       "type": "single",
-      "prompt": "The base instructions are public text. The data protection officer still forbids reusing cache blocks across tenants. Which reason holds?",
+      "prompt": "On a rescheduled evening, most chat requests to the assistant end in a JSON booking action. The engine's grammar backend walks the grammar on the processor to build each constrained sequence's token mask, about 12 ms per sequence per step, and overlaps that work with the accelerator's step. At today's sequence cap of 8, about three sequences in a step are constrained, a decode step takes about 95 ms, and attainment is 93.5%. Tomorrow the platform engineer raises the cap to 32 for a larger concert. About 12 sequences per step will be constrained, and the accelerator's part of a decode step will be about 110 ms. The masks are built one after another. About how long will a decode step take tomorrow?",
       "options": [
-        "Reuse is visible in timing, and the rule must not depend on judging which text is sensitive",
-        "Cross-tenant reuse slows the engine down",
-        "Prefix caching is not allowed with Arabic text",
-        "Reused blocks give wrong answers to the other tenant"
+        "About 110 ms, because the overlap hides the mask work whatever its length",
+        "About 144 ms, because the 12 masks take longer than the accelerator's step",
+        "About 254 ms, because the 12 masks are added to the accelerator's step",
+        "About 122 ms, because only one mask of 12 ms is added to each step"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "12 masks × 12 ms = 144 ms of processor work. Overlap hides it only while it is shorter than the accelerator's 110 ms, so the step waits for the masks: about 144 ms.",
+      "misconceptions": [
+        "Overlap hides work only up to the step's own length",
+        "",
+        "Adds the masks as if they ran after the step, without overlap",
+        "Counts one mask per step instead of one per constrained sequence"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "overlap-or-precompute",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-compile-queue",
+      "type": "single",
+      "prompt": "A grammar backend's metrics over 10 minutes of a rescheduled evening:\nRequests with a JSON schema: 540;\nGrammars compiled: 540; grammar cache hits: 0;\nCompile time: 1.6 s each, one compiler;\nTime to first token of actions, p90: 31 s and rising.\nThe integration lists each visitor's own booking numbers as an enum in the schema. What explains the rising time to first token?",
+      "options": [
+        "Every schema is new, so 0.9 compiles a second arrive at a compiler that serves 0.63",
+        "The mask is walked on the critical path after each step, which adds about a third to every step's time",
+        "The actions are indented, so answers are cut at the cap and sent again",
+        "The compiler runs on the accelerator, so each compile stops every running step"
       ],
       "correct": [
         0
       ],
-      "explanation": "A faster first token reveals that another tenant's prompt started the same way; a salt per tenant closes that channel at little cost.",
+      "explanation": "540 requests in 600 s is 0.9 a second; at 1.6 s each the compiler serves 0.63 a second, so the queue grows. With the booking numbers in an enum no two schemas match and the cache never hits.",
       "misconceptions": [
         "",
-        "Reuse makes requests faster, not slower",
-        "Reuse works on tokens in any language",
-        "Prefix reuse never changes an answer; the model still writes it"
-      ],
-      "lo": [
-        "LO4"
-      ],
-      "day": "day2",
-      "session": 3,
-      "level": "evaluate",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-lo4-semantic",
-      "type": "single",
-      "prompt": "A semantic cache at threshold 0.90 hits 3.8% of questions, and every hit in the sample was a wrong answer. The limit set by the head of visitor digital services is one wrong answer in 1,000. What do you recommend?",
-      "options": [
-        "Lower the threshold to get more right hits",
-        "Use it for Arabic only",
-        "Raise the threshold to 0.95",
-        "No semantic cache on text alone; keep the prefix cache"
-      ],
-      "correct": [
-        3
-      ],
-      "explanation": "The wrong pairs differ in one slot and are the most similar; no threshold removes them before the useful hits.",
-      "misconceptions": [
-        "Adds hits, and wrong answers with them",
-        "Arabic was the worse language at 0.90",
-        "Leaves the near-identical wrong pairs, the last to fall",
-        ""
+        "A slower step lengthens every request, not only the actions' first token",
+        "A cut action shows as invalid output, not as a waiting first token",
+        "Grammar compilation runs on the processor"
       ],
       "lo": [
         "LO4"
       ],
       "day": "day2",
       "session": 4,
-      "level": "evaluate",
+      "slide": "compile-queue",
+      "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo4-pii",
+      "id": "q-lo4-json-cap",
       "type": "single",
-      "prompt": "A question reads: \"Can I move booking LW-482913 to Friday? Call me on 0551234567.\" What should a semantic cache do with it?",
+      "prompt": "The booking system's documentation shows indented JSON, so the integration asks the model for indented actions. A compact action takes about 47 tokens and the same action indented about 62, and the longest actions are about 30% above these means. Requests go out with a JSON grammar and max_tokens set to 64. Many actions arrive cut before their closing braces. Which change fixes the cut actions at the lowest decode cost?",
       "options": [
-        "Skip masking, since the lookup is internal",
-        "Store it with the numbers masked",
-        "Mask it for the lookup and never store its answer",
-        "Store it as written, since it is the visitor's own data"
+        "Keep indented output and raise max_tokens to about 96, room for the longest indented actions",
+        "Ask for compact output and set max_tokens to about 80, above the longest compact action",
+        "Keep both settings, since the grammar forces the model to close every brace in time",
+        "Ask for compact output and lower max_tokens to 47, the mean length of a compact action"
       ],
       "correct": [
+        1
+      ],
+      "explanation": "Indented actions reach about 62 × 1.3 = 81 tokens and are cut at 64; compact ones reach about 61. Compact output with room above that fixes the cuts and decodes about a quarter fewer tokens than indented.",
+      "misconceptions": [
+        "Fixes the cuts but decodes 15 extra tokens of white space per action",
+        "",
+        "A grammar decides which tokens come next, not how many the request allows",
+        "Cuts every action longer than the mean"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "format-tokens",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-good-actions",
+      "type": "multi",
+      "prompt": "A platform engineer reviews the booking actions of one rescheduled evening at a sequence cap of 32.\nGrammar backend: mask walked on the processor, after each step;\nSchema: built per request, with the visitor's booking numbers as an enum;\nOutput style: compact; max_tokens: 96;\nActions valid: 99%; good actions, valid and on time: 41%;\nTime per output token p50: 160 ms; grammars compiled: one per action.\nWhich two changes should come first? (Choose TWO.)",
+      "options": [
+        "Precompute the mask, or overlap it with the step, so that it leaves the critical path",
+        "Raise max_tokens to 128, so that no action is cut before its closing brace",
+        "Use one schema per tenant, with the booking number checked as a string pattern",
+        "Switch the grammar off and ask for the JSON format in the prompt only"
+      ],
+      "correct": [
+        0,
         2
       ],
-      "explanation": "Masking keeps numbers out of the index and logs; an answer written for one booking must never be served to another visitor.",
+      "explanation": "Actions are valid but late: 160 ms a token from the walked mask, and a compile for every action because no two schemas match. Moving the mask off the critical path and caching one grammar per tenant fix both.",
       "misconceptions": [
-        "The index and logs are where personal data leak",
-        "The answer itself was written for that booking and would be served to others",
         "",
-        "A cached answer is served to other visitors"
+        "99% are valid already; the cap is not the problem",
+        "",
+        "Trades lateness for invalid actions"
       ],
       "lo": [
         "LO4"
       ],
       "day": "day2",
       "session": 4,
-      "level": "apply",
+      "slide": "good-actions",
+      "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo5-memory",
       "type": "single",
-      "prompt": "An 8B-parameter model moves from 16-bit to 8-bit weights on a 24 GB card. Roughly where does the freed memory go, and what does it buy?",
+      "prompt": "An 8-billion-parameter model is served on a 24 GB card. In 16 bits its weights take 16.4 GB. The engine may use 90% of the card's memory, keeps 1.6 GB as a runtime reserve, and gives the rest to the cache. The team moves to 8-bit weights, which take 8.2 GB. About how much memory does the cache get after the change?",
       "options": [
-        "Nowhere: the engine keeps the reservation",
-        "About 8 GB more cache, so several times more conversations fit",
-        "Faster arithmetic only; memory is unchanged",
-        "A larger reserve for activations"
+        "About 3.6 GB, the same as before, because the engine keeps its first reservation",
+        "About 11.8 GB, more than three times the 3.6 GB the cache had in 16 bits",
+        "About 8.2 GB, exactly the memory that the smaller weights have freed",
+        "About 14.2 GB, the card's 24 GB less the 8-bit weights and the reserve"
       ],
       "correct": [
         1
       ],
-      "explanation": "The weights shrink by about 8 GB; the engine gives what is left after weights and reserve to the cache, which more than triples here.",
+      "explanation": "0.90 × 24 = 21.6 GB usable. In 16 bits: 21.6 − 16.4 − 1.6 = 3.6 GB of cache; in 8 bits: 21.6 − 8.2 − 1.6 = 11.8 GB, more than three times as much.",
       "misconceptions": [
-        "The engine sizes the cache from what remains at start",
+        "The engine sizes the cache at start-up from what is left",
         "",
-        "FP8 also speeds arithmetic on cards that support it, but the memory saving is real",
-        "The reserve is fixed; the cache takes the rest"
+        "Confuses the memory freed with the cache's new total",
+        "Forgets the 90% memory-use limit"
       ],
       "lo": [
         "LO5"
       ],
       "day": "day3",
       "session": 1,
+      "slide": "memory-freed",
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -644,50 +786,111 @@
     {
       "id": "q-lo5-per-language",
       "type": "single",
-      "prompt": "A 4-bit variant scores 0.833 in English (floor 0.81) and 0.693 in Arabic (floor 0.73), and has the best goodput. What is the decision?",
+      "prompt": "An assistant for venue staff is evaluated in two weight formats, 300 items per language. The floors are Arabic 0.72 and English 0.79.\n8-bit weights: Arabic 0.741 (95% interval 0.690 to 0.789); English 0.812; attainment at the peak 84%.\n4-bit weights: Arabic 0.708 (95% interval 0.655 to 0.757); English 0.806; attainment at the peak 95%.\nThe head of visitor digital services wants the format with the best attainment that passes. Which format do you serve?",
       "options": [
-        "Reject it: it fails the Arabic floor; serve a variant that passes both",
-        "Ship it to English visitors only and keep 16 bits for Arabic, at no extra cost",
-        "Ship it: goodput matters more at the peak",
-        "Ship it: its average over both languages is 0.76"
+        "8-bit weights, since the 4-bit score of 0.708 is under the Arabic floor of 0.72",
+        "4-bit weights, since its Arabic interval reaches above the floor of 0.72",
+        "4-bit weights, since its mean of both languages, 0.757, passes the mean floor of 0.755",
+        "4-bit weights for English visitors and 8-bit weights for Arabic, at no extra cost"
       ],
       "correct": [
         0
       ],
-      "explanation": "The floors are per language; a variant that misses one does not pass, however fast it is.",
+      "explanation": "The floors are per language. 4-bit scores 0.708 in Arabic, under 0.72, so it does not pass however fast it is; 8-bit passes both floors.",
       "misconceptions": [
         "",
-        "Two models mean two pools of cards: a cost, not free",
-        "Capacity does not buy back quality under the floor",
-        "An average hides the language that fails"
+        "Reads a wide interval as a pass; the score itself is under the floor",
+        "Averages the languages: the floors are per language",
+        "Two deployments cost a second card's memory or a second card"
       ],
       "lo": [
         "LO5"
       ],
       "day": "day3",
       "session": 1,
+      "slide": "quality-by-language",
       "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-int4-crossover",
+      "type": "single",
+      "prompt": "A summary service on one L4 receives documents of about 6,000 tokens and writes summaries of about 250 tokens. Chunked prefill puts up to 1,024 tokens in a step, and at the peak nearly every step is full of prefill chunks and decode tokens. Step times from a profile:\nFP8 weights: 41 ms at 16 tokens a step; 160 ms at 1,024 tokens a step.\n4-bit weight-only: 24 ms at 16 tokens a step; 352 ms at 1,024 tokens a step.\nBoth formats pass the quality floors. Which format serves more summaries per hour at the peak?",
+      "options": [
+        "4-bit weights, about 1.7 times more, since their 16-token steps take 24 ms against 41 ms",
+        "FP8 weights, about 2.2 times more, since a full step takes 160 ms against 352 ms",
+        "Neither, since a full step reads the same weights in both formats and takes as long",
+        "4-bit weights, about twice as many, since each weight takes half the bytes of FP8"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "At the peak the steps are full, so throughput follows the full step: 352 / 160 = 2.2. The 4-bit kernel unpacks weights to 16 bits and multiplies at the 16-bit rate, so compute-bound steps are slower.",
+      "misconceptions": [
+        "Reads the quiet column: the peak runs full steps",
+        "",
+        "Full steps are bound by arithmetic, which differs by format",
+        "Bytes decide memory-bound steps only"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "format-crossover",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-w4a16",
+      "type": "single",
+      "prompt": "A team serves a model with 4-bit weight-only quantisation (W4A16) on an L4. Decode at small batches became much faster, but the prefill of long prompts became slightly slower than with 16-bit weights. Why does the prefill not get faster?",
+      "options": [
+        "The kernel unpacks each weight to 16 bits, so the multiply runs at the 16-bit rate",
+        "The 4-bit weights take more memory than 16-bit weights once their group scales are added",
+        "Prefill reads the weights once for every prompt token, so smaller weights cannot help it",
+        "The L4 cannot run 4-bit weights, so the engine falls back to 16-bit weights for prefill"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Weight-only formats shrink the bytes read, which helps memory-bound decode. Prefill is bound by arithmetic, which still runs in 16 bits, and the unpacking adds work.",
+      "misconceptions": [
+        "",
+        "Scales add a few percent to a quarter of the size",
+        "Prefill shares one read of the weights over all its tokens",
+        "The engine's mixed-precision kernels run 4-bit weights on the L4"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "kernel-paths",
+      "level": "understand",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo5-paired",
       "type": "single",
-      "prompt": "Two cache formats were scored on the same 103 long Arabic items. Their separate 95% intervals overlap. What should you compute before concluding there is no loss?",
+      "prompt": "Two cache formats, 16-bit and 8-bit, were scored on the same 103 long Arabic documents with recorded outcomes. The 16-bit format scores 0.68 (95% interval 0.59 to 0.77) and the 8-bit format 0.61 (0.52 to 0.70). The intervals overlap, and the platform engineer concludes that the 8-bit cache loses nothing on long Arabic documents. What should be computed before that conclusion is accepted?",
       "options": [
-        "Separate intervals at 99% instead",
-        "The English score on the same items",
-        "The mean of the two scores",
-        "A paired difference over the same items, with its interval"
+        "Separate intervals at 99% confidence, to be more certain that the two overlap",
+        "The English score on the same documents, to see whether both languages lose",
+        "The mean of the two scores, to judge the two formats against the floor together",
+        "The paired difference over the same 103 documents, with its own 95% interval"
       ],
       "correct": [
         3
       ],
-      "explanation": "Pairing removes the variation the two variants share; its interval can lie below zero when separate intervals overlap.",
+      "explanation": "Pairing on the same items removes the variation the two formats share; the paired interval can lie wholly below zero while separate intervals overlap.",
       "misconceptions": [
-        "Wider separate intervals overlap more, not less",
+        "Wider separate intervals hide a loss even more",
         "Another language does not test this one",
-        "A mean of two scores says nothing about their difference",
+        "A mean of two formats says nothing about their difference",
         ""
       ],
       "lo": [
@@ -695,82 +898,205 @@
       ],
       "day": "day3",
       "session": 2,
+      "slide": "paired-difference",
       "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-cache-blocks",
+      "type": "single",
+      "prompt": "After moving to 8-bit weights, the cache on one card has 11.8 GB. In 16 bits, one token of cache takes 147,456 bytes for this model. The platform engineer considers an 8-bit cache, which stores each key and each value in one byte. Visitors' conversations hold about 2,000 tokens each. About how many such conversations fit in the cache with the 8-bit cache?",
+      "options": [
+        "About 40 conversations, the same as now, because the cache's memory has not changed",
+        "About 80 conversations, because each token now takes 73,728 bytes",
+        "About 160 conversations, because the cache now takes a quarter of the bytes",
+        "About 53 conversations, because only the keys move to one byte and the values stay in two"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "11.8 GB / 73,728 bytes = about 160,000 tokens, or 80 conversations of 2,000 tokens; in 16 bits it was 40.",
+      "misconceptions": [
+        "The bytes per token halve, so the same memory holds twice the tokens",
+        "",
+        "16 to 8 bits halves the bytes, not quarters them",
+        "An 8-bit cache stores both keys and values in one byte"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "cache-bytes",
+      "level": "apply",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo5-spec",
       "type": "single",
-      "prompt": "A draft model is accepted with probability 0.5 per token and proposes 3 tokens. About how many tokens does the base model emit per verification step?",
+      "prompt": "A draft model proposes 3 tokens at each step, and the base model verifies them in one pass. On a new tenant's traffic, each drafted token is accepted with probability 0.5, independently of the others. With greedy decoding the base model keeps the accepted run and adds one token of its own. About how many tokens does one verification step emit on average?",
       "options": [
-        "4",
-        "1.5",
-        "1.875",
-        "3"
+        "4 tokens, the three drafted tokens plus the one token that the base model adds of its own",
+        "1.5 tokens, half of the three tokens that the draft model proposes",
+        "About 1.9 tokens, since a drafted token counts only if all before it were accepted",
+        "3 tokens, the number of tokens that the draft model proposes at each step"
       ],
       "correct": [
         2
       ],
-      "explanation": "(1 - 0.5^4) / (1 - 0.5) = 0.9375 / 0.5 = 1.875 tokens per step, before counting the draft's own time.",
+      "explanation": "(1 − 0.5⁴) / (1 − 0.5) = 1 + 0.5 + 0.25 + 0.125 = 1.875 tokens per step, before counting the draft model's own time.",
       "misconceptions": [
-        "Adds the base model's token to a draft that is always accepted",
-        "Counts only the accepted share of drafted tokens, without the base model's own token",
+        "Assumes every drafted token is accepted",
+        "Forgets the base model's own token and the order of acceptance",
         "",
-        "Assumes every drafted token is accepted"
+        "Counts proposals, not accepted tokens"
       ],
       "lo": [
         "LO5"
       ],
       "day": "day3",
       "session": 3,
+      "slide": "tokens-per-step",
       "level": "apply",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo5-route",
+      "id": "q-lo5-spec-language",
       "type": "single",
-      "prompt": "Routing easy requests to a distilled model holds both floors at threshold 0.4 (Arabic 0.737, floor 0.73) and at 0.5 (Arabic 0.733). The set has 300 items per language. Which threshold do you serve?",
+      "prompt": "The assistant serves 55% of its requests in Arabic. A draft model proposes 3 tokens a step. On recorded traffic its per-token acceptance is 0.46 in Arabic and 0.66 in English, so the base model emits about 1.77 and 2.38 tokens per verification step. In the quietest hours the card serves about three visitors at a time and decode waits on memory. There, speculation cut the time per token from 42 ms to 35 ms in a load test. At the evening peak about sixty visitors are served at once. The draft's weights and cache take half of the cache blocks, and attainment fell from 89% to 70% with speculation on. Not one of 600 recorded answers changed. The head of visitor digital services asks for one rule for speculation. Which rule do you propose?",
       "options": [
-        "0.5: it holds both floors and costs less",
-        "0.4: it holds both floors with a margin the set can still detect",
-        "0.6: the cost falls further",
-        "No routing: any loss is unacceptable"
+        "On in all hours, for English requests only, since Arabic gains too little to pay",
+        "Off in all hours, since the draft takes half of the cache blocks at any load",
+        "On in the quiet hours and off at the peak, switched by a schedule by hour",
+        "On in all hours, since no answer changed and tokens come faster in both languages"
       ],
       "correct": [
-        1
+        2
       ],
-      "explanation": "0.3 points over the floor is far inside the noise of 300 items; 0.4 keeps more margin at a small extra cost.",
+      "explanation": "When quiet, decode waits on memory and the blocks are not needed, so speculation is free speed in both languages. At the peak the halved cache delays admission and attainment falls by 19 points.",
       "misconceptions": [
-        "Defensible on the rule alone but leaves no margin for drift on new traffic",
+        "The draft still takes the blocks at the peak, and Arabic still gains 1.77 tokens a step",
+        "Gives up a free gain in the quiet hours",
         "",
-        "At 0.6 Arabic falls under its floor",
-        "The floors already define the acceptable loss"
+        "Ignores the fall in attainment at the peak"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "two-loads",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-card-decode",
+      "type": "single",
+      "prompt": "A platform engineer sizes the decode capacity of a candidate card for chat, with 8-bit weights and an 8-bit cache.\nCache: 12,000 blocks of 16 tokens;\nTokens held by one chat sequence, prompt and answer: about 2,400;\nStep time at that batch: 80 ms, under the 100 ms limit chosen for the objective;\nLease with the node's share: 4.10 SAR per hour.\nAbout how many output tokens per second can the card decode at the objective?",
+      "options": [
+        "About 1,000 tokens per second: 80 sequences, each emitting one token every 80 ms",
+        "About 12.5 tokens per second: one sequence, emitting one token every 80 ms",
+        "About 63 tokens per second: 5 sequences, counting each block as a single token",
+        "About 400 tokens per second: 32 sequences, the sequence cap of the baseline"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "12,000 × 16 = 192,000 tokens of cache, or 80 sequences of 2,400. Each emits one token per 80 ms step: 80 / 0.080 = 1,000 tokens per second.",
+      "misconceptions": [
+        "",
+        "Sizes one request, not the full batch",
+        "A block holds 16 tokens",
+        "Takes an old cap instead of what the cache allows"
       ],
       "lo": [
         "LO5"
       ],
       "day": "day3",
       "session": 4,
-      "level": "evaluate",
+      "slide": "decode-capacity",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-full-use",
+      "type": "single",
+      "prompt": "Finance compares two cards for a new internal assistant for venue staff, both with 8-bit weights. At full use an L40S serves about 10.8 chat requests a second at 9.50 SAR an hour, about 0.24 SAR per 1,000 requests. An L4 serves about 3.3 a second at 4.10 SAR an hour, about 0.34 SAR per 1,000. The staff assistant's busiest hour brings 0.5 requests a second, and either card meets the objective at that load. Finance proposes the L40S because it is cheaper per request. The platform engineer checks the claim for this service. What is the cost per 1,000 requests in the busiest hour on each card?",
+      "options": [
+        "L40S 0.24 SAR and L4 0.34 SAR, so the L40S is cheaper, as finance says",
+        "L40S 5.28 SAR and L4 2.28 SAR, so the L4 is cheaper at this load",
+        "L40S 0.53 SAR and L4 0.23 SAR, so the L4 is cheaper at this load",
+        "L40S 2.64 SAR and L4 1.14 SAR, so the L4 is cheaper at this load"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "0.5 requests a second is 1,800 an hour. The lease is paid whether the card is busy or not: 9.50 / 1,800 × 1,000 = 5.28 SAR and 4.10 / 1,800 × 1,000 = 2.28 SAR.",
+      "misconceptions": [
+        "Uses the full-use figures for a card that is mostly idle",
+        "",
+        "Off by ten in the division",
+        "Divides by 1 request a second, not 0.5"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "by-workload",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-spare-card",
+      "type": "single",
+      "prompt": "Next season the evening peak of a service is expected at 5.0 requests a second. The team plans each card at 80% of its predicted capacity, to keep the knee out of reach, and adds one spare card so that a failure does not break the objective. With 8-bit weights, the predicted capacity is 3.3 requests a second for an L4, leased at 4.10 SAR an hour with the node's share, and 10.8 for an L40S at 9.50 SAR. Both formats pass the quality floors on both cards. The head of visitor digital services asks for the cheapest plan that keeps both rules. Which plan, and at what hourly cost?",
+      "options": [
+        "Two L4 cards at 8.20 SAR an hour, since two cards carry 6.6 requests a second",
+        "One L40S at 9.50 SAR an hour, since one card carries twice the expected peak",
+        "Two L40S cards at 19.00 SAR an hour: one for the peak and one spare",
+        "Three L4 cards at 12.30 SAR an hour: two at 80% for the peak and one spare"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "At 80% an L4 carries 2.64 a second, so the peak needs 2 cards plus a spare: 3 × 4.10 = 12.30 SAR. An L40S at 80% carries 8.64, so 1 card plus a spare: 19.00 SAR. Smaller cards make a spare cheaper.",
+      "misconceptions": [
+        "Plans at full capacity and without a spare",
+        "Forgets the spare",
+        "Meets both rules at a higher cost",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "spare-card",
+      "level": "apply",
       "pool": "practice",
       "weight": 1
     },
     {
       "id": "q-lo6-disagg",
       "type": "single",
-      "prompt": "With chunked prefill, two cards together keep the longest pause at 0.18 s and serve 96.5% of requests; split into a prefill and a decode card, 0.13 s and 93.9%. The objective allows a 1.0 s pause. What do you deploy?",
+      "prompt": "Two cards serve the evening peak with chunked prefill. The platform engineer compares two layouts, three runs each:\nBoth phases on both cards: longest stall p90 0.18 s; attainment 96.5%.\nOne prefill card and one decode card: longest stall p90 0.13 s; attainment 93.9%; cache transfer 12 ms per request.\nThe objective limits the longest stall to 1.0 s. Which layout do you deploy?",
       "options": [
-        "Both phases on both cards: the shorter pause buys nothing under this objective",
-        "The split, with a second prefill card bought for it",
-        "One card only, since both layouts pass",
-        "The split: its pauses are shorter"
+        "Both phases on both cards, since a shorter stall buys nothing under a 1.0 s limit",
+        "The split, with a second prefill card leased so that prefill never has to wait",
+        "One card only, since both layouts pass the objective with a wide margin",
+        "The split, since a stall of 0.13 s is shorter than a stall of 0.18 s"
       ],
       "correct": [
         0
       ],
-      "explanation": "Disaggregation pays when a decode limit is tighter than a chunked step; here the objective allows 1.0 s and together serves more.",
+      "explanation": "Disaggregation pays when a stall limit is tighter than a chunked step allows. Here the limit is 1.0 s, and serving both phases on both cards serves more requests.",
       "misconceptions": [
         "",
         "Adds cost to fix a problem the objective does not have",
@@ -782,6 +1108,7 @@
       ],
       "day": "day4",
       "session": 1,
+      "slide": "when-it-pays",
       "level": "evaluate",
       "pool": "practice",
       "weight": 1
@@ -789,21 +1116,21 @@
     {
       "id": "q-lo6-transfer",
       "type": "single",
-      "prompt": "A prompt of 5,000 tokens has a cache of 73,728 bytes per token. The link between prefill and decode moves 20 GB/s. About how long does the transfer take?",
+      "prompt": "In a disaggregated layout, a prompt of 5,000 tokens is prefilled on one card and its cache is moved to the decode card. The cache is stored in 8 bits and takes 73,728 bytes per token. The link between the two cards moves about 20 GB/s in practice. About how long does the transfer of this prompt's cache take?",
       "options": [
-        "About 180 ms",
-        "About 1.8 s",
-        "About 2 ms",
-        "About 18 ms"
+        "About 180 ms, which would use a tenth of the 2.0 s time to first token",
+        "About 1.8 s, which would leave almost nothing of the 2.0 s objective",
+        "About 2 ms, which is shorter than one decode step and can be ignored",
+        "About 18 ms, small next to the prefill of 5,000 tokens on the card"
       ],
       "correct": [
         3
       ],
-      "explanation": "5,000 × 73,728 = 369 MB; at 20 GB/s that is about 18 ms.",
+      "explanation": "5,000 × 73,728 bytes = 369 MB; at 20 GB/s that is about 18 ms.",
       "misconceptions": [
-        "Uses 2 GB/s, a factor of ten too slow",
-        "Mixes megabytes and gigabytes",
-        "Drops a factor of ten in the bytes",
+        "Off by ten in the division",
+        "Off by a hundred in the division",
+        "Off by ten the other way",
         ""
       ],
       "lo": [
@@ -811,6 +1138,7 @@
       ],
       "day": "day4",
       "session": 1,
+      "slide": "predict-pools",
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -818,87 +1146,271 @@
     {
       "id": "q-lo6-router",
       "type": "single",
-      "prompt": "A router hashes the tenant to pick one of three replicas. One replica shows 30 requests waiting and a full cache; the other two are almost idle. What is wrong?",
+      "prompt": "Replica metrics on the closing night, with a router that hashes the tenant's name to pick one of three replicas:\nReplica 1: running 32; waiting 30; cache in use 99%;\nReplica 2: running 3; waiting 0; cache in use 12%;\nReplica 3: running 4; waiting 0; cache in use 15%.\nOne tenant brings about 60% of the night's requests. What is wrong, and what is the fix?",
       "options": [
-        "The sequence cap is too high on the busy replica",
-        "The replicas are too small",
-        "Placement: the largest tenant always lands on one replica",
-        "The cache salt prevents sharing between replicas"
+        "The sequence cap of replica 1 is too high, so lower it to stop the preemptions on its full cache",
+        "The replicas are too small for the night, so add a fourth replica behind the same router",
+        "Placement by tenant puts the busiest tenant on one replica; route by conversation with a load limit",
+        "The tenants' cache salts stop the replicas from sharing blocks, so remove the salts"
       ],
       "correct": [
         2
       ],
-      "explanation": "Two idle replicas and one drowning one is a hot spot: route by conversation with a load limit instead.",
+      "explanation": "Two idle replicas and one drowning one is a hot spot from placement: a tenant's hash always lands on the same replica. Routing by conversation, with a fallback to the least-loaded replica, spreads it.",
       "misconceptions": [
-        "The cap does not create the imbalance",
-        "Total capacity is ample; it is unevenly used",
+        "Treats a placement problem as an engine setting",
+        "A fourth replica would stay idle under the same hash",
         "",
-        "Replicas never share cache blocks, salted or not"
+        "Replicas never share cache blocks; salts isolate tenants"
       ],
       "lo": [
         "LO6"
       ],
       "day": "day4",
       "session": 2,
+      "slide": "hot-spot",
       "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo6-scaling",
+      "id": "q-lo6-affinity",
       "type": "single",
-      "prompt": "A replica needs 8 minutes to start and the evening demand rises steeply. Which scaling signal keeps the worst hour above the objective at the lowest cost?",
+      "prompt": "Three replicas serve the assistant behind a round-robin router, with many conversations arriving between any two turns of one conversation. A typical conversation has 4 turns, and each turn resends the history: about 1,500 tokens at turn 2, 2,000 at turn 3 and 2,500 at turn 4. A replica reuses a history from its prefix cache only if it served that conversation's previous turn. About how many history tokens per conversation are prefilled again?",
       "options": [
-        "Requests waiting in the queue",
-        "The request rate, with headroom, and at least one replica",
-        "A fixed number of replicas for the peak, all day",
-        "The request rate with a minimum of zero replicas"
+        "None, since all replicas of the node share one prefix cache between them",
+        "About 6,000 tokens, since round robin never sends a turn back to the same replica",
+        "About 2,000 tokens, since one in three later turns reaches another replica",
+        "About 4,000 tokens, since two in three later turns reach a replica without the history"
       ],
       "correct": [
-        1
+        3
       ],
-      "explanation": "The rate rises before the queue does, and the headroom covers the minutes a new replica needs to start.",
+      "explanation": "With many conversations in between, each later turn lands on the previous turn's replica only one time in three. Two thirds of 1,500 + 2,000 + 2,500 = 6,000 tokens is about 4,000 tokens prefilled again.",
       "misconceptions": [
-        "Reacts only once visitors wait, then overshoots during the cold start",
+        "Each replica has its own cache",
+        "Round robin with other traffic in between lands by chance",
+        "Swaps the chances of a hit and a miss",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 2,
+      "slide": "where-it-lands",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo6-littles-law",
+      "type": "single",
+      "prompt": "A platform engineer checks one hour of the evening peak with Little's law.\nEngine log: running plus waiting requests, averaged over time: 14;\nLoad generator: 1.6 arrivals per second;\nLoad generator: mean end-to-end time per request: 14 s;\nGateway: time requests spend before reaching the engine: not logged.\nWhat does the check show?",
+      "options": [
+        "The two sides agree within noise, so no request waits outside the engine",
+        "Little's law does not hold at the peak, because the engine admits requests out of order",
+        "About 8 requests, some 5 s each, wait outside the engine, such as at the gateway",
+        "The engine log counts some requests twice, once running and once waiting, so it is too high"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "λW = 1.6 × 14 = 22.4 requests in the system, against 14 in the engine. The 8.4 missing requests at 1.6 a second spend about 5 s each somewhere before the engine.",
+      "misconceptions": [
+        "22.4 against 14 is far outside noise",
+        "The law holds for any stable system, whatever the order",
         "",
-        "Meets the objective at more than twice the cost",
-        "Leaves the first morning visitors waiting a whole cold start for almost no saving"
+        "A log too high would make the gap wider, not explain it"
       ],
       "lo": [
         "LO6"
       ],
       "day": "day4",
       "session": 3,
+      "slide": "littles-law",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo6-kingman",
+      "type": "single",
+      "prompt": "One replica runs at 80% utilisation at the evening peak, and requests wait a mean of 0.5 s before they start. A campaign is expected to raise the load to 90% utilisation, with the same mix of answer lengths and the same pattern of arrivals. In Kingman's approximation the mean wait grows with ρ / (1 − ρ), where ρ is the utilisation. About what mean wait should the platform engineer expect?",
+      "options": [
+        "About 0.56 s, since the wait grows in step with the rise in load",
+        "About 0.5 s, since the mix of answer lengths has not changed",
+        "About 2.5 s, since the wait grows with the square of the rise from 4 to 9",
+        "About 1.1 s, since the factor ρ / (1 − ρ) rises from 4 to 9"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "0.8 / 0.2 = 4 and 0.9 / 0.1 = 9: the wait grows 2.25 times, from 0.5 s to about 1.1 s, for 12.5% more load.",
+      "misconceptions": [
+        "Treats waiting as linear in load",
+        "The spread is unchanged, the utilisation is not",
+        "Squares the factor without reason",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 3,
+      "slide": "why-the-knee",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo6-aging",
+      "type": "single",
+      "prompt": "At 1.3 times today's evening peak on one card, the platform engineer compares orders of the waiting queue. Answer lengths come from a predictor whose errors are within about 1.6 times the true length.\nFirst come, first served: attainment 83%; time to first token p99 2.8 s; worst wait 2.9 s.\nShortest predicted answer first: attainment 91.5%; p99 8.1 s; worst wait 9.0 s.\nShortest predicted first with aging at 3 s: attainment 90.2%; p99 3.9 s; worst wait 4.0 s.\nLong answers are mostly about event terms and access rules. The head of visitor digital services wants the objective met and the worst wait kept close to that of first come, first served. The engine's priority is fixed when a request arrives. What do you propose?",
+      "options": [
+        "Shortest predicted answer first, since it has the highest attainment of the three",
+        "First come, first served, since it keeps the shortest worst wait of the three and treats every visitor alike",
+        "Shortest first with aging at 3 s, applied in a gateway, since it meets the objective and bounds the wait",
+        "Shortest first with aging at 3 s, set as each request's priority in the engine when it arrives"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Only aging meets 90% and keeps the worst wait near first come, first served. A priority fixed at arrival cannot rise while a request waits, so the aging rule must run in a gateway in front of the engine.",
+      "misconceptions": [
+        "Leaves the long, hard questions waiting 9 s",
+        "Fails the objective at 83%",
+        "",
+        "A fixed priority cannot age"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 3,
+      "slide": "aging",
       "level": "evaluate",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo6-cost",
+      "id": "q-lo6-tp-cache",
       "type": "single",
-      "prompt": "Over a day the node costs 107 SAR and 40,000 requests met the objective; a hosted API would charge 0.00105 SAR per request. What is the node's cost per successful request, and which is cheaper?",
+      "prompt": "The node has two L4 cards of 24 GB each, and the engine may use 90% of each card's memory. A larger model in 8 bits has 14.8 GB of weights, and the runtime keeps a reserve of 1.6 GB on each card. Before the next season, the platform engineer compares two layouts. One is two replicas, each holding the whole model and its own cache. The other is one engine with tensor parallelism over both cards, which stores half of every weight matrix on each card. The cache limits the batch on this service. How much cache memory do the two layouts give in total?",
       "options": [
-        "0.00268 SAR; the hosted API",
-        "0.00268 SAR; the node",
-        "0.000268 SAR; the node",
-        "0.0268 SAR; the hosted API"
+        "Replicas 10.4 GB and tensor parallel 25.2 GB, since the split stores the weights only once",
+        "Replicas 10.4 GB and tensor parallel 10.4 GB, since each card still holds 14.8 GB",
+        "Replicas 5.2 GB and tensor parallel 12.6 GB, counting one card of each layout",
+        "Replicas 15.2 GB and tensor parallel 30.0 GB, using all 24 GB of each card"
       ],
       "correct": [
         0
       ],
-      "explanation": "107 / 40,000 = 0.00268 SAR per successful request, about 2.5 times the hosted price.",
+      "explanation": "21.6 GB usable per card. Replicas: 2 × (21.6 − 14.8 − 1.6) = 10.4 GB. Tensor parallel: 2 × (21.6 − 7.4 − 1.6) = 25.2 GB, because each card holds half the weights.",
       "misconceptions": [
         "",
-        "Computes correctly and compares the wrong way",
-        "Divides by ten times the requests",
-        "Divides by a tenth of the requests"
+        "Each card holds half the weights under tensor parallelism",
+        "Counts one card of two",
+        "Forgets the 90% memory-use limit"
       ],
       "lo": [
         "LO6"
       ],
       "day": "day4",
       "session": 4,
+      "slide": "tp-cache",
       "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo6-allreduce",
+      "type": "single",
+      "prompt": "A profile of one decode step with tensor parallelism over two cards on a PCIe node:\nModel layers: 40; all-reduces per layer: 2;\nMeasured time of one all-reduce at this batch: 250 µs;\nStep time without communication, half the weights per card: 45 ms;\nStep time of the same batch on one card, without parallelism: 60 ms.\nAbout how long is the tensor-parallel step, and does it beat one card?",
+      "options": [
+        "About 45 ms, faster than one card, since the all-reduces overlap with the compute",
+        "About 45.5 ms, faster than one card, counting two all-reduces for the whole step",
+        "About 65 ms, slower than one card, since 80 all-reduces add 20 ms to every step",
+        "About 55 ms, faster than one card, counting one all-reduce for each layer"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "40 layers × 2 = 80 all-reduces of 0.25 ms = 20 ms. 45 + 20 = 65 ms, slower than the 60 ms of one card: on this link the split does not pay.",
+      "misconceptions": [
+        "Each layer needs the sum before the next layer can start",
+        "Counts per step, not per layer",
+        "",
+        "Forgets the all-reduce after the feed-forward block"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "allreduce-bill",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo6-failure-domain",
+      "type": "multi",
+      "prompt": "A node holds two L4 cards joined by PCIe, with no faster link between them. The measured all-reduce between the cards takes 280 µs, and a profile gives a tensor-parallel decode step of 68 ms against 61 ms for the same batch on one card. The service must meet the objective at twice today's peak, and the head of visitor digital services requires that one card failure must not stop the service. One card at 80% of its predicted capacity carries 1.2 times today's peak. Which two statements hold for this node? (Choose TWO.)",
+      "options": [
+        "Two replicas behind a router carry 2.4 times the peak and keep half the service after a failure",
+        "Tensor parallelism is faster on this link, since each card reads half the weights at every step",
+        "Tensor parallelism makes both cards one failure domain, so one failure stops the whole service",
+        "Pipeline stages over the two cards cut the time per output token of each request by about half"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Two replicas at 80% carry 2 × 1.2 = 2.4 times the peak, above the 2 required, and survive a failure at half capacity. A split model stops when either card fails, and at 280 µs its all-reduces make the step slower, 68 ms against 61 ms.",
+      "misconceptions": [
+        "",
+        "The profile shows the split step slower, 68 ms against 61 ms",
+        "",
+        "A token passes both stages one after the other"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "topology-decision",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo6-pipeline",
+      "type": "single",
+      "prompt": "A model is split into two pipeline stages: the first 18 layers on one card and the last 18 on the other. Each step sends a small transfer of activations between the cards. Why does this layout not shorten the time per output token of one request?",
+      "options": [
+        "The transfer of activations between the stages takes longer than the layers themselves",
+        "Each stage must read all of the model's weights, so no step reads fewer bytes",
+        "Pipeline stages only work for prefill, so decode still runs on a single card",
+        "Each token passes both stages one after the other, so its path is as long as before"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A token goes through all 36 layers in order, half on each card. Throughput rises because a different batch runs in each stage, but one request's token takes as long as before, plus the transfer.",
+      "misconceptions": [
+        "The transfer is tens of microseconds",
+        "Each stage reads only its own layers",
+        "Decode runs through both stages too",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "pipeline-stages",
+      "level": "understand",
       "pool": "practice",
       "weight": 1
     }
