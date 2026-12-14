@@ -53,7 +53,7 @@ MODEL_CARDS = {
         "params": 1.7e9, "params_nonembedding": 1.4e9, "num_hidden_layers": 28, "hidden_size": 2048,
         "intermediate_size": 6144, "num_attention_heads": 16, "num_key_value_heads": 8, "head_dim": 128,
         "vocab_size": 151936, "tie_word_embeddings": True, "max_position_embeddings": 40960,
-        "role": "the base of the distilled student"},
+        "role": "a smaller model of the same family, sized in Lab 1.1"},
     "qwen3-0.6b": {
         "source": "https://huggingface.co/Qwen/Qwen3-0.6B", "licence": "Apache-2.0",
         "params": 0.6e9, "params_nonembedding": 0.44e9, "num_hidden_layers": 28, "hidden_size": 1024,
@@ -61,9 +61,6 @@ MODEL_CARDS = {
         "vocab_size": 151936, "tie_word_embeddings": True, "max_position_embeddings": 40960,
         "role": "the draft model for speculative decoding"},
 }
-# the distilled student: Qwen3-1.7B tuned on Musamir's traffic by the authority (fictional)
-MODEL_CARDS["musamir-mini"] = dict(MODEL_CARDS["qwen3-1.7b"], source="synthetic: Qwen3-1.7B distilled from Musamir's base on the authority's traffic",
-                                   role="the distilled student (fictional)")
 
 ACCELERATORS = {
     "L4": {"source": "https://www.nvidia.com/en-us/data-center/l4/", "memory_gb": 24, "bandwidth_gbs": 300,
@@ -79,6 +76,29 @@ ACCELERATORS = {
            "fp16_dense_tflops": 65, "fp8_dense_tflops": None, "int8_dense_tops": 130, "tdp_w": 70,
            "fp8": False, "bf16": False,
            "note": "Mixed precision FP16/FP32 65 TFLOPS, INT8 130 TOPS; no FP8 or BF16 tensor cores."},
+    "L40S": {"source": "https://www.nvidia.com/en-us/data-center/l40s/", "memory_gb": 48, "bandwidth_gbs": 864,
+             "sheet": {"BF16 tensor TFLOPS (dense)": 362.05, "FP8 tensor TFLOPS (dense)": 733,
+                       "INT8 tensor TOPS (dense)": 733, "GPU memory GB": 48, "memory bandwidth GB/s": 864,
+                       "max power W": 350, "interconnect": "PCIe Gen4 x16, no NVLink"},
+             "fp16_dense_tflops": 362.05, "fp8_dense_tflops": 733, "int8_dense_tops": 733, "tdp_w": 350,
+             "fp8": True, "bf16": True,
+             "note": "The sheet gives dense and sparse figures; the dense ones are used."},
+}
+
+# Synthetic parameters of the adapters, the JSON actions and the grammar backends (Labs 2.3 and 2.4).
+ENGINE_FEATURES = {
+    "adapter_sets": {"as_trained": {"qamra": 16, "sawt": 16, "athar": 64},
+                     "athar_retrained_16": {"qamra": 16, "sawt": 16, "athar": 16}},
+    "host_link_gbs": 12,
+    "json_actions": {"tokens": {"compact": 46, "pretty": 66}, "max_tokens": 64,
+                     "invalid_share_prompted": 0.06, "compile_s": {"per_tenant": 0.35, "per_request": 1.6}},
+    "mask_s_per_sequence": {"walk": 0.012, "precomputed": 0.00005},
+    "note": ("Synthetic course parameters, not measurements: the rank of each tenant's adapter, as trained and after the heritage-week adapter was retrained at rank 16; the host link that "
+             "loads an adapter; the length of a JSON booking action, compact or "
+             "indented, the answer cap of the actions, the share of actions that do not parse when the format is only "
+             "asked for in the prompt, and the seconds to compile its grammar for a schema per tenant or a schema built per request; "
+             "the processor time to compute one sequence's token mask per step, by walking the vocabulary or from a "
+             "precomputed index."),
 }
 
 # ---------------------------------------------------------------- the case
@@ -184,99 +204,6 @@ def make_eval(rng):
     return items, outcomes
 
 
-EVENTS = [("Qamra Festival", "مهرجان قمرة"), ("Sawt Concerts", "حفلات صوت"), ("Athar Heritage Week", "أسبوع أثر للتراث")]
-DAYS = [("Thursday", "الخميس"), ("Friday", "الجمعة"), ("Saturday", "السبت")]
-VENUES = [("the North Gate", "البوابة الشمالية"), ("Lake Square", "ساحة البحيرة"), ("the Old Market", "السوق القديم")]
-TICKETS = [("family", "العائلية"), ("VIP", "كبار الزوار"), ("day pass", "اليومية")]
-
-INTENTS = {
-    "opening": {
-        "en": ["When do the gates open for {ev} on {day}?", "On {day}, when does {ev} open its gates?",
-               "What is the gate opening for {ev} this {day}?", "Tell me when {ev} lets visitors in on {day}."],
-        "ar": ["متى تفتح بوابات {ev} يوم {day}؟", "يوم {day}، متى يفتح {ev} أبوابه؟",
-               "ما موعد فتح البوابات في {ev} هذا {day}؟", "أخبرني متى يبدأ دخول الزوار إلى {ev} يوم {day}."],
-        "slots": ("ev", "day")},
-    "parking": {
-        "en": ["Is there parking near {venue} for {ev}?", "Where can I park close to {venue} during {ev}?",
-               "Does {ev} have car parking by {venue}?", "Parking next to {venue} for {ev}: is it available?"],
-        "ar": ["هل توجد مواقف سيارات قرب {venue} في {ev}؟", "أين أوقف سيارتي بالقرب من {venue} أثناء {ev}؟",
-               "هل لدى {ev} مواقف بجانب {venue}؟", "مواقف بجوار {venue} في {ev}: هل هي متاحة؟"],
-        "slots": ("venue", "ev")},
-    "ticket_change": {
-        "en": ["Can I move my {ticket} ticket for {ev} to {day}?", "Is it possible to change a {ticket} ticket of {ev} to {day}?",
-               "I want to switch my {ev} {ticket} ticket to {day}. Can I?", "Could my {ticket} ticket for {ev} be used on {day} instead?"],
-        "ar": ["هل يمكنني نقل تذكرتي {ticket} في {ev} إلى يوم {day}؟", "هل يمكن تغيير تذكرة {ev} {ticket} إلى يوم {day}؟",
-               "أريد تحويل تذكرة {ev} {ticket} إلى يوم {day}. هل يمكن ذلك؟", "هل تصلح تذكرتي {ticket} في {ev} ليوم {day} بدلا من ذلك؟"],
-        "slots": ("ticket", "ev", "day")},
-    "access": {
-        "en": ["Is {venue} wheelchair accessible during {ev}?", "Can a wheelchair user reach {venue} at {ev}?",
-               "Does {ev} have step-free access at {venue}?", "Wheelchair access at {venue} for {ev}: is there any?"],
-        "ar": ["هل {venue} مهيأ للكراسي المتحركة أثناء {ev}؟", "هل يستطيع مستخدم الكرسي المتحرك الوصول إلى {venue} في {ev}؟",
-               "هل في {ev} مدخل بلا درج عند {venue}؟", "الوصول بالكرسي المتحرك إلى {venue} في {ev}: هل هو متاح؟"],
-        "slots": ("venue", "ev")},
-    "children": {
-        "en": ["Are children allowed at {ev} on {day}?", "Can I bring my kids to {ev} on {day}?",
-               "Is {ev} open to children this {day}?", "On {day}, may children attend {ev}?"],
-        "ar": ["هل يسمح بدخول الأطفال إلى {ev} يوم {day}؟", "هل يمكنني إحضار أطفالي إلى {ev} يوم {day}؟",
-               "هل {ev} مفتوح للأطفال هذا {day}؟", "يوم {day}، هل يمكن للأطفال حضور {ev}؟"],
-        "slots": ("ev", "day")},
-}
-SLOT_VALUES = {"ev": EVENTS, "day": DAYS, "venue": VENUES, "ticket": TICKETS}
-
-
-def fill(tpl, lang, vals):
-    i = 0 if lang == "en" else 1
-    return tpl.format(**{k: v[i] for k, v in vals.items()})
-
-
-def personal(rng, lang):
-    kind = rng.choice(["phone", "booking"])
-    if kind == "phone":
-        pd = "05" + "".join(str(rng.randrange(10)) for _ in range(8))
-        return (f" My number is {pd}." if lang == "en" else f" رقمي {pd}."), "phone"
-    pd = "LW-" + "".join(str(rng.randrange(10)) for _ in range(6))
-    return (f" Booking {pd}." if lang == "en" else f" الحجز {pd}."), "booking"
-
-
-def make_pairs(rng):
-    """240 pairs: the cached question and a new one. same_answer says whether the cached answer is right."""
-    pairs = []
-    for lang in ("ar", "en"):
-        for i in range(120):
-            intent = rng.choice(list(INTENTS))
-            spec = INTENTS[intent]
-            vals = {k: rng.choice(SLOT_VALUES[k]) for k in spec["slots"]}
-            a_tpl, b_tpl = rng.sample(spec[lang], 2)
-            kind = rng.choices(["paraphrase", "slot_changed", "other_intent"], weights=[50, 35, 15])[0]
-            vals_b = dict(vals)
-            intent_b = intent
-            if kind == "slot_changed":
-                k = rng.choice(spec["slots"])
-                vals_b[k] = rng.choice([v for v in SLOT_VALUES[k] if v != vals[k]])
-                if rng.random() < 0.6:
-                    b_tpl = a_tpl   # same wording, one slot changed: the dangerous case
-            elif kind == "other_intent":
-                intent_b = rng.choice([x for x in INTENTS if x != intent])
-                specb = INTENTS[intent_b]
-                vals_b = {k: vals.get(k, rng.choice(SLOT_VALUES[k])) for k in specb["slots"]}
-                b_tpl = rng.choice(specb[lang])
-            a = fill(a_tpl, lang, vals)
-            b = fill(b_tpl, lang, vals_b)
-            pii_a = pii_b = ""
-            if rng.random() < 0.2:
-                extra, pii_a = personal(rng, lang)
-                a += extra
-            if rng.random() < 0.2:
-                extra, pii_b = personal(rng, lang)
-                b += extra
-            pairs.append({"pair": f"P{lang.upper()}{i + 1:03d}", "lang": lang, "intent": intent, "kind": kind,
-                          "cached": a, "new": b, "same_answer": kind == "paraphrase",
-                          "personal_data_cached": pii_a or None, "personal_data_new": pii_b or None,
-                          "slots_cached": {k: v[0] for k, v in vals.items()},
-                          "slots_new": {k: v[0] for k, v in vals_b.items()}})
-    return pairs
-
-
 def deployments():
     base = {"model": "qwen3-8b", "accelerator": "L4", "weight_dtype": "bf16", "kv_cache_dtype": "bf16",
             "gpu_memory_utilization": 0.90, "max_num_seqs": 48, "max_num_batched_tokens": 8192,
@@ -290,7 +217,7 @@ def deployments():
         "fault_queueing": {"note": "Seeded fault 1 (Lab 2.1)", "config": dict(good, max_num_seqs=2)},
         "fault_preemption": {"note": "Seeded fault 2 (Lab 2.1)", "config": dict(good, max_num_seqs=48, gpu_memory_utilization=0.82)},
         "fault_interference": {"note": "Seeded fault 3 (Lab 2.2)", "config": dict(good, enable_chunked_prefill=False, max_num_batched_tokens=8192)},
-        "tuned_day2": {"note": "After Day 2: chunked prefill with a budget of 1,024 tokens, a cap of 8, stable-first layout, salt per tenant", "config": dict(good, layout="stable_first", cache_salt="tenant")},
+        "tuned_day2": {"note": "After Day 2: chunked prefill with a budget of 1,024 tokens, a cap of 8, the stable-first prompt layout and a salt per tenant", "config": dict(good, layout="stable_first", cache_salt="tenant")},
     }
 
 
@@ -328,19 +255,17 @@ def main():
             / 300 for lang in ("ar", "en")}
     write_json("eval/floors.json", {"ar": round(base["ar"] - 0.03, 2), "en": round(base["en"] - 0.03, 2),
                                     "note": "Quality floor per language: the base model's score on the set, less three points, rounded."})
-    pairs = make_pairs(rng)
-    (DATA / "paraphrase_pairs.jsonl").write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pairs),
-                                                 encoding="utf-8", newline="\n")
+    write_json("engine_features.json", ENGINE_FEATURES)
     for name, d in deployments().items():
         write_json(f"deployments/{name}.json", d)
     write_json("prices.json", {
         "currency": "SAR",
-        "l4_hour": 3.20, "node_overhead_hour": 0.90,
+        "l4_hour": 3.20, "t4_hour": 1.40, "l40s_hour": 8.60, "node_overhead_hour": 0.90,
         "hosted_input_per_million": 0.40, "hosted_output_per_million": 1.60,
         "pue": 1.4, "host_power_w": 55,
-        "note": "Case figures (fictional): the authority's lease of one L4 accelerator per hour, the host's share, and a hosted-API quote for an 8B-class model. Not vendor prices."})
+        "note": "Case figures (fictional): the authority's lease of one accelerator per hour by type, the host's share per card, and a hosted-API quote for an 8B-class model. Not vendor prices."})
     print(f"trace {len(trace)} requests | peak {sum(per_min[peak_min:peak_min + 60])} in the busiest hour | "
-          f"eval {len(items)} items | pairs {len(pairs)} | base ar {base['ar']:.3f} en {base['en']:.3f}")
+          f"eval {len(items)} items | base ar {base['ar']:.3f} en {base['en']:.3f}")
 
 
 if __name__ == "__main__":

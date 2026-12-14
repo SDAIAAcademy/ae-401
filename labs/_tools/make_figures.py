@@ -62,37 +62,23 @@ def d1_baseline_curve():
 
 
 @fig
-def d4_closing_day():
-    import scaling_sim as Z
-    d = [4 * x for x in Z.load_demand()]
+def d4_queue_knee():
+    cfg = S.Config.load("tuned_day2").but(weight_dtype="fp8", kv_cache_dtype="fp8", max_num_seqs=32)
+    speeds, q90, t90 = [0.8, 0.9, 1.0, 1.1, 1.15, 1.2, 1.25, 1.3], [], []
+    for sp in speeds:
+        run = S.run_open(cfg, S.peak_slice(120, speed=sp), seed=1)
+        t = pd.DataFrame(run.table())
+        q90.append(t.queue_s.quantile(.9))
+        t90.append(t.ttft_s.quantile(.9))
+    base_rps = len(S.peak_slice(600)) / 600
+    xs = [sp * base_rps for sp in speeds]
     f, ax = plt.subplots(figsize=(8, 3.6))
-    ax.plot([m / 60 for m in range(len(d))], [x / 60 for x in d], lw=0.9, c=NAVY, label="requests per second, by minute")
-    ax.axhline(2.5 * 0.9, c=CORAL, ls="--", lw=1.2, label="one replica at 90% of capacity")
-    ax.set(xlabel="hour of the day", ylabel="requests per second", xlim=(0, 24), xticks=range(0, 25, 3))
+    ax.plot(xs, q90, marker="o", c=NAVY, label="waiting before admission, 90th percentile")
+    ax.plot(xs, t90, marker="s", c=TEAL, label="time to first token, 90th percentile")
+    ax.axhline(S.objectives()["ttft_s"], c=CORAL, ls="--", lw=1.2, label="objective: 2.0 s")
+    ax.set(xlabel="arrival rate, requests per second (one L4, cap 32)", ylabel="seconds")
     ax.legend(frameon=False, loc="upper left")
-    save(f, "d4-closing-day")
-
-
-@fig
-def d4_break_even():
-    import scaling_sim as Z
-    p = S.load_json("prices.json")
-    usual = Z.load_demand()
-    trace = S.read_trace(limit=40_000)
-    mean_in = sum(S.prompt_tokens(r, "stable_first") for r in trace) / len(trace)
-    mean_out = sum(r.out_tokens for r in trace) / len(trace)
-    hosted = mean_in * p["hosted_input_per_million"] / 1e6 + mean_out * p["hosted_output_per_million"] / 1e6
-    xs, ys = [], []
-    for k in [0.5 * i for i in range(1, 21)]:
-        _, s = Z.simulate([round(k * x) for x in usual], Z.rate_policy(0.5), 2.5, 1, max_replicas=64, cold=8)
-        xs.append(s["requests"] / 1000)
-        ys.append(1000 * s["replica_hours"] * (p["l4_hour"] + p["node_overhead_hour"]) / s["met"])
-    f, ax = plt.subplots(figsize=(8, 3.6))
-    ax.plot(xs, ys, marker="o", c=TEAL, label="node, per 1,000 successful requests")
-    ax.axhline(1000 * hosted, c=CORAL, ls="--", lw=1.2, label="hosted quote, per 1,000 requests")
-    ax.set(xlabel="thousand requests a day", ylabel="SAR per 1,000 requests", ylim=(0, 6))
-    ax.legend(frameon=False)
-    save(f, "d4-break-even")
+    save(f, "d4-queue-knee")
 
 
 if __name__ == "__main__":

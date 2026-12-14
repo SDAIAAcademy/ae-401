@@ -122,7 +122,16 @@ def d2_2():
 
 @maker
 def d2_3():
-    put("d2_3", {"order": ["base", "tenant", "document", "history", "header", "question"]})
+    put("d2_3", {"decision": {"design": "one base model with three adapters", "max_loras": 3, "max_lora_rank": 16,
+                              "sar_per_hour": 4.10,
+                              "revisit_when": "a fourth tenant joins (one more slot) or a tenant needs an adapter above rank 16"}})
+
+
+@maker
+def d2_4():
+    put("d2_4", {"k_limit": 7, "settings": {"structured": "overlap", "mask_backend": "precomputed",
+                                            "schema_mode": "per_tenant", "grammar_cache": True,
+                                            "json_style": "compact", "action_max_tokens": 96}})
 
 
 def _peak(seconds=300):
@@ -136,7 +145,9 @@ def d3_1():
     for wd in ("bf16", "fp8", "int4"):
         s = S.run_open(base.but(weight_dtype=wd), peak, seed=1).summary()
         runs.append({"weights": wd, **{k: s[k] for k in ("throughput_rps", "goodput_rps", "attainment", "ttft_p90", "tpot_p90")}})
-    put("d3_1", {"runs": runs, "synthetic": True})
+    f8, i4 = base.but(weight_dtype="fp8"), base.but(weight_dtype="int4")
+    crossover = next(n for n in range(1, 2049) if S.step_time(i4, n, n * n // 2, 0, 0) > S.step_time(f8, n, n * n // 2, 0, 0))
+    put("d3_1", {"runs": runs, "crossover": crossover, "synthetic": True})
 
 
 @maker
@@ -170,6 +181,70 @@ def d3_3():
                          "ttft_p90": s["ttft_p90"], "goodput_rps": s["goodput_rps"], "attainment": s["attainment"],
                          "cache_blocks": S.cache_blocks(cfg)})
     put("d3_3", {"measured": measured, "rows": rows, "synthetic": True})
+
+
+@maker
+def d3_4():
+    import math
+    import json as _json
+    prices = _json.loads((LABS / "data" / "prices.json").read_text(encoding="utf-8"))
+    sar_h = {"L4": prices["l4_hour"] + prices["node_overhead_hour"], "L40S": prices["l40s_hour"] + prices["node_overhead_hour"]}
+    base = S.Config.load("tuned_day2")
+    servable = [("L4", "bf16"), ("L4", "fp8"), ("L40S", "bf16"), ("L40S", "fp8")]
+    decode, plan = {}, {}
+    for card, w in servable:
+        cfg = base.but(accelerator=card, weight_dtype=w, kv_cache_dtype=w)
+        max_seqs = S.cache_blocks(cfg) // math.ceil(2180 / 16)
+        best = (0, 0.0, 0.0)
+        for b in range(1, max_seqs + 1):
+            st = S.step_time(cfg, 0, 0, b * 2180, b)
+            if st > 0.10:
+                break
+            best = (b, st, b / st)
+        decode[f"{card} {w}"] = list(best)
+        pf = 2048 / S.step_time(cfg, 2048, 2048 * 1024, 0, 0)
+        rps = 1 / (680 / pf + 163 / best[2])
+        n = math.ceil(3 * 7656 / 3600 / (0.8 * rps))
+        plan[f"{card} {w}"] = {"cards": n, "sar_h": round(n * sar_h[card], 2), "cards_with_spare": n + 1,
+                               "sar_h_with_spare": round((n + 1) * sar_h[card], 2)}
+    put("d3_4", {"servable": servable, "decode": decode, "plan": plan,
+                 "decision": {"card": "L4", "weights": "fp8", "cards": plan["L4 fp8"]["cards_with_spare"],
+                              "why": "with one spare card, L4s cost less per hour than two L40S; without a spare, one L40S is cheapest"}})
+
+
+@maker
+def d4_3():
+    import pandas as pd
+    cfg = S.Config.load("tuned_day2").but(weight_dtype="fp8", kv_cache_dtype="fp8", max_num_seqs=32)
+
+    def table(c, speed):
+        run = S.run_open(c, S.peak_slice(120, speed=speed), seed=1)
+        return run, pd.DataFrame(run.table())
+    run, t = table(cfg, 1.15)
+    log = pd.DataFrame(run.engine_log())
+    log = log[(log.t >= run.t0) & (log.t <= run.t1)]
+    dt = log.t.diff().shift(-1).fillna(0)
+    L = float(((log.running + log.waiting) * dt).sum() / dt.sum())
+    lam_w = len(t) / (run.t1 - run.t0) * float(t.e2e_s.mean())
+    bins, labels = [0, 100, 300, 10_000], ["under 100", "100 to 299", "300 and over"]
+    by_len = {}
+    for name, c in (("fcfs", cfg), ("shortest first", cfg.but(scheduling_policy="short_first"))):
+        _, tt = table(c, 1.3)
+        g = tt.groupby(pd.cut(tt.out_tokens, bins, right=False, labels=labels), observed=True).queue_s.mean()
+        by_len[name] = {str(k): round(float(v), 3) for k, v in g.items()}
+    put("d4_3", {"littles": [round(L, 3), round(lam_w, 3)], "by_len": by_len, "synthetic": True,
+                 "policy": {"order": "shortest predicted answer first", "aging_s": 4,
+                            "why": "keeps attainment near 0.9 at 30% over today's peak while no request waits more than about 4.5 s",
+                            "back_to_fcfs_when": "load stays well below the knee, where the queue is empty and order does not matter, "
+                                                 "or when the predictor's error grows beyond what the gain survives"}})
+
+
+@maker
+def d4_4():
+    put("d4_4", {"decision": {"design": "TP over two cards",
+                              "measured_condition": "the node's all-reduce time stays near 30 µs; above about 100 µs, two replicas or PP",
+                              "costs": "one engine: a card failure stops both; the router of Lab 4.2 has one target",
+                              "why": "more cache and half the weight reads per card for the same batch: lower TPOT, and the busy evening meets the objective"}})
 
 
 @maker

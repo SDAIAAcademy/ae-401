@@ -1,0 +1,32 @@
+{
+  "adapter_sets": {
+    "as_trained": {
+      "qamra": 16,
+      "sawt": 16,
+      "athar": 64
+    },
+    "athar_retrained_16": {
+      "qamra": 16,
+      "sawt": 16,
+      "athar": 16
+    }
+  },
+  "host_link_gbs": 12,
+  "json_actions": {
+    "tokens": {
+      "compact": 46,
+      "pretty": 66
+    },
+    "max_tokens": 64,
+    "invalid_share_prompted": 0.06,
+    "compile_s": {
+      "per_tenant": 0.35,
+      "per_request": 1.6
+    }
+  },
+  "mask_s_per_sequence": {
+    "walk": 0.012,
+    "precomputed": 5e-05
+  },
+  "note": "Synthetic course parameters, not measurements: the rank of each tenant's adapter, as trained and after the heritage-week adapter was retrained at rank 16; the host link that loads an adapter; the length of a JSON booking action, compact or indented, the answer cap of the actions, the share of actions that do not parse when the format is only asked for in the prompt, and the seconds to compile its grammar for a schema per tenant or a schema built per request; the processor time to compute one sequence's token mask per step, by walking the vocabulary or from a precomputed index."
+}

@@ -1,5 +1,5 @@
 {
-  "note": "After Day 2: chunked prefill with a budget of 1,024 tokens, a cap of 8, stable-first layout, salt per tenant",
+  "note": "After Day 2: chunked prefill with a budget of 1,024 tokens, a cap of 8, the stable-first prompt layout and a salt per tenant",
   "config": {
     "model": "qwen3-8b",
     "accelerator": "L4",

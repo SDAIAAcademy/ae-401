@@ -1,0 +1,74 @@
+{
+ "servable": [
+  [
+   "L4",
+   "bf16"
+  ],
+  [
+   "L4",
+   "fp8"
+  ],
+  [
+   "L40S",
+   "bf16"
+  ],
+  [
+   "L40S",
+   "fp8"
+  ]
+ ],
+ "decode": {
+  "L4 bf16": [
+   11,
+   0.08761664533333333,
+   125.54692042991405
+  ],
+  "L4 fp8": [
+   73,
+   0.09070447466666667,
+   804.8114524478586
+  ],
+  "L40S bf16": [
+   77,
+   0.0673869851851852,
+   1142.6538787630493
+  ],
+  "L40S fp8": [
+   206,
+   0.07406529259259259,
+   2781.329726639093
+  ]
+ },
+ "plan": {
+  "L4 bf16": {
+   "cards": 12,
+   "sar_h": 49.2,
+   "cards_with_spare": 13,
+   "sar_h_with_spare": 53.3
+  },
+  "L4 fp8": {
+   "cards": 3,
+   "sar_h": 12.3,
+   "cards_with_spare": 4,
+   "sar_h_with_spare": 16.4
+  },
+  "L40S bf16": {
+   "cards": 2,
+   "sar_h": 19.0,
+   "cards_with_spare": 3,
+   "sar_h_with_spare": 28.5
+  },
+  "L40S fp8": {
+   "cards": 1,
+   "sar_h": 9.5,
+   "cards_with_spare": 2,
+   "sar_h_with_spare": 19.0
+  }
+ },
+ "decision": {
+  "card": "L4",
+  "weights": "fp8",
+  "cards": 4,
+  "why": "with one spare card, L4s cost less per hour than two L40S; without a spare, one L40S is cheapest"
+ }
+}

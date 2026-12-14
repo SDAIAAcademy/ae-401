@@ -25,5 +25,6 @@
    "tpot_p90": 0.0843
   }
  ],
+ "crossover": 107,
  "synthetic": true
 }
