@@ -9,7 +9,7 @@ source: "https://sdaiaacademy.github.io/ae-401/index.html"
 
 # Inference Performance and Cost Engineering
 
-هندسة أداء الاستدلال وتكلفته
+هندسة أداء الاستنتاج وتكلفته
 
 AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 400
 
@@ -229,4 +229,4 @@ Tune a provided under-performing deployment of the case assistant to meet its la
 
 SDAIA Academy · AI Engineering Track · Inference Performance and Cost Engineering
 
-Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit 284d8e2
+Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit 6e40171
