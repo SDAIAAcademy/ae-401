@@ -48,22 +48,22 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | Operations and bytes per token | [`D1_1_compute_operations_bytes.ipynb`](labs/D1_1_compute_operations_bytes.ipynb) |
-| 1.2 | Day 1 · Session 2 | Concurrency limit at three context lengths | [`D1_2_predict_concurrency_limit.ipynb`](labs/D1_2_predict_concurrency_limit.ipynb) |
-| 1.3 | Day 1 · Session 3 | The baseline at three concurrency levels | [`D1_3_load_baseline_three.ipynb`](labs/D1_3_load_baseline_three.ipynb) |
-| 1.4 | Day 1 · Session 4 | A seven-point goodput curve | [`D1_4_build_seven_point.ipynb`](labs/D1_4_build_seven_point.ipynb) |
-| 2.1 | Day 2 · Session 1 | The concurrency cap | [`D2_1_vary_concurrency_cap.ipynb`](labs/D2_1_vary_concurrency_cap.ipynb) |
-| 2.2 | Day 2 · Session 2 | Long documents and chat, chunked or not | [`D2_2_mix_long_document.ipynb`](labs/D2_2_mix_long_document.ipynb) |
-| 2.3 | Day 2 · Session 3 | Prompt layout and tenant isolation | [`D2_3_reorder_prompt_reuse.ipynb`](labs/D2_3_reorder_prompt_reuse.ipynb) |
-| 2.4 | Day 2 · Session 4 | Semantic cache thresholds | [`D2_4_measure_hit_rate.ipynb`](labs/D2_4_measure_hit_rate.ipynb) |
-| 3.1 | Day 3 · Session 1 | Two weight precisions | [`D3_1_compare_two_weight.ipynb`](labs/D3_1_compare_two_weight.ipynb) |
-| 3.2 | Day 3 · Session 2 | Lower cache precision | [`D3_2_lower_cache_precision.ipynb`](labs/D3_2_lower_cache_precision.ipynb) |
-| 3.3 | Day 3 · Session 3 | Acceptance rate at two loads | [`D3_3_measure_acceptance_rate.ipynb`](labs/D3_3_measure_acceptance_rate.ipynb) |
-| 3.4 | Day 3 · Session 4 | Route by difficulty | [`D3_4_route_supplied_difficulty.ipynb`](labs/D3_4_route_supplied_difficulty.ipynb) |
-| 4.1 | Day 4 · Session 1 | When disaggregation pays | [`D4_1_predict_when_disaggregation.ipynb`](labs/D4_1_predict_when_disaggregation.ipynb) |
-| 4.2 | Day 4 · Session 2 | Round robin or prefix-aware | [`D4_2_compare_round_robin.ipynb`](labs/D4_2_compare_round_robin.ipynb) |
-| 4.3 | Day 4 · Session 3 | Scaling over the day | [`D4_3_replay_daily_pattern.ipynb`](labs/D4_3_replay_daily_pattern.ipynb) |
-| 4.4 | Day 4 · Session 4 | Self-hosting or a hosted API | [`D4_4_compare_self_hosting.ipynb`](labs/D4_4_compare_self_hosting.ipynb) |
+| 1.1 | Day 1 · Session 1 | Operations and bytes per token | [`D1_1_compute_operations_bytes.ipynb`](labs/D1_1_compute_operations_bytes.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb) |
+| 1.2 | Day 1 · Session 2 | Concurrency limit at three context lengths | [`D1_2_predict_concurrency_limit.ipynb`](labs/D1_2_predict_concurrency_limit.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb) |
+| 1.3 | Day 1 · Session 3 | The baseline at three concurrency levels | [`D1_3_load_baseline_three.ipynb`](labs/D1_3_load_baseline_three.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb) |
+| 1.4 | Day 1 · Session 4 | A seven-point goodput curve | [`D1_4_build_seven_point.ipynb`](labs/D1_4_build_seven_point.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb) |
+| 2.1 | Day 2 · Session 1 | The concurrency cap | [`D2_1_vary_concurrency_cap.ipynb`](labs/D2_1_vary_concurrency_cap.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb) |
+| 2.2 | Day 2 · Session 2 | Long documents and chat, chunked or not | [`D2_2_mix_long_document.ipynb`](labs/D2_2_mix_long_document.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb) |
+| 2.3 | Day 2 · Session 3 | Prompt layout and tenant isolation | [`D2_3_reorder_prompt_reuse.ipynb`](labs/D2_3_reorder_prompt_reuse.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_reorder_prompt_reuse.ipynb) |
+| 2.4 | Day 2 · Session 4 | Semantic cache thresholds | [`D2_4_measure_hit_rate.ipynb`](labs/D2_4_measure_hit_rate.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_measure_hit_rate.ipynb) |
+| 3.1 | Day 3 · Session 1 | Two weight precisions | [`D3_1_compare_two_weight.ipynb`](labs/D3_1_compare_two_weight.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb) |
+| 3.2 | Day 3 · Session 2 | Lower cache precision | [`D3_2_lower_cache_precision.ipynb`](labs/D3_2_lower_cache_precision.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb) |
+| 3.3 | Day 3 · Session 3 | Acceptance rate at two loads | [`D3_3_measure_acceptance_rate.ipynb`](labs/D3_3_measure_acceptance_rate.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb) |
+| 3.4 | Day 3 · Session 4 | Route by difficulty | [`D3_4_route_supplied_difficulty.ipynb`](labs/D3_4_route_supplied_difficulty.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_route_supplied_difficulty.ipynb) |
+| 4.1 | Day 4 · Session 1 | When disaggregation pays | [`D4_1_predict_when_disaggregation.ipynb`](labs/D4_1_predict_when_disaggregation.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb) |
+| 4.2 | Day 4 · Session 2 | Round robin or prefix-aware | [`D4_2_compare_round_robin.ipynb`](labs/D4_2_compare_round_robin.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb) |
+| 4.3 | Day 4 · Session 3 | Scaling over the day | [`D4_3_replay_daily_pattern.ipynb`](labs/D4_3_replay_daily_pattern.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_replay_daily_pattern.ipynb) |
+| 4.4 | Day 4 · Session 4 | Self-hosting or a hosted API | [`D4_4_compare_self_hosting.ipynb`](labs/D4_4_compare_self_hosting.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_compare_self_hosting.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone
