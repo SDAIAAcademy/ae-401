@@ -209,7 +209,7 @@ Lab 1.1 · 25 min
 
 By hand, without AI: operations and bytes per token for two models on the L4, which resource bounds each phase, and a prediction checked against a single-request run.
 
-[D1_1_compute_operations_bytes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb)
 
 - [ ] Read the model card and the spec sheet into numbers (4 min)
 - [ ] Operations and bytes per decoded token for two models (6 min)
@@ -319,7 +319,7 @@ Lab 1.2 · 25 min
 
 Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, then check against the engine's block count and a saturation run.
 
-[D1_2_predict_concurrency_limit.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb)
 
 - [ ] Cache bytes per token for the base model (4 min)
 - [ ] Memory left for the cache after weights and reserve (5 min)
@@ -423,7 +423,7 @@ Lab 1.3 · 25 min
 
 Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.
 
-[D1_3_load_baseline_three.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
 
 - [ ] Start the endpoint and stream one request (4 min)
 - [ ] Measure TTFT, TPOT and end-to-end time from the stream (6 min)
@@ -519,7 +519,7 @@ Lab 1.4 · 25 min
 
 Combine supplied runs at six concurrency levels with three repeats of your own at a seventh, plot the curve with its spread and state the capacity.
 
-[D1_4_build_seven_point.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb)
 
 - [ ] Load the supplied runs and their raw rows (3 min)
 - [ ] Aggregate each point with mean and spread (6 min)
@@ -700,7 +700,7 @@ Lab 2.1 · 25 min
 
 Diagnose two seeded deployments, one queueing and one preempting under cache pressure, by varying the sequence cap and plotting tail latency against throughput.
 
-[D2_1_vary_concurrency_cap.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
 
 - [ ] Run the queueing deployment and read its metrics (5 min)
 - [ ] Vary the sequence cap over five values (6 min)
@@ -793,7 +793,7 @@ Lab 2.2 · 25 min
 
 Mix long-document and chat traffic, measure chat TPOT with chunked prefill off and with three token budgets, and confirm the fix.
 
-[D2_2_mix_long_document.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
 
 - [ ] Load the mixed trace (3 min)
 - [ ] Chunked prefill off: chat TPOT and document TTFT (6 min)
@@ -941,7 +941,7 @@ Lab 2.3 · 25 min
 
 Size the adapter slots by hand, find the setting that serialises the tenants and the adapter that enlarges every slot, then check isolation and price one card against three merged models.
 
-[D2_3_serve_tenant_adapters.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb)
 
 - [ ] Adapter memory by hand (5 min)
 - [ ] One adapter slot (5 min)
@@ -1070,7 +1070,7 @@ Lab 2.4 · 25 min
 
 On a rescheduled evening, measure invalid JSON actions without a grammar, then price the mask on the critical path, the grammar compile queue and the output style.
 
-[D2_4_price_json_constraints.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb)
 
 - [ ] The format asked for in the prompt only (4 min)
 - [ ] A grammar with the mask on the critical path (5 min)
@@ -1259,7 +1259,7 @@ Lab 3.1 · 25 min
 
 Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput at the peak, step time by tokens per step, and Arabic and English task scores with intervals.
 
-[D3_1_compare_two_weight.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
 
 - [ ] Memory and cache left for each precision (4 min)
 - [ ] Goodput at the peak for each precision (5 min)
@@ -1349,7 +1349,7 @@ Lab 3.2 · 25 min
 
 Switch the cache to 8 bits, measure the concurrency and goodput gained and the long-context accuracy lost in each language.
 
-[D3_2_lower_cache_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
 
 - [ ] Blocks at 16-bit and 8-bit cache (4 min)
 - [ ] Concurrency and goodput gained (6 min)
@@ -1427,7 +1427,7 @@ Lab 3.3 · 25 min
 
 Measure the draft model's acceptance rate by language and the time per output token with and without speculation at low and at high load.
 
-[D3_3_measure_acceptance_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
 
 - [ ] Expected tokens per step from acceptance (5 min)
 - [ ] Acceptance rate by language (5 min)
@@ -1558,7 +1558,7 @@ Lab 3.4 · 25 min
 
 Check which formats fit on a T4, an L4 and an L40S, compute each card's capacity at the objective, price chat and summaries per request, bracket one prediction with the simulator and plan next season's cards.
 
-[D3_4_choose_card_workload.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb)
 
 - [ ] What fits on each card (4 min)
 - [ ] Decode capacity at the objective (6 min)
@@ -1695,7 +1695,7 @@ Lab 4.1 · 25 min
 
 Predict when splitting prefill and decode pays on long prompts, then check the prediction against a supplied run.
 
-[D4_1_predict_when_disaggregation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
 
 - [ ] Predict prefill and decode pool load (6 min)
 - [ ] Cache transfer time per request (4 min)
@@ -1787,7 +1787,7 @@ Lab 4.2 · 25 min
 
 Replay a multi-turn trace on three replicas, round robin against a prefix-aware router you write, and compare hits, latency and balance.
 
-[D4_2_compare_round_robin.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
 
 - [ ] Replay round robin on three replicas (5 min)
 - [ ] Write a prefix-aware router (7 min)
@@ -1907,7 +1907,7 @@ Lab 4.3 · 25 min
 
 Check the engine log against Little's law, find the knee of one card, then order the queue by predicted answer length with noisy predictions and an aging rule.
 
-[D4_3_queue_tail_policy.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_queue_tail_policy.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_queue_tail_policy.ipynb)
 
 - [ ] Little's law on the engine log (5 min)
 - [ ] Load and the knee (6 min)
@@ -2024,7 +2024,7 @@ Lab 4.4 · 25 min
 
 Compute the cache and the all-reduce bill of tensor parallelism over two L4s, replay three times the peak against two replicas, test the decision against a slower link and place pipeline stages by hand.
 
-[D4_4_tensor_parallel_or_replicas.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_tensor_parallel_or_replicas.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_tensor_parallel_or_replicas.ipynb)
 
 - [ ] Cache on two cards, by hand (5 min)
 - [ ] The all-reduce bill of one step (5 min)

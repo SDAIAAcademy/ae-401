@@ -167,7 +167,7 @@ Lab 2.1 · 25 min
 
 Diagnose two seeded deployments, one queueing and one preempting under cache pressure, by varying the sequence cap and plotting tail latency against throughput.
 
-[D2_1_vary_concurrency_cap.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
 
 - [ ] Run the queueing deployment and read its metrics (5 min)
 - [ ] Vary the sequence cap over five values (6 min)
@@ -260,7 +260,7 @@ Lab 2.2 · 25 min
 
 Mix long-document and chat traffic, measure chat TPOT with chunked prefill off and with three token budgets, and confirm the fix.
 
-[D2_2_mix_long_document.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
 
 - [ ] Load the mixed trace (3 min)
 - [ ] Chunked prefill off: chat TPOT and document TTFT (6 min)
@@ -408,7 +408,7 @@ Lab 2.3 · 25 min
 
 Size the adapter slots by hand, find the setting that serialises the tenants and the adapter that enlarges every slot, then check isolation and price one card against three merged models.
 
-[D2_3_serve_tenant_adapters.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb)
 
 - [ ] Adapter memory by hand (5 min)
 - [ ] One adapter slot (5 min)
@@ -537,7 +537,7 @@ Lab 2.4 · 25 min
 
 On a rescheduled evening, measure invalid JSON actions without a grammar, then price the mask on the critical path, the grammar compile queue and the output style.
 
-[D2_4_price_json_constraints.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb)
 
 - [ ] The format asked for in the prompt only (4 min)
 - [ ] A grammar with the mask on the critical path (5 min)

@@ -193,7 +193,7 @@ Lab 1.1 · 25 min
 
 By hand, without AI: operations and bytes per token for two models on the L4, which resource bounds each phase, and a prediction checked against a single-request run.
 
-[D1_1_compute_operations_bytes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb)
 
 - [ ] Read the model card and the spec sheet into numbers (4 min)
 - [ ] Operations and bytes per decoded token for two models (6 min)
@@ -303,7 +303,7 @@ Lab 1.2 · 25 min
 
 Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, then check against the engine's block count and a saturation run.
 
-[D1_2_predict_concurrency_limit.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb)
 
 - [ ] Cache bytes per token for the base model (4 min)
 - [ ] Memory left for the cache after weights and reserve (5 min)
@@ -407,7 +407,7 @@ Lab 1.3 · 25 min
 
 Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.
 
-[D1_3_load_baseline_three.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
 
 - [ ] Start the endpoint and stream one request (4 min)
 - [ ] Measure TTFT, TPOT and end-to-end time from the stream (6 min)
@@ -503,7 +503,7 @@ Lab 1.4 · 25 min
 
 Combine supplied runs at six concurrency levels with three repeats of your own at a seventh, plot the curve with its spread and state the capacity.
 
-[D1_4_build_seven_point.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb)
 
 - [ ] Load the supplied runs and their raw rows (3 min)
 - [ ] Aggregate each point with mean and spread (6 min)

@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ae-401/slides/day1.md
   - Compute the operations and bytes of one token for a model card
   - Place prefill and decode on the roofline of an accelerator
   - Predict time to first token and time per output token from first principles
-  - [Lab 1.1: Operations and bytes per token (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb)
+  - [Lab 1.1: Operations and bytes per token](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_1_compute_operations_bytes.ipynb)
 - **Session 2: Key-value cache arithmetic**
   - Compute key-value cache bytes per token from a model card
   - Predict the concurrency limit at a given context length
   - Explain the gap between a prediction and the engine's block count
-  - [Lab 1.2: Concurrency limit at three context lengths (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb)
+  - [Lab 1.2: Concurrency limit at three context lengths](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_2_predict_concurrency_limit.ipynb)
 - **Session 3: Goodput against an objective**
   - Measure time to first token and time per output token from a streamed response
   - Compute goodput against two per-request objectives
   - Break a request's time into queue, prefill and decode
-  - [Lab 1.3: The baseline at three concurrency levels (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
+  - [Lab 1.3: The baseline at three concurrency levels](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
 - **Session 4: Curves, not single numbers**
   - Build a goodput curve over concurrency with repeated runs
   - Read the knee of a curve and state a capacity with its variance
   - Judge whether a benchmark is valid
-  - [Lab 1.4: A seven-point goodput curve (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb)
+  - [Lab 1.4: A seven-point goodput curve](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_4_build_seven_point.ipynb)
 
 ### Day 2: Scheduling, adapters and constrained decoding in the engine
 
@@ -60,22 +60,22 @@ Slides: https://sdaiaacademy.github.io/ae-401/slides/day2.md
   - Explain iteration-level scheduling and the sequence cap
   - Tell queueing from preemption by their metrics
   - Choose a concurrency cap from a tail-latency and throughput plot
-  - [Lab 2.1: The concurrency cap (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
+  - [Lab 2.1: The concurrency cap](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_1_vary_concurrency_cap.ipynb)
 - **Session 2: Long prompts slow short ones**
   - Recognise prefill interference in time per output token
   - Tune chunked prefill with a token budget
   - Confirm a fix with a rerun against the objective
-  - [Lab 2.2: Long documents and chat, chunked or not (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
+  - [Lab 2.2: Long documents and chat, chunked or not](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_2_mix_long_document.ipynb)
 - **Session 3: Many adapters on one base model**
   - Size the memory that adapter slots take from the cache
   - Set the adapters per batch and the slot rank for the tenants served
   - Prove that adapters keep each tenant's cache blocks apart
-  - [Lab 2.3: Three tenant adapters on one base model (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb)
+  - [Lab 2.3: Three tenant adapters on one base model](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb)
 - **Session 4: Structured output in the decoder**
   - Explain how a grammar becomes a token mask at every step
   - Measure the cost of the mask, the grammar compile and the output format
   - Choose constrained-decoding settings that keep actions valid and on time
-  - [Lab 2.4: What a JSON constraint costs the decoder (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb)
+  - [Lab 2.4: What a JSON constraint costs the decoder](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb)
 
 ### Day 3: Cheaper tokens, same quality
 
@@ -85,22 +85,22 @@ Slides: https://sdaiaacademy.github.io/ae-401/slides/day3.md
   - Choose a weight format the accelerator supports
   - Explain why weight-only 4-bit and FP8 kernels win different steps
   - Measure memory, goodput and quality of each precision, by language with intervals
-  - [Lab 3.1: Two weight precisions (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
+  - [Lab 3.1: Two weight precisions](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
 - **Session 2: Cache precision buys concurrency**
   - Compute the blocks gained by a lower cache precision
   - Measure the concurrency and goodput gained
   - Measure long-context accuracy lost, per language, as a paired difference
-  - [Lab 3.2: Lower cache precision (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
+  - [Lab 3.2: Lower cache precision](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
 - **Session 3: Speculative decoding**
   - Compute the expected tokens per step from an acceptance rate
   - Measure acceptance and time per output token at low and high load
   - Decide when to switch speculation on
-  - [Lab 3.3: Acceptance rate at two loads (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
+  - [Lab 3.3: Acceptance rate at two loads](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
 - **Session 4: Choosing the accelerator for the workload**
   - Check what fits on a card and which formats it runs
   - Predict a card's capacity at the objective from its sheet and bracket it with a run
   - Choose the card and its count with a spare policy
-  - [Lab 3.4: Choose the accelerator for the workload (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb)
+  - [Lab 3.4: Choose the accelerator for the workload](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb)
 
 ### Day 4: Across replicas and cards
 
@@ -110,22 +110,22 @@ Slides: https://sdaiaacademy.github.io/ae-401/slides/day4.md
   - Predict the load on separate prefill and decode pools
   - Compute the cost of moving the cache between them
   - State when disaggregation pays for a traffic mix
-  - [Lab 4.1: When disaggregation pays (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
+  - [Lab 4.1: When disaggregation pays](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
 - **Session 2: Routing across replicas**
   - Compare round-robin and prefix-aware routing on cache hits and latency
   - Write a prefix-aware router with a load limit
   - Detect a hot spot and correct it
-  - [Lab 4.2: Round robin or prefix-aware (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
+  - [Lab 4.2: Round robin or prefix-aware](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
 - **Session 3: Queueing, answer length and the tail**
   - Check engine logs against Little's law
   - Find the knee where waiting leaves the objective
   - Choose a queue order and bound the worst wait
-  - [Lab 4.3: Queueing, answer length and the tail (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_queue_tail_policy.ipynb)
+  - [Lab 4.3: Queueing, answer length and the tail](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_queue_tail_policy.ipynb)
 - **Session 4: One model on two cards**
   - Compute the cache and the all-reduce cost of tensor parallelism
   - Compare tensor parallelism with two replicas on a busy evening
   - State the link time and failure domain a topology rests on
-  - [Lab 4.4: One model on two cards: tensor parallel or two replicas (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_tensor_parallel_or_replicas.ipynb)
+  - [Lab 4.4: One model on two cards: tensor parallel or two replicas](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_tensor_parallel_or_replicas.ipynb)
 
 ### Capstone: Capstone project presentations
 
@@ -243,4 +243,4 @@ Tune a provided under-performing deployment of the case assistant to meet its la
 
 SDAIA Academy · AI Engineering Track · Inference Performance and Cost Engineering
 
-Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 8b90ea0
+Course version 2027.3.0 · engine 1.0.5 · built 2026-12-15 · commit 8b90ea0

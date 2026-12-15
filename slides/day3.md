@@ -175,7 +175,7 @@ Lab 3.1 · 25 min
 
 Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput at the peak, step time by tokens per step, and Arabic and English task scores with intervals.
 
-[D3_1_compare_two_weight.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
 
 - [ ] Memory and cache left for each precision (4 min)
 - [ ] Goodput at the peak for each precision (5 min)
@@ -265,7 +265,7 @@ Lab 3.2 · 25 min
 
 Switch the cache to 8 bits, measure the concurrency and goodput gained and the long-context accuracy lost in each language.
 
-[D3_2_lower_cache_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_2_lower_cache_precision.ipynb)
 
 - [ ] Blocks at 16-bit and 8-bit cache (4 min)
 - [ ] Concurrency and goodput gained (6 min)
@@ -343,7 +343,7 @@ Lab 3.3 · 25 min
 
 Measure the draft model's acceptance rate by language and the time per output token with and without speculation at low and at high load.
 
-[D3_3_measure_acceptance_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_3_measure_acceptance_rate.ipynb)
 
 - [ ] Expected tokens per step from acceptance (5 min)
 - [ ] Acceptance rate by language (5 min)
@@ -474,7 +474,7 @@ Lab 3.4 · 25 min
 
 Check which formats fit on a T4, an L4 and an L40S, compute each card's capacity at the objective, price chat and summaries per request, bracket one prediction with the simulator and plan next season's cards.
 
-[D3_4_choose_card_workload.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb)
 
 - [ ] What fits on each card (4 min)
 - [ ] Decode capacity at the objective (6 min)

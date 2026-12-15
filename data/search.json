@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.5",
   "build": {
     "at": "2026-12-15T13:00:14Z",
     "version": "2027.3.0",
@@ -159,7 +159,7 @@
       "n": 17,
       "session": 1,
       "title": "Operations and bytes per token",
-      "text": "Lab 1.1 · 25 min Operations and bytes per token By hand, without AI: operations and bytes per token for two models on the L4, which resource bounds each phase, and a prediction checked against a single-request run. D1_1_compute_operations_bytes.ipynb Read the model card and the spec sheet into numbers 4 min Operations and bytes per decoded token for two models 6 min Compute time and memory time of a 2,000-token prefill 6 min Arithmetic intensity against the ridge point 5 min Predict TTFT and TPOT and compare with a single-request run 4 min ✱ Stretch: Repeat the sizing for the T4 of a free notebook GPU",
+      "text": "Lab 1.1 · 25 min Operations and bytes per token By hand, without AI: operations and bytes per token for two models on the L4, which resource bounds each phase, and a prediction checked against a single-request run. Open in Colab Read the model card and the spec sheet into numbers 4 min Operations and bytes per decoded token for two models 6 min Compute time and memory time of a 2,000-token prefill 6 min Arithmetic intensity against the ridge point 5 min Predict TTFT and TPOT and compare with a single-request run 4 min ✱ Stretch: Repeat the sizing for the T4 of a free notebook GPU",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -249,7 +249,7 @@
       "n": 27,
       "session": 2,
       "title": "Concurrency limit at three context lengths",
-      "text": "Lab 1.2 · 25 min Concurrency limit at three context lengths Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, then check against the engine's block count and a saturation run. D1_2_predict_concurrency_limit.ipynb Cache bytes per token for the base model 4 min Memory left for the cache after weights and reserve 5 min Predict the concurrency limit at three context lengths 5 min Read the engine's blocks and run it to saturation 6 min Compare, explain the gap, check the 25% band 5 min ✱ Stretch: Predict the limit again with 8-bit weights",
+      "text": "Lab 1.2 · 25 min Concurrency limit at three context lengths Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, then check against the engine's block count and a saturation run. Open in Colab Cache bytes per token for the base model 4 min Memory left for the cache after weights and reserve 5 min Predict the concurrency limit at three context lengths 5 min Read the engine's blocks and run it to saturation 6 min Compare, explain the gap, check the 25% band 5 min ✱ Stretch: Predict the limit again with 8-bit weights",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -330,7 +330,7 @@
       "n": 36,
       "session": 3,
       "title": "The baseline at three concurrency levels",
-      "text": "Lab 1.3 · 25 min The baseline at three concurrency levels Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives. D1_3_load_baseline_three.ipynb Start the endpoint and stream one request 4 min Measure TTFT, TPOT and end-to-end time from the stream 6 min Load at 2, 8 and 24 concurrent users 6 min Goodput against the objectives 5 min Where the time went: queue, prefill, decode 4 min ✱ Stretch: Point the same load generator at a real engine on a notebook GPU",
+      "text": "Lab 1.3 · 25 min The baseline at three concurrency levels Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives. Open in Colab Start the endpoint and stream one request 4 min Measure TTFT, TPOT and end-to-end time from the stream 6 min Load at 2, 8 and 24 concurrent users 6 min Goodput against the objectives 5 min Where the time went: queue, prefill, decode 4 min ✱ Stretch: Point the same load generator at a real engine on a notebook GPU",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -411,7 +411,7 @@
       "n": 45,
       "session": 4,
       "title": "A seven-point goodput curve",
-      "text": "Lab 1.4 · 25 min A seven-point goodput curve Combine supplied runs at six concurrency levels with three repeats of your own at a seventh, plot the curve with its spread and state the capacity. D1_4_build_seven_point.ipynb Load the supplied runs and their raw rows 3 min Aggregate each point with mean and spread 6 min Add your own point with three repeats 6 min Plot goodput and p90 latencies over concurrency 5 min Find the knee and write the capacity claim 5 min ✱ Stretch: Compare closed-loop users with open-loop arrivals at the same rate",
+      "text": "Lab 1.4 · 25 min A seven-point goodput curve Combine supplied runs at six concurrency levels with three repeats of your own at a seventh, plot the curve with its spread and state the capacity. Open in Colab Load the supplied runs and their raw rows 3 min Aggregate each point with mean and spread 6 min Add your own point with three repeats 6 min Plot goodput and p90 latencies over concurrency 5 min Find the knee and write the capacity claim 5 min ✱ Stretch: Compare closed-loop users with open-loop arrivals at the same rate",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -564,7 +564,7 @@
       "n": 15,
       "session": 1,
       "title": "The concurrency cap",
-      "text": "Lab 2.1 · 25 min The concurrency cap Diagnose two seeded deployments, one queueing and one preempting under cache pressure, by varying the sequence cap and plotting tail latency against throughput. D2_1_vary_concurrency_cap.ipynb Run the queueing deployment and read its metrics 5 min Vary the sequence cap over five values 6 min Plot p90 TTFT against throughput 5 min Push into cache pressure and count preemptions 5 min Choose the cap and write both diagnoses 4 min ✱ Stretch: Admit by a token budget instead of a sequence count",
+      "text": "Lab 2.1 · 25 min The concurrency cap Diagnose two seeded deployments, one queueing and one preempting under cache pressure, by varying the sequence cap and plotting tail latency against throughput. Open in Colab Run the queueing deployment and read its metrics 5 min Vary the sequence cap over five values 6 min Plot p90 TTFT against throughput 5 min Push into cache pressure and count preemptions 5 min Choose the cap and write both diagnoses 4 min ✱ Stretch: Admit by a token budget instead of a sequence count",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -645,7 +645,7 @@
       "n": 24,
       "session": 2,
       "title": "Long documents and chat, chunked or not",
-      "text": "Lab 2.2 · 25 min Long documents and chat, chunked or not Mix long-document and chat traffic, measure chat TPOT with chunked prefill off and with three token budgets, and confirm the fix. D2_2_mix_long_document.ipynb Load the mixed trace 3 min Chunked prefill off: chat TPOT and document TTFT 6 min Chunked prefill on at three token budgets 7 min Plot both latencies over the budget 5 min Write the diagnosis and rerun to the objective 4 min ✱ Stretch: Give chat requests priority over documents",
+      "text": "Lab 2.2 · 25 min Long documents and chat, chunked or not Mix long-document and chat traffic, measure chat TPOT with chunked prefill off and with three token budgets, and confirm the fix. Open in Colab Load the mixed trace 3 min Chunked prefill off: chat TPOT and document TTFT 6 min Chunked prefill on at three token budgets 7 min Plot both latencies over the budget 5 min Write the diagnosis and rerun to the objective 4 min ✱ Stretch: Give chat requests priority over documents",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -762,7 +762,7 @@
       "n": 37,
       "session": 3,
       "title": "Three tenant adapters on one base model",
-      "text": "Lab 2.3 · 25 min Three tenant adapters on one base model Size the adapter slots by hand, find the setting that serialises the tenants and the adapter that enlarges every slot, then check isolation and price one card against three merged models. D2_3_serve_tenant_adapters.ipynb Adapter memory by hand 5 min One adapter slot 5 min Three slots at rank 64 5 min Retrained at rank 16, and the isolation test 5 min Adapters or three merged models 5 min ✱ Stretch: Two slots for three tenants",
+      "text": "Lab 2.3 · 25 min Three tenant adapters on one base model Size the adapter slots by hand, find the setting that serialises the tenants and the adapter that enlarges every slot, then check isolation and price one card against three merged models. Open in Colab Adapter memory by hand 5 min One adapter slot 5 min Three slots at rank 64 5 min Retrained at rank 16, and the isolation test 5 min Adapters or three merged models 5 min ✱ Stretch: Two slots for three tenants",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -861,7 +861,7 @@
       "n": 48,
       "session": 4,
       "title": "What a JSON constraint costs the decoder",
-      "text": "Lab 2.4 · 25 min What a JSON constraint costs the decoder On a rescheduled evening, measure invalid JSON actions without a grammar, then price the mask on the critical path, the grammar compile queue and the output style. D2_4_price_json_constraints.ipynb The format asked for in the prompt only 4 min A grammar with the mask on the critical path 5 min Overlap the mask, or precompute it 5 min A schema per request: the compile queue 5 min Pretty or compact, and the answer cap 6 min ✱ Stretch: The same settings on a usual evening",
+      "text": "Lab 2.4 · 25 min What a JSON constraint costs the decoder On a rescheduled evening, measure invalid JSON actions without a grammar, then price the mask on the critical path, the grammar compile queue and the output style. Open in Colab The format asked for in the prompt only 4 min A grammar with the mask on the critical path 5 min Overlap the mask, or precompute it 5 min A schema per request: the compile queue 5 min Pretty or compact, and the answer cap 6 min ✱ Stretch: The same settings on a usual evening",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -1014,7 +1014,7 @@
       "n": 15,
       "session": 1,
       "title": "Two weight precisions",
-      "text": "Lab 3.1 · 25 min Two weight precisions Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput at the peak, step time by tokens per step, and Arabic and English task scores with intervals. D3_1_compare_two_weight.ipynb Memory and cache left for each precision 4 min Goodput at the peak for each precision 5 min Step time by tokens per step: where 4-bit stops paying 5 min Arabic and English scores with intervals 7 min Check against the floors and write the serving rows 4 min ✱ Stretch: Which formats the T4 of a notebook can run",
+      "text": "Lab 3.1 · 25 min Two weight precisions Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput at the peak, step time by tokens per step, and Arabic and English task scores with intervals. Open in Colab Memory and cache left for each precision 4 min Goodput at the peak for each precision 5 min Step time by tokens per step: where 4-bit stops paying 5 min Arabic and English scores with intervals 7 min Check against the floors and write the serving rows 4 min ✱ Stretch: Which formats the T4 of a notebook can run",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -1086,7 +1086,7 @@
       "n": 23,
       "session": 2,
       "title": "Lower cache precision",
-      "text": "Lab 3.2 · 25 min Lower cache precision Switch the cache to 8 bits, measure the concurrency and goodput gained and the long-context accuracy lost in each language. D3_2_lower_cache_precision.ipynb Blocks at 16-bit and 8-bit cache 4 min Concurrency and goodput gained 6 min Long-context accuracy by language 7 min Paired difference with an interval 5 min Decide, with the floor 3 min ✱ Stretch: Keep the 16-bit cache only for long-context requests",
+      "text": "Lab 3.2 · 25 min Lower cache precision Switch the cache to 8 bits, measure the concurrency and goodput gained and the long-context accuracy lost in each language. Open in Colab Blocks at 16-bit and 8-bit cache 4 min Concurrency and goodput gained 6 min Long-context accuracy by language 7 min Paired difference with an interval 5 min Decide, with the floor 3 min ✱ Stretch: Keep the 16-bit cache only for long-context requests",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1149,7 +1149,7 @@
       "n": 30,
       "session": 3,
       "title": "Acceptance rate at two loads",
-      "text": "Lab 3.3 · 25 min Acceptance rate at two loads Measure the draft model's acceptance rate by language and the time per output token with and without speculation at low and at high load. D3_3_measure_acceptance_rate.ipynb Expected tokens per step from acceptance 5 min Acceptance rate by language 5 min TPOT at low load, on and off 5 min TPOT at high load, on and off 5 min Check the outputs are identical and decide 5 min ✱ Stretch: Find the best draft length at each load",
+      "text": "Lab 3.3 · 25 min Acceptance rate at two loads Measure the draft model's acceptance rate by language and the time per output token with and without speculation at low and at high load. Open in Colab Expected tokens per step from acceptance 5 min Acceptance rate by language 5 min TPOT at low load, on and off 5 min TPOT at high load, on and off 5 min Check the outputs are identical and decide 5 min ✱ Stretch: Find the best draft length at each load",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1248,7 +1248,7 @@
       "n": 41,
       "session": 4,
       "title": "Choose the accelerator for the workload",
-      "text": "Lab 3.4 · 25 min Choose the accelerator for the workload Check which formats fit on a T4, an L4 and an L40S, compute each card's capacity at the objective, price chat and summaries per request, bracket one prediction with the simulator and plan next season's cards. D3_4_choose_card_workload.ipynb What fits on each card 4 min Decode capacity at the objective 6 min Requests per second and SAR per 1,000 requests, by workload 5 min Bracket one prediction with the simulator 6 min Cards for next season 4 min ✱ Stretch: The same decision for 16-bit weights",
+      "text": "Lab 3.4 · 25 min Choose the accelerator for the workload Check which formats fit on a T4, an L4 and an L40S, compute each card's capacity at the objective, price chat and summaries per request, bracket one prediction with the simulator and plan next season's cards. Open in Colab What fits on each card 4 min Decode capacity at the objective 6 min Requests per second and SAR per 1,000 requests, by workload 5 min Bracket one prediction with the simulator 6 min Cards for next season 4 min ✱ Stretch: The same decision for 16-bit weights",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1365,7 +1365,7 @@
       "n": 11,
       "session": 1,
       "title": "When disaggregation pays",
-      "text": "Lab 4.1 · 25 min When disaggregation pays Predict when splitting prefill and decode pays on long prompts, then check the prediction against a supplied run. D4_1_predict_when_disaggregation.ipynb Predict prefill and decode pool load 6 min Cache transfer time per request 4 min Predicted TTFT and TPOT, together and split 5 min Compare with the supplied run 6 min State the condition when it pays 4 min ✱ Stretch: Change the share of long prompts and predict again",
+      "text": "Lab 4.1 · 25 min When disaggregation pays Predict when splitting prefill and decode pays on long prompts, then check the prediction against a supplied run. Open in Colab Predict prefill and decode pool load 6 min Cache transfer time per request 4 min Predicted TTFT and TPOT, together and split 5 min Compare with the supplied run 6 min State the condition when it pays 4 min ✱ Stretch: Change the share of long prompts and predict again",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1437,7 +1437,7 @@
       "n": 19,
       "session": 2,
       "title": "Round robin or prefix-aware",
-      "text": "Lab 4.2 · 25 min Round robin or prefix-aware Replay a multi-turn trace on three replicas, round robin against a prefix-aware router you write, and compare hits, latency and balance. D4_2_compare_round_robin.ipynb Replay round robin on three replicas 5 min Write a prefix-aware router 7 min Compare hit rate, TTFT and balance 6 min Find the hot spot of one tenant 4 min Choose, with a fallback rule 3 min ✱ Stretch: Session affinity with a load cap",
+      "text": "Lab 4.2 · 25 min Round robin or prefix-aware Replay a multi-turn trace on three replicas, round robin against a prefix-aware router you write, and compare hits, latency and balance. Open in Colab Replay round robin on three replicas 5 min Write a prefix-aware router 7 min Compare hit rate, TTFT and balance 6 min Find the hot spot of one tenant 4 min Choose, with a fallback rule 3 min ✱ Stretch: Session affinity with a load cap",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1536,7 +1536,7 @@
       "n": 30,
       "session": 3,
       "title": "Queueing, answer length and the tail",
-      "text": "Lab 4.3 · 25 min Queueing, answer length and the tail Check the engine log against Little's law, find the knee of one card, then order the queue by predicted answer length with noisy predictions and an aging rule. D4_3_queue_tail_policy.ipynb Little's law on the engine log 5 min Load and the knee 6 min Shortest predicted answer first 5 min Predictions are noisy 4 min Aging, and the policy you would ship 5 min ✱ Stretch: Aging at 2 s and at 8 s",
+      "text": "Lab 4.3 · 25 min Queueing, answer length and the tail Check the engine log against Little's law, find the knee of one card, then order the queue by predicted answer length with noisy predictions and an aging rule. Open in Colab Little's law on the engine log 5 min Load and the knee 6 min Shortest predicted answer first 5 min Predictions are noisy 4 min Aging, and the policy you would ship 5 min ✱ Stretch: Aging at 2 s and at 8 s",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1635,7 +1635,7 @@
       "n": 41,
       "session": 4,
       "title": "One model on two cards: tensor parallel or two replicas",
-      "text": "Lab 4.4 · 25 min One model on two cards: tensor parallel or two replicas Compute the cache and the all-reduce bill of tensor parallelism over two L4s, replay three times the peak against two replicas, test the decision against a slower link and place pipeline stages by hand. D4_4_tensor_parallel_or_replicas.ipynb Cache on two cards, by hand 5 min The all-reduce bill of one step 5 min Replay three times the peak 5 min How slow a link turns the answer 5 min Pipeline stages by hand, and the decision 5 min ✱ Stretch: The same comparison in 16 bits",
+      "text": "Lab 4.4 · 25 min One model on two cards: tensor parallel or two replicas Compute the cache and the all-reduce bill of tensor parallelism over two L4s, replay three times the peak against two replicas, test the decision against a slower link and place pipeline stages by hand. Open in Colab Cache on two cards, by hand 5 min The all-reduce bill of one step 5 min Replay three times the peak 5 min How slow a link turns the answer 5 min Pipeline stages by hand, and the decision 5 min ✱ Stretch: The same comparison in 16 bits",
       "href": "../slides/day4.html#lab-4-4"
     },
     {

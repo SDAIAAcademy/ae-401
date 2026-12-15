@@ -123,7 +123,7 @@ Lab 4.1 · 25 min
 
 Predict when splitting prefill and decode pays on long prompts, then check the prediction against a supplied run.
 
-[D4_1_predict_when_disaggregation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_1_predict_when_disaggregation.ipynb)
 
 - [ ] Predict prefill and decode pool load (6 min)
 - [ ] Cache transfer time per request (4 min)
@@ -215,7 +215,7 @@ Lab 4.2 · 25 min
 
 Replay a multi-turn trace on three replicas, round robin against a prefix-aware router you write, and compare hits, latency and balance.
 
-[D4_2_compare_round_robin.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_2_compare_round_robin.ipynb)
 
 - [ ] Replay round robin on three replicas (5 min)
 - [ ] Write a prefix-aware router (7 min)
@@ -335,7 +335,7 @@ Lab 4.3 · 25 min
 
 Check the engine log against Little's law, find the knee of one card, then order the queue by predicted answer length with noisy predictions and an aging rule.
 
-[D4_3_queue_tail_policy.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_queue_tail_policy.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_3_queue_tail_policy.ipynb)
 
 - [ ] Little's law on the engine log (5 min)
 - [ ] Load and the knee (6 min)
@@ -452,7 +452,7 @@ Lab 4.4 · 25 min
 
 Compute the cache and the all-reduce bill of tensor parallelism over two L4s, replay three times the peak against two replicas, test the decision against a slower link and place pipeline stages by hand.
 
-[D4_4_tensor_parallel_or_replicas.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_tensor_parallel_or_replicas.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D4_4_tensor_parallel_or_replicas.ipynb)
 
 - [ ] Cache on two cards, by hand (5 min)
 - [ ] The all-reduce bill of one step (5 min)
