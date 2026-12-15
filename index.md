@@ -229,4 +229,4 @@ Tune a provided under-performing deployment of the case assistant to meet its la
 
 SDAIA Academy · AI Engineering Track · Inference Performance and Cost Engineering
 
-Course version 2027.2.0 · engine 1.0.3 · built 2026-12-14 · commit 6e40171
+Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit 6e40171
