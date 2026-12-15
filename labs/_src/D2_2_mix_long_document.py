@@ -7,7 +7,7 @@
 #
 # Day 2 · Session 2 (Long prompts slow short ones) · 25 min.
 #
-# On festival evenings a third of Musamir's requests paste a long event-terms document. The third seeded
+# On festival evenings a third of the requests to the visitor assistant of a national events authority (the case organisation) paste a long event-terms document. The third seeded
 # deployment processes every prompt whole, so each document stalls every chat answer in the batch. You
 # measure the chat visitors' time per output token and their longest stall with chunked prefill off, then on at
 # three token budgets, and confirm a fix that meets the objective.

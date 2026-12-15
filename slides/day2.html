@@ -172,7 +172,7 @@
     <li>Every running answer waits for that step before its next token: a <b>stall</b>.</li>
     <li>Averaged over 150 tokens, a one-second stall barely moves TPOT. The visitor sees the whole second.</li>
   </ul>
-  <aside class="notes"><p>This is why Musamir's objective has a third clock. DistServe and Sarathi-Serve both describe prefill-decode interference; Sarathi-Serve's answer is the chunked prefill of this session. Sources: arXiv 2401.09670; arXiv 2403.02310.</p></aside>
+  <aside class="notes"><p>This is why the objective of the visitor assistant of a national events authority (the case organisation) has a third clock. DistServe and Sarathi-Serve both describe prefill-decode interference; Sarathi-Serve's answer is the chunked prefill of this session. Sources: arXiv 2401.09670; arXiv 2403.02310.</p></aside>
 </section>
 
 <section class="slide" id="chunked-prefill" data-lo="LO3 LO4">
@@ -258,7 +258,7 @@
 
 <section class="slide" id="three-organisers-one-card" data-lo="LO4">
   <div class="kicker">The request of the morning</div>
-  <h2>Three organisers want their own model behaviour; the node has one card for Musamir</h2>
+  <h2>Three organisers want their own model behaviour; the node has one card for the assistant</h2>
   <table class="t">
     <tr><th>Design</th><th>What runs on the card</th><th class="num">Cards</th></tr>
     <tr><td>Rules in the prompt (today)</td><td>One model; 448 to 576 tokens of tenant rules per prompt</td><td class="num">1</td></tr>
@@ -302,12 +302,13 @@
   <div class="kicker">The engine's settings</div>
   <h2>Two settings decide the cost: adapters per batch and the size of a slot</h2>
   <pre><code class="language-bash">vllm serve Qwen/Qwen3-8B --enable-lora \
-  --lora-modules qamra=./adapters/qamra sawt=./adapters/sawt athar=./adapters/athar \
+  --lora-modules arts_festival=./adapters/arts_festival \
+    concerts=./adapters/concerts heritage_week=./adapters/heritage_week \
   --max-loras 3 --max-lora-rank 16 --max-cpu-loras 3</code></pre>
   <ul class="bullets">
     <li><code>--max-loras</code>: distinct adapters in one batch (default 1).</li>
     <li><code>--max-lora-rank</code>: every slot is sized for it; an adapter above it cannot be loaded.</li>
-    <li>A request names its adapter as the model: <code>"model": "sawt"</code>.</li>
+    <li>A request names its adapter as the model: <code>"model": "concerts"</code>.</li>
   </ul>
   <aside class="notes"><p>Source: vLLM LoRA adapters page and engine arguments. max-cpu-loras keeps adapters in host memory so that swapping one into a slot does not read the disk; it must be at least max-loras. The allowed ranks are listed in the engine arguments; 16 is the default. Ask the room what the default of one adapter per batch will do with three tenants; that is task 2.</p></aside>
 </section>

@@ -1,5 +1,5 @@
 {
-  "note": "Musamir as deployed: the configuration the capstone starts from",
+  "note": "The visitor assistant as deployed: the configuration the capstone starts from",
   "config": {
     "model": "qwen3-8b",
     "accelerator": "L4",

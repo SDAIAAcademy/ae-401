@@ -7,7 +7,7 @@
 #
 # Day 1 · Session 3 (Goodput against an objective) · 25 min.
 #
-# You load Musamir as deployed through a streaming HTTP endpoint, measure each request from the client's side
+# You load the visitor assistant of a national events authority (the case organisation) as deployed through a streaming HTTP endpoint, measure each request from the client's side
 # and compute **goodput**: the requests per second that met the objective (time to first token at most 2.0 s,
 # time per output token at most 150 ms, no pause between tokens over 1.0 s). The endpoint is the course's
 # stand-in engine (`standin_server.py`): it streams tokens at the pace of the simulator, faster by a time scale that you
@@ -64,7 +64,7 @@ else:
     httpd, app = SI.serve("baseline", port=0, scale=SCALE)
     URL = f"http://127.0.0.1:{httpd.server_address[1]}"
 print("endpoint:", URL)
-body = json.dumps({"model": "musamir", "prompt": LG.prompt_of(1500), "max_tokens": 100, "stream": True}).encode()
+body = json.dumps({"model": "visitor-assistant", "prompt": LG.prompt_of(1500), "max_tokens": 100, "stream": True}).encode()
 req = urllib.request.Request(URL + "/v1/completions", data=body, headers={"Content-Type": "application/json"})
 t0 = time.perf_counter()
 times, raw = [], []

@@ -84,7 +84,7 @@
     <div class="row"><span>Split, stall limit 0.15 s</span><div class="bar c-teal" style="--w:92%"></div><span class="val">92.2%</span></div>
   </div>
   <div class="callout tip mt"><b>Condition.</b> Disaggregation pays when the pause limit is shorter than a step that carries a prompt chunk.</div>
-  <aside class="notes"><p>The 150 ms limit is the hypothetical voice channel of the head of visitor digital services. The general rule: disaggregate when the decode objective is tighter than chunked prefill can hold, with long prompts and enough cards to size each pool. Under Musamir's chat objective, keep both phases on every card.</p></aside>
+  <aside class="notes"><p>The 150 ms limit is the hypothetical voice channel of the head of visitor digital services. The general rule: disaggregate when the decode objective is tighter than chunked prefill can hold, with long prompts and enough cards to size each pool. Under the chat objective of the visitor assistant of a national events authority (the case organisation), keep both phases on every card.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO6">
@@ -151,11 +151,11 @@
   <div class="kicker">Lab 4.2 · task 4</div>
   <h2>Routing by tenant puts half the night on one replica</h2>
   <div class="bars">
-    <div class="row"><span>Replica 1, Qamra Festival</span><div class="bar c-coral" style="--w:100%"></div><span class="val">49% of requests</span></div>
-    <div class="row"><span>Replica 2, Sawt Concerts</span><div class="bar c-teal" style="--w:66%"></div><span class="val">33%</span></div>
-    <div class="row"><span>Replica 0, Athar Heritage Week</span><div class="bar c-cyan" style="--w:36%"></div><span class="val">18%</span></div>
+    <div class="row"><span>Replica 1, arts festival</span><div class="bar c-coral" style="--w:100%"></div><span class="val">49% of requests</span></div>
+    <div class="row"><span>Replica 2, concert series</span><div class="bar c-teal" style="--w:66%"></div><span class="val">33%</span></div>
+    <div class="row"><span>Replica 0, heritage week</span><div class="bar c-cyan" style="--w:36%"></div><span class="val">18%</span></div>
   </div>
-  <p class="small mt">Attainment 52%: the Qamra replica drowns while the Athar replica idles. Highest hit rate of all routers.</p>
+  <p class="small mt">Attainment 52%: the arts festival's replica drowns while the heritage week's replica idles. Highest hit rate of all routers.</p>
   <aside class="notes"><p>The tempting design: keep each tenant's rules cached on one replica. It wins on hit rate and loses on everything visitors feel, on the night of the tenant that matters most. A hot spot is the first thing to look for in per-replica metrics.</p></aside>
 </section>
 
@@ -225,7 +225,7 @@
   <div class="callout tip"><b>Kingman's approximation, one server:</b> wait ≈ ρ / (1 − ρ) × (c<sub>a</sub>² + c<sub>s</sub>²) / 2 × mean service time</div>
   <ul class="bullets mt">
     <li>At ρ = 0.8 the first factor is 4; at 0.9 it is 9; at 0.95 it is 19.</li>
-    <li>Musamir's answers run from 19 to 520 tokens: the service times vary widely, so c<sub>s</sub> is large.</li>
+    <li>The assistant's answers run from 19 to 520 tokens: the service times vary widely, so c<sub>s</sub> is large.</li>
     <li>A batching engine is many servers sharing one step, so the formula gives the shape, not the number.</li>
   </ul>
   <aside class="notes"><p>Kingman (1961) for a single server under heavy traffic. The engine is closer to a many-server queue whose servers slow each other down, so do not fit the formula to the measured curve; use it to explain the two levers. Utilisation: more capacity or less load. Variability: requests of more similar lengths, or an order of service that stops short requests waiting behind long ones, which is the rest of the session.</p></aside>
@@ -265,7 +265,7 @@
     <tr class="hl"><td>300 tokens and over</td><td class="num">0.83 s</td><td class="num">1.69 s</td></tr>
   </table>
   <p class="small mt">Long answers are event terms and access rules: often the visitors with the hardest questions.</p>
-  <aside class="notes"><p>Ask the room who the long-answer visitors are. In Musamir's trace they are mostly document questions and accessibility rules. A policy that makes them wait longest needs the head of visitor digital services to agree, or a bound on their wait: task 5.</p></aside>
+  <aside class="notes"><p>Ask the room who the long-answer visitors are. In the assistant's trace they are mostly document questions and accessibility rules. A policy that makes them wait longest needs the head of visitor digital services to agree, or a bound on their wait: task 5.</p></aside>
 </section>
 
 <section class="slide" id="noisy-predictions" data-lo="LO6">
@@ -325,7 +325,7 @@
     <div class="card c-coral"><h4>Tensor parallel over two cards</h4><p class="small mb0">Each card holds half of every weight matrix and half of the cache; the halves are added after each block. A failure stops both.</p></div>
   </div>
   <p class="small mt">The two L4s talk over PCIe, with no NVLink between them.</p>
-  <aside class="notes"><p>Tensor parallelism splits each layer's matrices across cards (Shoeybi et al., 2019, Megatron-LM). vLLM's guidance: if the model fits on one card, distributed inference is probably unnecessary; use tensor parallelism when the model is too large for one card. Musamir's model fits; the question is whether splitting it still pays. Sources: vLLM parallelism and scaling page.</p></aside>
+  <aside class="notes"><p>Tensor parallelism splits each layer's matrices across cards (Shoeybi et al., 2019, Megatron-LM). vLLM's guidance: if the model fits on one card, distributed inference is probably unnecessary; use tensor parallelism when the model is too large for one card. The assistant's model fits; the question is whether splitting it still pays. Sources: vLLM parallelism and scaling page.</p></aside>
 </section>
 
 <section class="slide" id="tp-cache" data-lo="LO6">

@@ -1,4 +1,4 @@
-"""servelab: the helper module of the AE-401 labs (Liwan National Events Authority, assistant Musamir).
+"""servelab: the helper module of the AE-401 labs (a national events authority and its visitor assistant).
 
 What is here
 - Data: model cards, accelerator sheets, the day's trace, tenants, evaluation outcomes, reference results.
@@ -438,7 +438,7 @@ def zlib_crc(text):
 
 
 def is_json_action(r: Req, share=0.25):
-    """Chat requests that change a booking or a ticket: Musamir answers them with a JSON action (synthetic share)."""
+    """Chat requests that change a booking or a ticket: the visitor assistant answers them with a JSON action (synthetic share)."""
     return r.kind == "chat" and (zlib_crc(r.id.split("-")[0]) % 1000) < share * 1000
 
 
@@ -1090,7 +1090,7 @@ def save_rows(rows, lab, name):
 
 # ---------------------------------------------------------------- helpers for the labs
 
-def synthetic_requests(n, prompt_tokens, out_tokens, lang="en", tenant="qamra", start=0.0, gap=0.0):
+def synthetic_requests(n, prompt_tokens, out_tokens, lang="en", tenant="arts_festival", start=0.0, gap=0.0):
     """n requests of a fixed length with no shared prefix (for sizing checks)."""
     return [Req(id=f"X{i:04d}", t=start + i * gap, tenant=tenant, lang=lang, kind="fixed", session=f"X{i:04d}",
                 turn=1, doc_id="", doc_tokens=0, hist_tokens=0, hist_parts="",

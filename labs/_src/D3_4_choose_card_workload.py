@@ -7,7 +7,7 @@
 #
 # Day 3 · Session 4 (Choosing the accelerator for the workload) · 25 min.
 #
-# Next season the authority expects three times today's evening peak, and it can lease three kinds of card: the T4
+# Next season a national events authority (the case organisation) expects three times today's evening peak, and it can lease three kinds of card: the T4
 # it already has in a back office, more L4s, or the L40S. You check which formats fit on each card, compute each
 # card's capacity at the objective from the step model of Day 1, price it, confirm the prediction with the
 # simulator, and choose the cards and their count.

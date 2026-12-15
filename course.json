@@ -69,8 +69,8 @@
     }
   ],
   "case_study": {
-    "name": "Liwan National Events Authority",
-    "summary": "Musamir, the bilingual visitor assistant of a fictional national events authority, serves three event organisers from one leased accelerator and is too slow at evening peaks and too costly. Every lab works on the same synthetic data: 40,000 Arabic and English visitor requests over a day, model cards and spec sheets, recorded evaluation outcomes for six model variants and a course simulator of the serving engine, all generated with a fixed seed."
+    "name": "A national events authority",
+    "summary": "The bilingual visitor assistant of a fictional national events authority serves three event organisers from one leased accelerator and is too slow at evening peaks and too costly. Every lab works on the same synthetic data: 40,000 Arabic and English visitor requests over a day, model cards and spec sheets, recorded evaluation outcomes for six model variants and a course simulator of the serving engine, all generated with a fixed seed."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -186,7 +186,7 @@
           "lab": {
             "id": "1.3",
             "title": "The baseline at three concurrency levels",
-            "summary": "Load the as-deployed Musamir through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.",
+            "summary": "Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.",
             "minutes": 25,
             "href": "D1_3_load_baseline_three.ipynb",
             "steps": [

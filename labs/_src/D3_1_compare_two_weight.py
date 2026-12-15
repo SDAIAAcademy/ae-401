@@ -8,8 +8,8 @@
 # Day 3 · Session 1 (Quantised weights in the engine) · 25 min.
 #
 # Yesterday's engine meets the objective at a few visitors and is still far from the evening peak. Fewer bytes per
-# weight leave more of the card to the cache and make each decode step read less. You compare Musamir's base
-# model in 16-bit, 8-bit (FP8) and 4-bit weights on memory, on goodput at the peak, on step time by tokens per step
+# weight leave more of the card to the cache and make each decode step read less. You compare the base
+# model of the visitor assistant of a national events authority (the case organisation) in 16-bit, 8-bit (FP8) and 4-bit weights on memory, on goodput at the peak, on step time by tokens per step
 # (where the kernel decides), and on the Arabic and English evaluation set with intervals, then check each against
 # the quality floors the head of visitor digital services set.
 #
@@ -213,8 +213,8 @@ S.save_rows(table, "D3_1", "serving_table")
 print(pd.DataFrame(table).to_string(index=False))
 
 # %% [markdown]
-# ✱ **Stretch** · A notebook's free T4 has 16 GB, no BF16 and no FP8 tensor cores. Which formats of Musamir's base
-# fit, and how many blocks are left? (`accelerator="T4"`, `weight_dtype` in `fp16`, `int8`, `int4`.)
+# ✱ **Stretch** · A notebook's free T4 has 16 GB, no BF16 and no FP8 tensor cores. Which formats of the assistant's base
+# model fit, and how many blocks are left? (`accelerator="T4"`, `weight_dtype` in `fp16`, `int8`, `int4`.)
 
 # %%
 for wd in ("fp16", "int8", "int4"):

@@ -7,7 +7,7 @@
 #
 # Day 4 · Session 1 (Disaggregated prefill and decode) · 25 min.
 #
-# On festival evenings half of Musamir's requests may carry an event-terms document. The platform engineer has two L4 cards and
+# On festival evenings half of the requests to the visitor assistant of a national events authority (the case organisation) may carry an event-terms document. The platform engineer has two L4 cards and
 # reads that splitting them into a prefill card and a decode card stops long prompts from stalling answers. You
 # predict, with Day 1's arithmetic, the load on each pool, the cost of moving the cache, and the step times
 # together and split; then you check the prediction against two supplied runs and state when the split pays.
@@ -149,7 +149,7 @@ for name, t in (("together", together), ("split", split)):
 cmp_ = pd.DataFrame(rows)
 print(cmp_.to_string(index=False))
 print("attainment overall:", round(together.met.mean(), 3), "together,", round(split.met.mean(), 3), "split")
-S.check(together.met.mean() > split.met.mean(), "under Musamir's objective, two cards together beat the split")
+S.check(together.met.mean() > split.met.mean(), "under the assistant's objective, two cards together beat the split")
 
 # %% [markdown]
 # 🔍 **Look at** the stall: split, it drops from about 0.18 s to 0.13 s, as predicted. But the objective allows
@@ -161,7 +161,7 @@ S.check(together.met.mean() > split.met.mean(), "under Musamir's objective, two 
 # reads as jerky on the new voice channel.
 #
 # ✏️ **Exercise** · Recompute the attainment of both runs with a stall limit of 0.15 s, then write `condition`: when
-# disaggregation pays for Musamir.
+# disaggregation pays for the visitor assistant.
 
 # %%
 def attainment(t, stall):
@@ -194,7 +194,7 @@ for name, kw in (("together", dict(replicas=2)), ("split", dict(disagg=(1, 1))))
 # %% [markdown]
 # ## Check yourself
 #
-# 1. Why did splitting two cards lower attainment under Musamir's objective?
+# 1. Why did splitting two cards lower attainment under the assistant's objective?
 #    <details><summary>Answer</summary>Chunked prefill already kept the stall under 1 s, so the split had nothing to fix; meanwhile all prefills queued on one card and the transfer added to every TTFT.</details>
 # 2. When does a separate decode pool matter?
 #    <details><summary>Answer</summary>When the pause between tokens must stay under the time of a step that carries a prompt chunk: a tight TPOT or stall objective, long prompts, or many cards where pools can be sized to each phase.</details>

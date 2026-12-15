@@ -49,7 +49,7 @@ single run per point.
   if all succeed, against 1.05 for the hosted quote (mean 2,004 input and 157 output tokens). AE-312's method adds
   hourly leasing and the break-even.
 
-A strong defence says plainly that at Liwan's volume the hosted quote is cheaper per request, and names what the
+A strong defence says plainly that at the authority's volume the hosted quote is cheaper per request, and names what the
 quote does not price (where the data is processed, dependence on a provider) as the Director's decision.
 
 ## Questions for the panel

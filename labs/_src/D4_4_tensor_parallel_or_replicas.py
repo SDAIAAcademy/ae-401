@@ -7,7 +7,7 @@
 #
 # Day 4 · Session 4 (One model on two cards) · 25 min.
 #
-# The authority can add a second L4 to Musamir's node. Two designs use it: two independent replicas behind a router, or
+# A national events authority (the case organisation) can add a second L4 to the node of its visitor assistant. Two designs use it: two independent replicas behind a router, or
 # one engine that splits every layer across both cards (tensor parallelism, TP). The two L4s talk over PCIe, with no
 # NVLink. You compute what each design gives the cache and the step, replay a busy evening at three times the peak,
 # and test how the answer depends on the one number you did not measure: the time of an all-reduce between the cards.

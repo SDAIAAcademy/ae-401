@@ -1,14 +1,14 @@
 {
   "adapter_sets": {
     "as_trained": {
-      "qamra": 16,
-      "sawt": 16,
-      "athar": 64
+      "arts_festival": 16,
+      "concerts": 16,
+      "heritage_week": 64
     },
-    "athar_retrained_16": {
-      "qamra": 16,
-      "sawt": 16,
-      "athar": 16
+    "heritage_week_retrained_16": {
+      "arts_festival": 16,
+      "concerts": 16,
+      "heritage_week": 16
     }
   },
   "host_link_gbs": 12,

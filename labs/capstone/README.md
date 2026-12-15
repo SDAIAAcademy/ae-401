@@ -1,6 +1,6 @@
-# Capstone: tune Musamir to its objective at the lowest cost per successful request
+# Capstone: tune the visitor assistant to its objective at the lowest cost per successful request
 
-Liwan National Events Authority gives you Musamir as it was deployed before this course
+A national events authority (the case organisation) gives you its visitor assistant as it was deployed before this course
 (`data/deployments/capstone_start.json`): Qwen3-8B in 16 bits on one NVIDIA L4, a sequence cap of 48,
 chunked prefill off, a prompt that starts with a per-request header and no cache salt. The brief from the head of visitor digital services:
 

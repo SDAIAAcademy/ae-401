@@ -13,7 +13,7 @@
     "vocab_size": 151936,
     "tie_word_embeddings": false,
     "max_position_embeddings": 40960,
-    "role": "the base model of Musamir"
+    "role": "the base model of the visitor assistant"
   },
   "qwen3-1.7b": {
     "source": "https://huggingface.co/Qwen/Qwen3-1.7B",

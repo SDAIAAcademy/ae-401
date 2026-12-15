@@ -12,6 +12,7 @@
 - Removed: the photo-upload slides of day 1, session 3 and `labs/_tools/stage_timings.py`; `labs/scaling_sim.py`; `data/paraphrase_pairs.jsonl`; the distilled student in Lab 1.1 (now Qwen3-1.7B).
 - Added: to the simulator, adapter slots, constrained decoding, queue order by predicted length with aging, tensor parallelism; `data/engine_features.json` (synthetic) and the L40S sheet. Outcomes LO4, LO5 and LO6, the capstone brief and rubric notes follow the new sessions.
 - Added: 25 exam-style practice questions; 22 practice questions lengthened with figures and context; 9 questions of removed sessions removed. Every question links to a slide.
+- Changed: the case uses descriptions instead of invented names: "a national events authority (the case organisation)" and "the visitor assistant"; the three tenants are an arts festival, a concert series and a heritage week (data keys `arts_festival`, `concerts`, `heritage_week`; adapter set `heritage_week_retrained_16`). Day 1's case slide has the new id `case-visitor-assistant`. The trace and every result are unchanged.
 - Added: sources for vLLM LoRA, structured outputs and parallelism, LoRA, Punica, S-LoRA, Outlines, XGrammar, Megatron-LM, Fu et al. 2024, Little 1961, Kingman 1961, the NVIDIA L40S sheet and NCCL tests; removed Hinton et al. and KEDA.
 
 ## 2027.2.0 (2026-11-24)

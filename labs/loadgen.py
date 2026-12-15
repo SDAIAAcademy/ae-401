@@ -28,7 +28,7 @@ def prompt_of(n):
     return " ".join(FILLER[i % len(FILLER)] for i in range(n))
 
 
-def one_request(url, prompt_tokens, max_tokens, model="musamir", timeout=600):
+def one_request(url, prompt_tokens, max_tokens, model="visitor-assistant", timeout=600):
     body = json.dumps({"model": model, "prompt": prompt_of(prompt_tokens), "max_tokens": max_tokens,
                        "stream": True, "ignore_eos": True, "temperature": 0}).encode()
     req = urllib.request.Request(url.rstrip("/") + "/v1/completions", data=body,

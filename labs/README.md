@@ -73,7 +73,7 @@ in which the effects taught here appear with plausible sizes.
 |---|---|
 | `trace_day.csv` | 40,000 requests of one day: tenant, language, chat or document, conversation and turn, token counts, difficulty |
 | `daily_demand.csv`, `traffic_profile.json` | Requests per minute, and the evening peak (7,656 requests in its busiest hour) |
-| `tenants.json` | The three tenants and Musamir's prompt as deployed |
+| `tenants.json` | The three tenants (an arts festival, a concert series and a heritage week) and the prompt as deployed of the visitor assistant of a national events authority (the case organisation) |
 | `objectives.json` | TTFT 2.0 s, TPOT 150 ms, longest stall 1.0 s, 90% of requests |
 | `deployments/` | The baseline, three seeded faults, Day 2's tuned engine and the capstone's start |
 | `eval/` | 600 items (300 Arabic, 300 English, a third with long documents), outcomes of six variants, the floors |

@@ -7,7 +7,7 @@
 #
 # Day 2 · Session 1 (Continuous batching and admission) · 25 min.
 #
-# The platform engineer hands you two deployments of Musamir that miss the objective at a moderate load of 6 concurrent visitors.
+# The platform engineer hands you two deployments of the visitor assistant of a national events authority (the case organisation) that miss the objective at a moderate load of 6 concurrent visitors.
 # One queues, one preempts under cache pressure. You read each one's engine metrics, vary the sequence cap,
 # plot tail latency against throughput, and write a diagnosis per fault with its evidence and a rerun that
 # meets the objective (90% of requests with TTFT at most 2.0 s, TPOT at most 150 ms and no stall over 1.0 s).

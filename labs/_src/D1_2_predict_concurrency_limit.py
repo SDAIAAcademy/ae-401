@@ -8,7 +8,7 @@
 # Day 1 · Session 2 (Key-value cache arithmetic) · 25 min.
 #
 # **AI off for tasks 1 to 3** (the hand sizing); the assistant may explain the engine log in task 4.
-# You predict how many of Musamir's conversations fit in the L4's key-value cache at 2,000, 4,000 and 8,000
+# You predict how many conversations of the visitor assistant of a national events authority (the case organisation) fit in the L4's key-value cache at 2,000, 4,000 and 8,000
 # tokens, then check against the block count the engine reports and a run that pushes it to saturation.
 # The outcome's evidence is a prediction within 25% of the measured run.
 #
@@ -149,7 +149,7 @@ print(table.to_string(index=False))
 S.check(all(abs(e) <= 0.25 for e in table.error), "every prediction within 25% of the measured run")
 
 # %% [markdown]
-# 🔍 **Look at** the 8,000-token row: three conversations at once. Musamir's peak brings about two new requests
+# 🔍 **Look at** the 8,000-token row: three conversations at once. The assistant's peak brings about two new requests
 # a second. What does that say about the 16-bit deployment, before any queueing theory?
 #
 # ✱ **Stretch** · Predict the three limits again with 8-bit weights (`weight_dtype="fp8"`), then check with

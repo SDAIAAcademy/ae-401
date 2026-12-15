@@ -7,7 +7,7 @@
 #
 # Day 3 · Session 2 (Cache precision buys concurrency) · 25 min.
 #
-# With 8-bit weights Musamir serves most of the peak but still misses the objective. The cache is the next
+# With 8-bit weights the visitor assistant of a national events authority (the case organisation) serves most of the peak but still misses the objective. The cache is the next
 # thing to shrink: an 8-bit cache stores each key and value in one byte instead of two. You measure the blocks,
 # the concurrency and the goodput gained, then the accuracy lost on long contexts, where the cache matters
 # most, as a paired difference with an interval in each language.

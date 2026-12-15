@@ -8,7 +8,7 @@
 # Day 3 · Session 3 (Speculative decoding) · 25 min.
 #
 # The finance analyst read that speculative decoding makes answers two to three times faster. A small draft model (Qwen3-0.6B)
-# proposes a few tokens, Musamir's base model checks them all in one step, and keeps the longest correct run plus
+# proposes a few tokens, the base model of the visitor assistant of a national events authority (the case organisation) checks them all in one step, and keeps the longest correct run plus
 # one token of its own. You predict the tokens per step from the draft's acceptance rate, measure it per
 # language, and measure the time per output token with and without speculation at a quiet hour and at the peak.
 #
@@ -149,7 +149,7 @@ S.check(high.attainment.iloc[1] < high.attainment.iloc[0], "at the peak speculat
 # change. The recorded outcomes of `spec_draft` let you check that on the evaluation set.
 #
 # ✏️ **Exercise** · Count the items where `spec_draft` and `base_bf16` differ, then set `rule`: the condition under
-# which Musamir's engine should run with speculation.
+# which the assistant's engine should run with speculation.
 
 # %%
 OUT = S.eval_outcomes()

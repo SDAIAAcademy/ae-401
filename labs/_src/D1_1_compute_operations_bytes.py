@@ -7,8 +7,8 @@
 #
 # Day 1 · Session 1 (Prefill and decode are different problems) · 25 min.
 #
-# **AI off.** This is the hand sizing of Day 1: no assistant, a calculator is fine. You size Musamir's base
-# model (Qwen3-8B) and a smaller model of its family (Qwen3-1.7B) on the authority's L4 accelerator, decide which resource bounds
+# **AI off.** This is the hand sizing of Day 1: no assistant, a calculator is fine. You size the base
+# model (Qwen3-8B) of the visitor assistant of a national events authority (the case organisation) and a smaller model of its family (Qwen3-1.7B) on the authority's L4 accelerator, decide which resource bounds
 # each phase, and check your prediction against a single-request run of the course simulator.
 #
 # **Starts from** `data/model_cards.json` and `data/accelerators.json` (copied from the official pages).
@@ -154,7 +154,7 @@ print(f"ridge point {ridge:.0f} FLOP/byte | decode reaches it at a batch of abou
 S.check(200 < ridge < 300 and b_star > 100, "decode at batch 1 is far below the ridge")
 
 # %% [markdown]
-# 🔍 **Look at** the batch size you found and the cache of Lab 1.2: will Musamir ever decode that many
+# 🔍 **Look at** the batch size you found and the cache of Lab 1.2: will the visitor assistant ever decode that many
 # sequences at once on this accelerator in 16 bits? Keep the answer for the next session.
 
 # %% [markdown]

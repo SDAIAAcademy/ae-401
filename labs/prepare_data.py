@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Writes the synthetic case data of AE-401 (Liwan National Events Authority) into labs/data/.
+"""Writes the synthetic case data of AE-401 (a national events authority, the case organisation) into labs/data/.
 
 Standard library only, seed 401: the same bytes on every run.
 
@@ -47,7 +47,7 @@ MODEL_CARDS = {
         "params": 8.2e9, "params_nonembedding": 6.95e9, "num_hidden_layers": 36, "hidden_size": 4096,
         "intermediate_size": 12288, "num_attention_heads": 32, "num_key_value_heads": 8, "head_dim": 128,
         "vocab_size": 151936, "tie_word_embeddings": False, "max_position_embeddings": 40960,
-        "role": "the base model of Musamir"},
+        "role": "the base model of the visitor assistant"},
     "qwen3-1.7b": {
         "source": "https://huggingface.co/Qwen/Qwen3-1.7B", "licence": "Apache-2.0",
         "params": 1.7e9, "params_nonembedding": 1.4e9, "num_hidden_layers": 28, "hidden_size": 2048,
@@ -87,8 +87,8 @@ ACCELERATORS = {
 
 # Synthetic parameters of the adapters, the JSON actions and the grammar backends (Labs 2.3 and 2.4).
 ENGINE_FEATURES = {
-    "adapter_sets": {"as_trained": {"qamra": 16, "sawt": 16, "athar": 64},
-                     "athar_retrained_16": {"qamra": 16, "sawt": 16, "athar": 16}},
+    "adapter_sets": {"as_trained": {"arts_festival": 16, "concerts": 16, "heritage_week": 64},
+                     "heritage_week_retrained_16": {"arts_festival": 16, "concerts": 16, "heritage_week": 16}},
     "host_link_gbs": 12,
     "json_actions": {"tokens": {"compact": 46, "pretty": 66}, "max_tokens": 64,
                      "invalid_share_prompted": 0.06, "compile_s": {"per_tenant": 0.35, "per_request": 1.6}},
@@ -103,15 +103,18 @@ ENGINE_FEATURES = {
 
 # ---------------------------------------------------------------- the case
 
+# The three tenants are event organisers, named by what they run (no invented names). The keys keep the
+# draw order of the first release, and each key sends its tenant to the same replica under zlib.crc32 % 3
+# (Lab 4.2), so the trace and every result stay as they were.
 TENANTS = {
-    "qamra": {"name": "Qamra Festival", "name_ar": "مهرجان قمرة", "tokens": 512},
-    "sawt": {"name": "Sawt Concerts", "name_ar": "حفلات صوت", "tokens": 448},
-    "athar": {"name": "Athar Heritage Week", "name_ar": "أسبوع أثر للتراث", "tokens": 576},
+    "arts_festival": {"name": "Arts festival", "name_ar": "مهرجان للفنون", "tokens": 512},
+    "concerts": {"name": "Concert series", "name_ar": "سلسلة حفلات موسيقية", "tokens": 448},
+    "heritage_week": {"name": "Heritage week", "name_ar": "أسبوع للتراث", "tokens": 576},
 }
-SHARE = {"qamra": 0.45, "sawt": 0.35, "athar": 0.20}
+SHARE = {"arts_festival": 0.45, "concerts": 0.35, "heritage_week": 0.20}
 
 PROMPT_DEPLOYED = """[header] Request {request_id}. Visitor: {visitor_first_name}. Received at second {seconds_of_day} of the day.
-[base] You are Musamir, the visitor assistant of Liwan National Events Authority. Answer in the visitor's language...
+[base] You are the visitor assistant of the events authority. Answer in the visitor's language...
 [tenant] Event rules and venue notes of {tenant}...
 [document] The event's terms, when the visitor asks about them...
 [history] The earlier turns of this conversation...
@@ -212,7 +215,7 @@ def deployments():
             "layout": "deployed"}
     good = dict(base, max_num_seqs=8, max_num_batched_tokens=1024, enable_chunked_prefill=True)
     return {
-        "baseline": {"note": "Musamir as deployed: the configuration the capstone starts from", "config": base},
+        "baseline": {"note": "The visitor assistant as deployed: the configuration the capstone starts from", "config": base},
         "capstone_start": {"note": "The provided under-performing deployment of the capstone", "config": base},
         "fault_queueing": {"note": "Seeded fault 1 (Lab 2.1)", "config": dict(good, max_num_seqs=2)},
         "fault_preemption": {"note": "Seeded fault 2 (Lab 2.1)", "config": dict(good, max_num_seqs=48, gpu_memory_utilization=0.82)},

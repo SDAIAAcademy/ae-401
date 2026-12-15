@@ -7,7 +7,7 @@
 #
 # Day 2 · Session 4 (Structured output in the decoder) · 25 min.
 #
-# When a visitor changes a booking, Musamir answers with a JSON action that the booking system reads. On the evening a
+# When a visitor changes a booking, the visitor assistant of a national events authority (the case organisation) answers with a JSON action that the booking system reads. On the evening a
 # concert is moved, eight in ten chat requests are such changes. You measure what goes wrong when the format is only
 # asked for in the prompt, then price the grammar that guarantees it: the token mask at every step, the grammar
 # compiled before the first token, and the tokens the format itself spends.

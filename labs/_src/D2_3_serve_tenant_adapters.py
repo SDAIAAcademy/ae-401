@@ -8,7 +8,7 @@
 # Day 2 · Session 3 (Many adapters on one base model) · 25 min.
 #
 # Each organiser has had a low-rank adapter (LoRA) trained on its own rules and tone. The platform team wants to
-# serve the three adapters on Musamir's single card instead of three merged copies of the model. You size what the
+# serve the three adapters on the single card of the visitor assistant of a national events authority (the case organisation) instead of three merged copies of the model. You size what the
 # adapter slots take from the key-value cache, find the setting that serialises the tenants, find the adapter that
 # makes every slot larger, and check that the adapters keep the tenants' cache blocks apart.
 #
@@ -161,7 +161,7 @@ S.check(three64["cache_blocks"] < S.cache_blocks(base) - 400, "rank-64 slots cos
 #
 # ## 4 · Retrained at rank 16, and the isolation test (5 min)
 #
-# The organiser retrained its adapter at rank 16 and it passed the same evaluation (`adapter_set="athar_retrained_16"`).
+# The organiser retrained its adapter at rank 16 and it passed the same evaluation (`adapter_set="heritage_week_retrained_16"`).
 # Slots can now be sized at 16.
 #
 # The engine puts the adapter's identity into the hash of every cache block, as it does with a cache salt. A request
@@ -171,7 +171,7 @@ S.check(three64["cache_blocks"] < S.cache_blocks(base) - 400, "rank-64 slots cos
 # another tenant, and return the number of requests checked. Run it on the adapters **without** any salt.
 
 # %%
-r16cfg = lora.but(max_loras=3, max_lora_rank=16, adapter_set="athar_retrained_16")
+r16cfg = lora.but(max_loras=3, max_lora_rank=16, adapter_set="heritage_week_retrained_16")
 run4, three16 = measure(r16cfg)
 run5, nosalt = measure(r16cfg.but(cache_salt="none"))
 

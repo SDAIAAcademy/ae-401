@@ -7,7 +7,8 @@
 #
 # Day 4 · Session 2 (Routing across replicas) · 25 min.
 #
-# For the Qamra Festival's closing night Liwan forecasts four times the usual evening peak, and the platform engineer puts three
+# For the arts festival's closing night, a national events authority (the case organisation) forecasts four times the usual
+# evening peak of its visitor assistant, and the platform engineer puts three
 # replicas behind a load balancer. Round robin spreads the requests evenly, but the turns of one conversation land
 # on different replicas, so each replica recomputes history another one already cached. You replay the night on
 # three replicas, write a prefix-aware router, compare hits, latency and balance, find the hot spot of a router
