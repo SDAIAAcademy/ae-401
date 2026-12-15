@@ -331,7 +331,7 @@ data: [DONE]
 
 ttft = (times[0] - t0) / scale
 tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
-  <aside class="notes"><p>The stand-in speaks the streaming format of OpenAI-compatible servers (vLLM, SGLang, llama.cpp server) and runs four times faster than simulated time; the scale is divided out. One request: about 0.6 s to the first token and 74 ms a token, as Lab 1.1 predicted.</p></aside>
+  <aside class="notes"><p>The stand-in speaks the streaming format of OpenAI-compatible servers (vLLM, SGLang, llama.cpp server) and runs four times faster than simulated time; the scale is divided out. One request, fastest of three: about 0.52 s to the first token against the simulator's 0.45 s for the same request alone, and 73 ms a token, as Lab 1.1 predicted. The first request is slower (about 1.5 s): it also pays for starting the endpoint. On a busy laptop the stand-in runs late, never early, mostly on the first token, so the lab's checks compare times with each other, not with the laptop's speed.</p></aside>
 </section>
 
 <section class="slide" id="closed-loop-users" data-lo="LO2">
@@ -360,12 +360,12 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
 
 <section class="slide" id="where-the-time-went" data-lo="LO2 LO3">
   <div class="kicker">Lab 1.3 · task 5</div>
-  <h2>At 24 users a request spends 28 seconds in the queue</h2>
+  <h2>At 24 users a request spends 29 seconds in the queue</h2>
   <table class="t">
     <tr><th class="num">Users</th><th class="num">Queue (s)</th><th class="num">Prefill (s)</th><th class="num">Decode (s)</th></tr>
-    <tr><td class="num">2</td><td class="num">0.00</td><td class="num">0.67</td><td class="num">12.68</td></tr>
-    <tr><td class="num">8</td><td class="num">0.14</td><td class="num">1.33</td><td class="num">17.70</td></tr>
-    <tr class="hl"><td class="num">24</td><td class="num">28.19</td><td class="num">3.44</td><td class="num">19.05</td></tr>
+    <tr><td class="num">2</td><td class="num">0.00</td><td class="num">0.62</td><td class="num">12.55</td></tr>
+    <tr><td class="num">8</td><td class="num">0.14</td><td class="num">1.20</td><td class="num">17.43</td></tr>
+    <tr class="hl"><td class="num">24</td><td class="num">29.23</td><td class="num">3.18</td><td class="num">18.81</td></tr>
   </table>
   <p class="small mt">Mean seconds per request, from the engine's own times in the simulator.</p>
   <aside class="notes"><p>The client sees only the stream; the engine knows when a request was first scheduled. In production the same split comes from the engine's metrics (vllm:request_queue_time_seconds, vllm:request_prefill_time_seconds, vllm:request_decode_time_seconds) or from a profiler. This breakdown is the first tool of Day 2's diagnoses. Stages before the engine (upload, resizing on the device) are AE-206's subject; here the engine's own split is enough.</p></aside>

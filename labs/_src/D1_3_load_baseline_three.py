@@ -64,18 +64,27 @@ else:
     httpd, app = SI.serve("baseline", port=0, scale=SCALE)
     URL = f"http://127.0.0.1:{httpd.server_address[1]}"
 print("endpoint:", URL)
-body = json.dumps({"model": "visitor-assistant", "prompt": LG.prompt_of(1500), "max_tokens": 100, "stream": True}).encode()
-req = urllib.request.Request(URL + "/v1/completions", data=body, headers={"Content-Type": "application/json"})
-t0 = time.perf_counter()
-times, raw = [], []
-with urllib.request.urlopen(req) as resp:
-    for line in resp:
-        line = line.decode().strip()
-        if line.startswith("data:") and line != "data: [DONE]":
-            times.append(time.perf_counter())
-            if len(raw) < 3:
-                raw.append(line)
-t_end = time.perf_counter()
+
+
+def stream_once(prompt_tokens=1500, max_tokens=100):
+    """Send one streamed request; return the send time, the arrival time of each token event, the end time
+    and the first three raw events."""
+    body = json.dumps({"model": "visitor-assistant", "prompt": LG.prompt_of(prompt_tokens),
+                       "max_tokens": max_tokens, "stream": True}).encode()
+    req = urllib.request.Request(URL + "/v1/completions", data=body, headers={"Content-Type": "application/json"})
+    t0 = time.perf_counter()
+    times, raw = [], []
+    with urllib.request.urlopen(req) as resp:
+        for line in resp:
+            line = line.decode().strip()
+            if line.startswith("data:") and line != "data: [DONE]":
+                times.append(time.perf_counter())
+                if len(raw) < 3:
+                    raw.append(line)
+    return t0, times, time.perf_counter(), raw
+
+
+t0, times, t_end, raw = stream_once()
 print("\n".join(raw))
 print(len(times), "token events")
 
@@ -98,15 +107,44 @@ def from_stream(t0, times, t_end, scale=SCALE):
     # END SOLUTION
 
 # %%
-try:
-    one = from_stream(t0, times, t_end)
-except NotImplementedError:
-    one = {"ttft_s": (times[0] - t0) / SCALE, "tpot_s": (times[-1] - times[0]) / (len(times) - 1) / SCALE,
-           "stall_s": max(b - a for a, b in zip(times, times[1:])) / SCALE, "e2e_s": (t_end - t0) / SCALE}
+def measured(t0, times, t_end):
+    try:
+        return from_stream(t0, times, t_end)
+    except NotImplementedError:   # safety net: the reference arithmetic, so the lab goes on
+        return {"ttft_s": (times[0] - t0) / SCALE, "tpot_s": (times[-1] - times[0]) / (len(times) - 1) / SCALE,
+                "stall_s": max(b - a for a, b in zip(times, times[1:])) / SCALE, "e2e_s": (t_end - t0) / SCALE}
+
+
+one = measured(t0, times, t_end)
 print({k: round(v, 3) for k, v in one.items()})
+try:
+    known = from_stream(10.0, [10.5, 10.6, 10.8], 10.9, scale=0.25)
+    S.check(all(abs(known[k] - v) < 1e-9 for k, v in {"ttft_s": 2.0, "tpot_s": 0.6, "stall_s": 0.8, "e2e_s": 3.6}.items()),
+            "from_stream reads a known stream: TTFT 2.0 s, TPOT 0.6 s, stall 0.8 s, end to end 3.6 s")
+except NotImplementedError:
+    pass
+
+# %% [markdown]
+# **The request alone, three times.** A stand-in on a shared processor can run late, never early, and the first
+# request also pays for starting the endpoint. So send the same request twice more, keep the fastest TTFT and the
+# fastest TPOT, and compare them with the simulator's time for the same request alone (Lab 1.1's method). The
+# checks compare times with each other, not with the speed of your laptop.
+
+# %%
+runs = [one] + [measured(*stream_once()[:3]) for _ in range(2)]
+best = {k: min(r[k] for r in runs) for k in ("ttft_s", "tpot_s")}
+alone = S.simulate(S.Config.load("baseline"), S.synthetic_requests(1, 1500, 100), warmup=0).table()[0]
+print("TTFT of the three runs (s):", [round(r["ttft_s"], 3) for r in runs])
+print("TPOT of the three runs (ms):", [round(r["tpot_s"] * 1000, 1) for r in runs])
+print(f"fastest: TTFT {best['ttft_s']:.3f} s, TPOT {best['tpot_s'] * 1000:.1f} ms | "
+      f"simulator, same request alone: TTFT {alone['ttft_s']:.3f} s, TPOT {alone['tpot_s'] * 1000:.1f} ms")
 if not ENGINE_URL:
-    # wall-clock timing on a shared processor runs slow, never fast: the bounds allow for a busy machine
-    S.check(0.3 < one["ttft_s"] < 1.5 and 0.06 < one["tpot_s"] < 0.15, "one request alone: TTFT and TPOT close to Lab 1.1's prediction")
+    S.check(best["ttft_s"] >= 0.85 * alone["ttft_s"] and best["tpot_s"] >= 0.85 * alone["tpot_s"],
+            "never faster than the engine: the time scale is divided out")
+    S.check(best["ttft_s"] > 3 * best["tpot_s"],
+            "the first token carries the 1,500-token prefill; each later token is one decode step")
+    print(f"the stream is x{best['ttft_s'] / alone['ttft_s']:.2f} the engine's TTFT and x{best['tpot_s'] / alone['tpot_s']:.2f} "
+          "its TPOT: about x1.0 to x1.3 on a quiet laptop; a busy one delays mostly the first token")
 
 # %% [markdown]
 # ## 3 · Load at 2, 8 and 24 concurrent users (6 min)
