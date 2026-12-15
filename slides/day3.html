@@ -327,6 +327,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <tr><td>L40S</td><td class="num">48 GB</td><td class="num">864 GB/s</td><td class="num">362 TFLOPS</td><td class="num">733 TFLOPS</td><td class="num">9.50</td></tr>
   </table>
   <p class="small mt">Figures from the vendor's sheets (dense, without sparsity). Leases are the case's fictional prices plus 0.90 SAR of node share per card.</p>
+  <p class="small">AE-307 sized devices from memory and a measured engine limit; AE-205 sized a fleet from a load test. Here a card's capacity comes from the engine's step model, before any card is leased.</p>
   <aside class="notes"><p>Today's busiest hour brings 7,656 requests, about 2.1 per second; next season's plan is 6.4 per second. The T4 is the card the authority already owns in a back office. The L40S has no NVLink, which matters on Day 4. The method of the session: fit first, then capacity at the objective from the step model, then price per request, then one simulator run to bracket the prediction. Sources: NVIDIA's L4, T4 and L40S pages.</p></aside>
 </section>
 
@@ -377,7 +378,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <tr><td>L4, 16-bit</td><td class="num">0.67</td><td class="num">1.70</td><td class="num">0.27</td><td class="num">4.25</td></tr>
     <tr><td>L4, 8-bit</td><td class="num">3.31</td><td class="num">0.34</td><td class="num">0.84</td><td class="num">1.35</td></tr>
     <tr><td>L40S, 16-bit</td><td class="num">4.77</td><td class="num">0.55</td><td class="num">1.23</td><td class="num">2.14</td></tr>
-    <tr class="hl"><td>L40S, 8-bit</td><td class="num">10.82</td><td class="num">0.24</td><td class="num">1.02</td><td class="num">1.02</td></tr>
+    <tr class="hl"><td>L40S, 8-bit</td><td class="num">10.82</td><td class="num">0.24</td><td class="num">2.58</td><td class="num">1.02</td></tr>
   </table>
   <p class="small mt">Chat: 680 prompt tokens computed after reuse, 163 output. Summaries: 6,000 prompt tokens never reused, 250 output. One request = its prefill time plus its decode time.</p>
   <aside class="notes"><p>"At full use" is the catch: a card costs its lease whether it is busy or not. Today's peak of 2.1 requests per second does not fill one L40S. The summaries service is planned, not running; its profile is the case's assumption. The model is simple on purpose: prefill and decode share each step in a real engine, which is why task 4 brackets the prediction with the simulator.</p></aside>
@@ -403,7 +404,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <tr><td>L4</td><td class="num">3</td><td class="num">12.30</td><td class="num">4</td><td class="num">16.40</td></tr>
     <tr><td>L40S</td><td class="num">1</td><td class="num">9.50</td><td class="num">2</td><td class="num">19.00</td></tr>
   </table>
-  <p class="small mt">Next season's peak: 6.4 requests per second. A spare is a whole card, so smaller cards cost less to protect.</p>
+  <p class="small mt">Next season's peak: 6.4 requests per second. AE-205's rule of headroom and a spare, applied per card: a spare is a whole card, so smaller cards cost less to protect.</p>
   <aside class="notes"><p>The head of visitor digital services asked what one card failure at the peak would do. With one L40S and no spare, the answer is: everything stops. With three L4s and no spare, two thirds of capacity remain. Which to buy is her decision; the engineer's job is to put both rows in front of her with the condition that would change the answer: if the summaries service launches, the L40S's prefill rate matters more.</p></aside>
 </section>
 

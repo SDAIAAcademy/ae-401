@@ -21,9 +21,9 @@ Participants take the bilingual visitor assistant of a fictional national events
 | LO1 | Compute prefill cost, decode cost and key-value cache memory, and predict the binding resource, given a model card, an accelerator specification sheet and a traffic profile | Applied | a sizing sheet whose predicted concurrency limit is within 25% of a measured run |
 | LO2 | Evaluate a serving configuration by measuring its goodput curve over concurrency against latency objectives, given an engine, a small open-weight model and a replayed synthetic trace | Performance | a repeatable curve of at least seven points with raw data and run-to-run variance |
 | LO3 | Diagnose why a deployment misses its service objective and confirm the fix, given three seeded faults: queueing, preemption under cache pressure and prefill interference | Performance | a diagnosis per fault with its evidence, and a rerun that meets the objective |
-| LO4 | Optimise batching, admission, prefix caching and cache precision while holding task quality, given a multi-tenant trace and Arabic and English evaluation sets | Performance | before-and-after goodput, cost per million tokens and quality with intervals, and a passed cross-tenant cache test |
-| LO5 | Evaluate quantised, distilled and speculative-decoding variants against the base model and decide which to serve, given a quality floor per language and a cost target | Performance | a quality and cost table by language and a one-page serving decision |
-| LO6 | Design and defend a serving topology covering disaggregation, routing, replica count and scaling policy, given a daily demand pattern, a service objective and a budget | Performance | a design document with predicted and measured goodput and cost per successful request |
+| LO4 | Optimise batching, admission, chunked prefill, adapter serving, constrained decoding and cache precision while holding task quality, given a multi-tenant trace and Arabic and English evaluation sets | Performance | before-and-after goodput, good structured actions and quality with intervals, and a passed cross-tenant cache test |
+| LO5 | Evaluate quantised and speculative-decoding variants and the accelerator that serves them, and decide what to serve, given a quality floor per language, accelerator specification sheets and lease prices | Performance | a quality and capacity table by language and by card, and a one-page serving decision |
+| LO6 | Design and defend a serving topology covering disaggregation, routing, queue order, tensor parallelism and replica count, given a service objective, a peak to serve and the node's interconnect | Performance | a design document with predicted and measured goodput, the tail under the chosen queue order and the condition each choice rests on |
 
 <!-- academy:units -->
 ## Units
@@ -39,7 +39,7 @@ Participants take the bilingual visitor assistant of a fictional national events
 
 ## Case study
 
-**A national events authority** (fictional; the case organisation). Its bilingual visitor assistant serves three event organisers (an arts festival, a concert series and a heritage week) from one leased NVIDIA L4 accelerator running Qwen3-8B, and is too slow at the evening peak and too costly. The labs work on 40,000 synthetic Arabic and English visitor requests over a day, the real model cards and accelerator sheets, recorded evaluation outcomes for six model variants on 600 Arabic and English items, 240 paraphrase pairs and a course simulator of the serving engine, all generated with a fixed seed (`labs/prepare_data.py`, seed 401). The roles of the case: the head of visitor digital services (owner of the objective and the budget), the platform engineer, the evaluation lead, the data protection officer and the finance analyst; participants play the inference engineer.
+**A national events authority** (fictional; the case organisation). Its bilingual visitor assistant serves three event organisers (an arts festival, a concert series and a heritage week) from one leased NVIDIA L4 accelerator running Qwen3-8B, and is too slow at the evening peak and too costly. The labs work on 40,000 synthetic Arabic and English visitor requests over a day, the real model cards and accelerator sheets, recorded evaluation outcomes for six model variants on 600 Arabic and English items and a course simulator of the serving engine, all generated with a fixed seed (`labs/prepare_data.py`, seed 401). The roles of the case: the head of visitor digital services (owner of the objective and the budget), the platform engineer, the evaluation lead, the data protection officer and the finance analyst; participants play the inference engineer.
 
 <!-- academy:labs -->
 ## Labs
@@ -80,7 +80,7 @@ The defence is 12 minutes of talk and 8 minutes of questions. The rubric: cost m
 - **Authenticity:** the raw benchmark files, engine logs and commit history of the capstone repository; in the defence the assessor changes the traffic mix and the participant predicts the goodput effect before re-running one point.
 - **AI policy:** AI off for the supervised checks and the hand sizing of Labs 1.1 and 1.2; an AI tutor in the other labs, which explains engine options and profiles but does not choose settings; AI allowed throughout the capstone, which is defended live.
 - **Checkpoints:** every session ends with a scenario question in the deck, each wrong option naming the misconception behind it.
-- **Practice questions:** [`assessments/bank.json`](assessments/bank.json) holds 30 scenario questions, five per outcome, with explanations. Exam items are kept outside this repository.
+- **Practice questions:** [`assessments/bank.json`](assessments/bank.json) holds 47 scenario questions, at least one per session and five or more per outcome, with explanations. Exam items are kept outside this repository.
 - **Labs:** each lab's checks and its carried-forward file are the evidence of the outcome it serves (see the Evidence column above).
 
 ## How the labs run
@@ -91,6 +91,8 @@ All sixteen labs run on a laptop processor or a free Colab runtime, with no mode
 
 - AE-305 Operating Machine Learning and Language Model Systems
 - AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads
+- AE-310 Model Adaptation: Fine-Tuning, Distillation and Small Models
+- AE-312 AI Cost Engineering and Model Routing
 - Has served an open-weight model behind an HTTP endpoint and load-tested it
 - Computes percentiles and reads a latency histogram
 - Estimates memory from parameter count and numeric precision

@@ -201,7 +201,7 @@
   <div class="cols cols-2 gap-m">
     <div>
       <ul class="bullets">
-        <li>L = λW holds for any stable system, whatever the order of service.</li>
+        <li>L = λW holds for any stable system, whatever the order of service. AE-307 used it to size replicas; here it checks the instruments.</li>
         <li>The engine log gives L: running plus waiting, averaged over time.</li>
         <li>The client table gives λ and W: arrivals per second, and each request's end-to-end time.</li>
       </ul>
@@ -215,7 +215,7 @@
   <div class="kicker">Lab 4.3 · task 2</div>
   <h2>Waiting stays near zero, then 13% more load multiplies it by ten</h2>
   <img src="../assets/d4-queue-knee.svg" alt="Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective.">
-  <p class="small mt">Two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic: the course simulator.</p>
+  <p class="small mt">The knee of AE-205's load test, on one card: two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic: the course simulator.</p>
   <aside class="notes"><p>At 1.15 times the speed the 90th percentile of waiting is 0.21 s; at 1.3 it is 2.16 s, past the objective on its own. A team that sizes for the average load and plans to "add a card when it gets slow" adds it after the visitors have waited. This is why the card plan of Lab 3.4 used 80% of capacity, not 100%.</p></aside>
 </section>
 

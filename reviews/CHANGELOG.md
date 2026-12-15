@@ -14,6 +14,9 @@
 - Added: 25 exam-style practice questions; 22 practice questions lengthened with figures and context; 9 questions of removed sessions removed. Every question links to a slide.
 - Changed: the case uses descriptions instead of invented names: "a national events authority (the case organisation)" and "the visitor assistant"; the three tenants are an arts festival, a concert series and a heritage week (data keys `arts_festival`, `concerts`, `heritage_week`; adapter set `heritage_week_retrained_16`). Day 1's case slide has the new id `case-visitor-assistant`. The trace and every result are unchanged.
 - Added: sources for vLLM LoRA, structured outputs and parallelism, LoRA, Punica, S-LoRA, Outlines, XGrammar, Megatron-LM, Fu et al. 2024, Little 1961, Kingman 1961, the NVIDIA L40S sheet and NCCL tests; removed Hinton et al. and KEDA.
+- Fixed (review): Lab 1.3 no longer checks the single request against fixed wall-clock bounds, which failed on a busy laptop; it takes the fastest of three streams and checks that the stand-in is never faster than the simulator's own request and that the first token carries the prefill. `where-the-time-went` shows the full-mode figures (29 seconds) and the notes of `measure-from-the-stream` follow the new check.
+- Fixed (review): `by-workload` shows 2.58 summaries a second for the L40S in 8 bits (was 1.02, the cost column).
+- Added (review): AE-310 is a prerequisite (adapters are its subject); recalls of AE-310 on `lora-in-one-slide`, AE-202 and AE-203 on `grammar-to-mask`, AE-307 and AE-205 on `next-season`, AE-205 on `spare-card` and `the-knee`, AE-307 on `littles-law`, AE-206 in the notes of `iteration-level-scheduling`. The README's outcomes, prerequisites, data and practice count follow course.json.
 
 ## 2027.2.0 (2026-11-24)
 

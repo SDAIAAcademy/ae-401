@@ -63,7 +63,7 @@
     <li>Two limits decide who joins: the <b>sequence cap</b> (<code>max_num_seqs</code>) and the <b>token budget</b> per step (<code>max_num_batched_tokens</code>).</li>
     <li>A third limit is not a setting: free cache blocks.</li>
   </ul>
-  <aside class="notes"><p>Orca (Yu et al., OSDI 2022) introduced iteration-level scheduling; every current engine does it. Before it, a batch of requests ran until its longest member ended. Sources: Orca paper; vLLM engine arguments page.</p></aside>
+  <aside class="notes"><p>AE-206 built a dynamic batcher for a classifier, where every request in a batch ends together; a language model's answers end at different steps, which is why the engine batches per step. Orca (Yu et al., OSDI 2022) introduced iteration-level scheduling; every current engine does it. Before it, a batch of requests ran until its longest member ended. Sources: Orca paper; vLLM engine arguments page.</p></aside>
 </section>
 
 <section class="slide" id="engine-gauges" data-lo="LO3">
@@ -270,7 +270,7 @@
 </section>
 
 <section class="slide" id="lora-in-one-slide" data-lo="LO4">
-  <div class="kicker">Low-rank adapters</div>
+  <div class="kicker">Recap from AE-310: low-rank adapters</div>
   <h2>An adapter adds two thin matrices beside a frozen projection</h2>
   <div class="cols cols-2 gap-m">
     <div>
@@ -281,7 +281,7 @@
     </div>
     <div class="callout tip"><b>Per layer of Qwen3-8B:</b> query, key, value, output, gate, up and down projections give r × 75,776 parameters; over 36 layers, r × 2,727,936.</div>
   </div>
-  <aside class="notes"><p>LoRA is Hu et al., 2021. Work the per-layer sum on the board with the model card: hidden 4,096, 32 query heads and 8 key-value heads of 128, intermediate 12,288. Query (4,096 + 4,096), key and value (4,096 + 1,024 each), output (4,096 + 4,096), gate and up (4,096 + 12,288 each), down (12,288 + 4,096). The sum is 75,776. Participants redo it in task 1.</p></aside>
+  <aside class="notes"><p>Training adapters and serving one base with several of them by name are AE-310's subject; this slide recalls only the shape, because every engine cost of the session follows from it. LoRA is Hu et al., 2021. Work the per-layer sum on the board with the model card: hidden 4,096, 32 query heads and 8 key-value heads of 128, intermediate 12,288. Query (4,096 + 4,096), key and value (4,096 + 1,024 each), output (4,096 + 4,096), gate and up (4,096 + 12,288 each), down (12,288 + 4,096). The sum is 75,776. Participants redo it in task 1.</p></aside>
 </section>
 
 <section class="slide" id="slots-before-cache" data-lo="LO4">
@@ -434,6 +434,7 @@
     <li>Outlines indexes the grammar's states over the vocabulary ahead of time.</li>
     <li>XGrammar precomputes the tokens whose validity does not depend on the stack and checks only the rest at run time.</li>
   </ul>
+  <p class="small">Recap from AE-202 (the mask at the decoder) and AE-203 (schema-valid output). Here: what the compile and the mask cost the engine.</p>
   <aside class="notes"><p>Sources: Willard and Louf, 2023 (Outlines); Dong et al., 2024 (XGrammar), which reports mask generation up to 100 times faster than earlier systems and near-zero overhead end to end when the mask overlaps the accelerator. Two costs follow from the flow: a compile before the first token, and a mask at every step on the processor. Tasks 2 to 4 price each.</p></aside>
 </section>
 
