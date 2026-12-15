@@ -422,7 +422,7 @@
 </section>
 
 <section class="slide" id="grammar-to-mask" data-lo="LO4">
-  <div class="kicker">Constrained decoding</div>
+  <div class="kicker">Recap from AE-202 and AE-203: constrained decoding</div>
   <h2>A grammar becomes a mask over 151,936 tokens before every token</h2>
   <div class="flow">
     <div class="step"><b>Schema</b><span>JSON schema of the action</span></div>
@@ -434,8 +434,7 @@
     <li>Outlines indexes the grammar's states over the vocabulary ahead of time.</li>
     <li>XGrammar precomputes the tokens whose validity does not depend on the stack and checks only the rest at run time.</li>
   </ul>
-  <p class="small">Recap from AE-202 (the mask at the decoder) and AE-203 (schema-valid output). Here: what the compile and the mask cost the engine.</p>
-  <aside class="notes"><p>Sources: Willard and Louf, 2023 (Outlines); Dong et al., 2024 (XGrammar), which reports mask generation up to 100 times faster than earlier systems and near-zero overhead end to end when the mask overlaps the accelerator. Two costs follow from the flow: a compile before the first token, and a mask at every step on the processor. Tasks 2 to 4 price each.</p></aside>
+  <aside class="notes"><p>AE-202 put the mask at the decoder and AE-203 asked for schema-valid output; this session prices both inside the engine. Sources: Willard and Louf, 2023 (Outlines); Dong et al., 2024 (XGrammar), which reports mask generation up to 100 times faster than earlier systems and near-zero overhead end to end when the mask overlaps the accelerator. Two costs follow from the flow: a compile before the first token, and a mask at every step on the processor. Tasks 2 to 4 price each.</p></aside>
 </section>
 
 <section class="slide" id="structured-request" data-lo="LO4">

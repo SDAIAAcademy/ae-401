@@ -76,7 +76,7 @@ in which the effects taught here appear with plausible sizes.
 | `tenants.json` | The three tenants (an arts festival, a concert series and a heritage week) and the prompt as deployed of the visitor assistant of a national events authority (the case organisation) |
 | `objectives.json` | TTFT 2.0 s, TPOT 150 ms, longest stall 1.0 s, 90% of requests |
 | `deployments/` | The baseline, three seeded faults, Day 2's tuned engine and the capstone's start |
-| `eval/` | 600 items (300 Arabic, 300 English, a third with long documents), outcomes of six variants, the floors |
+| `eval/` | 600 items (300 Arabic, 300 English, a third with long documents), outcomes of six variants (the base model in 16 bits, 8-bit and 4-bit weights, 8-bit cache, speculative decoding, and `mini`, a smaller model of the same family, an option for the capstone), the floors |
 | `spec_acceptance.json` | The draft model's per-token acceptance by language |
 | `engine_features.json` | Synthetic parameters of the tenants' adapters, the JSON actions and the grammar backends |
 | `accelerators.json` | The T4, L4 and L40S sheets, as published |
