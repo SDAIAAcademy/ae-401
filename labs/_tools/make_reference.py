@@ -87,7 +87,7 @@ def d1_4():
     cfg = S.Config.load("baseline")
     rows = []
     for rep in (1, 2, 3):
-        run = S.run_closed(cfg, 6, n_requests=100, seed=200 + rep)
+        run = S.run_closed(cfg, 6, n_requests=160, seed=200 + rep)  # as the supplied levels and the full-size lab
         for x in run.table():
             rows.append({"users": 6, "repeat": rep, **x, "end": x["arrival"] + x["e2e_s"]})
     put("d1_4", {"own_rows": rows, "synthetic": True})

@@ -1,12 +1,12 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome back. Yesterday ended with a factor of fourteen between the baseline's best goodput and the evening peak. Today does not close that gap with hardware: it fixes three broken deployments inside the same engine on the same card, then prices two things the organisers ask for: an adapter per tenant and JSON actions. Ask who read the vLLM page on chunked prefill; those people will recognise the third fault.</p></aside>
+  <aside class="notes"><p>Welcome back. Yesterday ended with a factor of thirteen between the baseline's best goodput and the evening peak. Today does not close that gap with hardware: it fixes three broken deployments inside the same engine on the same card, then prices two things the organisers ask for: an adapter per tenant and JSON actions. Ask who read the vLLM page on chunked prefill; those people will recognise the third fault.</p></aside>
 </section>
 
 <section class="slide" id="yesterday-in-one-slide" data-lo="LO1 LO2">
   <div class="kicker">Where Day 1 left us</div>
-  <h2>The baseline serves 0.15 good requests per second; the peak brings 2.13</h2>
+  <h2>The baseline serves 0.16 good requests per second; the peak brings 2.13</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">0.15</div><div class="lbl">good requests per second at the knee, 4 users</div></div>
+    <div class="stat center"><div class="big">0.16</div><div class="lbl">good requests per second at the knee, 6 users</div></div>
     <div class="stat center"><div class="big">~12</div><div class="lbl">conversations of 2,000 tokens the cache holds</div></div>
     <div class="stat center"><div class="big">18%</div><div class="lbl">of requests freeze over 1 s already at 2 users</div></div>
   </div>
@@ -22,12 +22,12 @@
     <div class="opts">
       <div class="opt" data-why="Blames the measurement: the three runs per point agree, the spread is small next to the drop">The curve has too few runs to say anything</div>
       <div class="opt" data-why="True of a closed loop in general, but it does not answer the claim: the drop is in the requests that met the objective">A closed loop cannot measure throughput</div>
-      <div class="opt" data-ok>Throughput counts requests finished, met or not; past 4 users goodput falls</div>
+      <div class="opt" data-ok>Throughput counts requests finished, met or not; past 6 users goodput falls</div>
       <div class="opt" data-why="Confuses the objective with the peak: the objective is per request, whatever the arrival rate">Throughput only counts at the evening peak</div>
     </div>
     <div class="callout tip why"><b>Why.</b> At 12 users throughput is 0.44 requests per second and goodput 0.02: the engine is busy and almost no visitor is served within the objective.</div>
   </div>
-  <aside class="notes"><p>Answer: C. Two minutes, no more. If many pick A, show the spread column of the Day 1 table: 0.02 to 0.03 against a drop from 0.15 to 0.02.</p></aside>
+  <aside class="notes"><p>Answer: C. Two minutes, no more. If many pick A, show the spread column of the Day 1 table: 0.02 to 0.03 against a drop from 0.16 to 0.02.</p></aside>
 </section>
 
 <section class="slide" id="three-faults" data-lo="LO3 LO4">

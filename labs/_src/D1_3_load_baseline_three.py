@@ -244,7 +244,7 @@ S.check(parts.queue_s.iloc[-1] > parts.queue_s.iloc[0], "queueing grows with the
 #
 # 1. Why measure TPOT after the first token rather than over the whole request?
 #    <details><summary>Answer</summary>The first token includes the queue and the prefill; TPOT isolates the decoding pace the visitor reads at.</details>
-# 2. Throughput rose from 8 to 24 users while goodput fell. How?
+# 2. Throughput rose from 2 to 24 users while goodput fell to zero. How?
 #    <details><summary>Answer</summary>More requests finished per second, but more of them waited past the TTFT objective, decoded slower than 150 ms a token or froze while another prompt was processed.</details>
 # 3. Why is an average latency not the objective?
 #    <details><summary>Answer</summary>The objective is per request: a mean can sit under 2 s while a third of visitors wait longer.</details>

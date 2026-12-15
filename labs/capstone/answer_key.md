@@ -19,7 +19,7 @@ load. A submission that lowers the cap without fixing memory gets a smaller tail
 
 | Step | Goodput or attainment | Quality |
 |---|---|---|
-| Provided deployment | About 0.15 good requests per second at its knee | Arabic 0.763, English 0.843 |
+| Provided deployment | About 0.16 good requests per second at its knee | Arabic 0.763, English 0.843 |
 | Day 2 settings (cap 8, chunked 1,024, layout, salt) | About 0.49 at 8 users | Unchanged |
 | 8-bit weights | 82% of the first five minutes of the peak | 0.757, 0.837 |
 | 8-bit weights and cache | 100% of the same; about 2.5 good requests per second per card | 0.740, 0.833; long Arabic −4.8 points (paired interval −9.7 to −1.0) |
