@@ -91,7 +91,6 @@ All sixteen labs run on a laptop processor or a free Colab runtime, with no mode
 
 - AE-305 Operating Machine Learning and Language Model Systems
 - AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads
-- AE-310 Model Adaptation: Fine-Tuning, Distillation and Small Models
 - AE-312 AI Cost Engineering and Model Routing
 - Has served an open-weight model behind an HTTP endpoint and load-tested it
 - Computes percentiles and reads a latency histogram
