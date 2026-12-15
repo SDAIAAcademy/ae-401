@@ -126,20 +126,22 @@ except NotImplementedError:
 
 # %% [markdown]
 # **The request alone, three times.** A stand-in on a shared processor can run late, never early, and the first
-# request also pays for starting the endpoint. So send the same request twice more, keep the fastest TTFT and the
-# fastest TPOT, and compare them with the simulator's time for the same request alone (Lab 1.1's method). The
+# request also pays for starting the endpoint. A late first token is followed by a burst of tokens that catch up,
+# so one run's TPOT can even read low. Send the same request twice more, keep the fastest TTFT and end to end and
+# the median TPOT, and compare them with the simulator's time for the same request alone (Lab 1.1's method). The
 # checks compare times with each other, not with the speed of your laptop.
 
 # %%
 runs = [one] + [measured(*stream_once()[:3]) for _ in range(2)]
-best = {k: min(r[k] for r in runs) for k in ("ttft_s", "tpot_s")}
+best = {"ttft_s": min(r["ttft_s"] for r in runs), "e2e_s": min(r["e2e_s"] for r in runs),
+        "tpot_s": sorted(r["tpot_s"] for r in runs)[1]}
 alone = S.simulate(S.Config.load("baseline"), S.synthetic_requests(1, 1500, 100), warmup=0).table()[0]
 print("TTFT of the three runs (s):", [round(r["ttft_s"], 3) for r in runs])
 print("TPOT of the three runs (ms):", [round(r["tpot_s"] * 1000, 1) for r in runs])
-print(f"fastest: TTFT {best['ttft_s']:.3f} s, TPOT {best['tpot_s'] * 1000:.1f} ms | "
-      f"simulator, same request alone: TTFT {alone['ttft_s']:.3f} s, TPOT {alone['tpot_s'] * 1000:.1f} ms")
+print(f"fastest TTFT {best['ttft_s']:.3f} s, fastest end to end {best['e2e_s']:.2f} s, median TPOT {best['tpot_s'] * 1000:.1f} ms | "
+      f"simulator, same request alone: TTFT {alone['ttft_s']:.3f} s, end to end {alone['e2e_s']:.2f} s, TPOT {alone['tpot_s'] * 1000:.1f} ms")
 if not ENGINE_URL:
-    S.check(best["ttft_s"] >= 0.85 * alone["ttft_s"] and best["tpot_s"] >= 0.85 * alone["tpot_s"],
+    S.check(best["ttft_s"] >= 0.85 * alone["ttft_s"] and best["e2e_s"] >= 0.85 * alone["e2e_s"],
             "never faster than the engine: the time scale is divided out")
     S.check(best["ttft_s"] > 3 * best["tpot_s"],
             "the first token carries the 1,500-token prefill; each later token is one decode step")

@@ -331,7 +331,7 @@ data: [DONE]
 
 ttft = (times[0] - t0) / scale
 tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
-  <aside class="notes"><p>The stand-in speaks the streaming format of OpenAI-compatible servers (vLLM, SGLang, llama.cpp server) and runs four times faster than simulated time; the scale is divided out. One request, fastest of three: about 0.5 s to the first token against the simulator's 0.45 s for the same request alone, and 73 ms a token, as Lab 1.1 predicted. The first request is slower, a second or more: it also pays for starting the endpoint. On a busy laptop the stand-in runs late, never early, mostly on the first token, so the lab's checks compare times with each other, not with the laptop's speed.</p></aside>
+  <aside class="notes"><p>The stand-in speaks the streaming format of OpenAI-compatible servers (vLLM, SGLang, llama.cpp server) and runs four times faster than simulated time; the scale is divided out. One request sent three times: the fastest first token about 0.5 s against the simulator's 0.45 s for the same request alone, and a median of 73 ms a token, as Lab 1.1 predicted. The first request is slower, a second or more: it also pays for starting the endpoint. On a busy laptop the stand-in runs late, never early, mostly on the first token; the tokens behind a late first token come in a burst, so one run's TPOT can even read low. The lab's checks therefore use the fastest first token and end to end and the median TPOT, and compare times with each other, not with the laptop's speed.</p></aside>
 </section>
 
 <section class="slide" id="closed-loop-users" data-lo="LO2">
