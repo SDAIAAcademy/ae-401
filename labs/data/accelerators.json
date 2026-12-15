@@ -37,5 +37,26 @@
     "fp8": false,
     "bf16": false,
     "note": "Mixed precision FP16/FP32 65 TFLOPS, INT8 130 TOPS; no FP8 or BF16 tensor cores."
+  },
+  "L40S": {
+    "source": "https://www.nvidia.com/en-us/data-center/l40s/",
+    "memory_gb": 48,
+    "bandwidth_gbs": 864,
+    "sheet": {
+      "BF16 tensor TFLOPS (dense)": 362.05,
+      "FP8 tensor TFLOPS (dense)": 733,
+      "INT8 tensor TOPS (dense)": 733,
+      "GPU memory GB": 48,
+      "memory bandwidth GB/s": 864,
+      "max power W": 350,
+      "interconnect": "PCIe Gen4 x16, no NVLink"
+    },
+    "fp16_dense_tflops": 362.05,
+    "fp8_dense_tflops": 733,
+    "int8_dense_tops": 733,
+    "tdp_w": 350,
+    "fp8": true,
+    "bf16": true,
+    "note": "The sheet gives dense and sparse figures; the dense ones are used."
   }
 }

@@ -1,0 +1,8 @@
+{
+ "decision": {
+  "design": "TP over two cards",
+  "measured_condition": "the node's all-reduce time stays near 30 µs; above about 100 µs, two replicas or PP",
+  "costs": "one engine: a card failure stops both; the router of Lab 4.2 has one target",
+  "why": "more cache and half the weight reads per card for the same batch: lower TPOT, and the busy evening meets the objective"
+ }
+}

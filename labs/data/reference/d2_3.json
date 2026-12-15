@@ -1,10 +1,9 @@
 {
- "order": [
-  "base",
-  "tenant",
-  "document",
-  "history",
-  "header",
-  "question"
- ]
+ "decision": {
+  "design": "one base model with three adapters",
+  "max_loras": 3,
+  "max_lora_rank": 16,
+  "sar_per_hour": 4.1,
+  "revisit_when": "a fourth tenant joins (one more slot) or a tenant needs an adapter above rank 16"
+ }
 }

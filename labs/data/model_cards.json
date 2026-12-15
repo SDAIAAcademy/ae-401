@@ -13,7 +13,7 @@
     "vocab_size": 151936,
     "tie_word_embeddings": false,
     "max_position_embeddings": 40960,
-    "role": "the base model of Musamir"
+    "role": "the base model of the visitor assistant"
   },
   "qwen3-1.7b": {
     "source": "https://huggingface.co/Qwen/Qwen3-1.7B",
@@ -29,7 +29,7 @@
     "vocab_size": 151936,
     "tie_word_embeddings": true,
     "max_position_embeddings": 40960,
-    "role": "the base of the distilled student"
+    "role": "a smaller model of the same family, sized in Lab 1.1"
   },
   "qwen3-0.6b": {
     "source": "https://huggingface.co/Qwen/Qwen3-0.6B",
@@ -46,21 +46,5 @@
     "tie_word_embeddings": true,
     "max_position_embeddings": 40960,
     "role": "the draft model for speculative decoding"
-  },
-  "musamir-mini": {
-    "source": "synthetic: Qwen3-1.7B distilled from Musamir's base on the authority's traffic",
-    "licence": "Apache-2.0",
-    "params": 1700000000.0,
-    "params_nonembedding": 1400000000.0,
-    "num_hidden_layers": 28,
-    "hidden_size": 2048,
-    "intermediate_size": 6144,
-    "num_attention_heads": 16,
-    "num_key_value_heads": 8,
-    "head_dim": 128,
-    "vocab_size": 151936,
-    "tie_word_embeddings": true,
-    "max_position_embeddings": 40960,
-    "role": "the distilled student (fictional)"
   }
 }

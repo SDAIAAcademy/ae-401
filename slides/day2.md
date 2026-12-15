@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -11,23 +11,23 @@ source: "https://sdaiaacademy.github.io/ae-401/slides/day2.html"
 
 # Inference Performance and Cost Engineering
 
-## Day 2: Scheduling and caching in the engine
+## Day 2: Scheduling, adapters and constrained decoding in the engine
 
-Three seeded faults, then the engine settings and caches that fix them
+Three seeded faults, then what tenant adapters and JSON grammars cost each step
 
-#### [day2#title] Scheduling and caching in the engine
+#### [day2#title] Scheduling, adapters and constrained decoding in the engine
 
 *SDAIA Academy · Inference Performance and Cost Engineering*
 
-Day 2: Three seeded faults, then the engine settings and caches that fix them
+Day 2: Three seeded faults, then what tenant adapters and JSON grammars cost each step
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-401
 
-#### [day2#yesterday-in-one-slide] The baseline serves 0.15 good requests per second; the peak brings 2.13
+#### [day2#yesterday-in-one-slide] The baseline serves 0.16 good requests per second; the peak brings 2.13
 
 *Where Day 1 left us*
 
-- **0.15** good requests per second at the knee, 4 users
+- **0.16** good requests per second at the knee, 6 users
 - **~12** conversations of 2,000 tokens the cache holds
 - **18%** of requests freeze over 1 s already at 2 users
 
@@ -41,7 +41,7 @@ Today: the scheduler and the cache, setting by setting, each change judged by a 
 
 - A. The curve has too few runs to say anything
 - B. A closed loop cannot measure throughput
-- C. Throughput counts requests finished, met or not; past 4 users goodput falls
+- C. Throughput counts requests finished, met or not; past 6 users goodput falls
 - D. Throughput only counts at the evening peak
 
 #### [day2#three-faults] The platform engineer hands over three deployments, each broken in one setting
@@ -56,14 +56,14 @@ Today: the scheduler and the cache, setting by setting, each change judged by a 
 
 The outcome asks for three diagnoses, each with its evidence and a rerun that meets the objective.
 
-#### [day2#agenda] Scheduling and caching in the engine
+#### [day2#agenda] Scheduling, adapters and constrained decoding in the engine
 
 *Today*
 
 - **Session 1 · Continuous batching and admission**: How the scheduler admits sequences, and how queueing and preemption look in the metrics.
 - **Session 2 · Long prompts slow short ones**: A long prefill stalls every decode in the batch unless it is cut into chunks.
-- **Session 3 · Prefix caching starts with prompt layout**: Reuse needs identical leading blocks, and reuse across tenants must be blocked.
-- **Session 4 · Semantic caching and wrong answers**: A similar question is not the same question: every semantic hit is a bet.
+- **Session 3 · Many adapters on one base model**: One base model can serve every tenant's adapter, if the slots fit the tenants and the ranks.
+- **Session 4 · Structured output in the decoder**: Valid JSON is cheap only when the mask stays off the critical path and the grammar is compiled once.
 
 ### Session 1: Continuous batching and admission
 
@@ -269,204 +269,295 @@ Mix long-document and chat traffic, measure chat TPOT with chunked prefill off a
 - [ ] Write the diagnosis and rerun to the objective (4 min)
 - [ ] ✱ Stretch: Give chat requests priority over documents
 
-### Session 3: Prefix caching starts with prompt layout
+### Session 3: Many adapters on one base model
 
-#### [day2#s3] Prefix caching starts with prompt layout
+#### [day2#s3] Many adapters on one base model
 
 *Session 3*
 
-- Lay out a prompt so that its stable part comes first
-- Measure the prefix-cache hit rate and its effect on time to first token
-- Prove that no cache block is shared between tenants
+- Size the memory that adapter slots take from the cache
+- Set the adapters per batch and the slot rank for the tenants served
+- Prove that adapters keep each tenant's cache blocks apart
 
-#### [day2#prefix-hashing] A block is reused only if every token before it is identical
+#### [day2#three-organisers-one-card] Three organisers want their own model behaviour; the node has one card for the assistant
 
-*Prefix caching*
+*The request of the morning*
 
-- Each full block of 16 tokens is hashed together with the hash of the block before it.
-- A new request looks up its blocks in order and stops at the first miss.
-- Reused blocks skip prefill: a shorter time to first token and less work per request.
+| Design | What runs on the card | Cards |
+| --- | --- | --- |
+| Rules in the prompt (today) | One model; 448 to 576 tokens of tenant rules per prompt | 1 |
+| Three merged models | Each adapter merged into its own 16 GB copy | 3 |
+| One base, three adapters | One model, a low-rank adapter per request | 1 |
 
-> **So:** one changing token at the start of a prompt makes every block after it a miss.
+The prompt already uses AE-312's stable-first layout and a salt per tenant: about 55% of blocks are reused.
 
-#### [day2#musamir-prompt] Musamir's prompt starts with the one part that changes every time
+#### [day2#lora-in-one-slide] An adapter adds two thin matrices beside a frozen projection
 
-*The prompt as deployed*
+*Recap: low-rank adapters (taught in full in the elective AE-310)*
 
-1. **header** request number, name, second
-2. **base** 640 tokens, all tenants
-3. **tenant** organiser's rules
-4. **document** when asked
-5. **history** earlier turns
-6. **question** this turn
+- A projection din → dout gains A (din × r) and B (r × dout); the output adds x·A·B.
+- The base weights never change and are read once per step for every tenant.
 
-Hit rate as deployed: 0%. The engine recomputes 2,092 prompt tokens per request on average.
+> **Per layer of Qwen3-8B:** query, key, value, output, gate, up and down projections give r × 75,776 parameters; over 36 layers, r × 2,727,936.
 
-#### [day2#stable-first] Stable parts first: the median first token falls from 432 ms to 90 ms
+#### [day2#slots-before-cache] Adapter slots are reserved before the cache, each at the largest rank allowed
 
-*Lab 2.3 · tasks 2 and 3*
+*Lab 2.3 · task 1*
 
-| Layout | Hit rate | Prompt tokens computed | TTFT p50 |
+| Slots × rank | Adapter memory | Cache blocks | Blocks lost |
 | --- | --- | --- | --- |
-| As deployed | 0% | 2,092 | 0.432 s |
-| base, tenant, document, history, header, question | 55% | 894 | 0.090 s |
+| None | 0 | 1,525 | 0 |
+| 1 × 64 | 349 MB | 1,377 | 148 |
+| 3 × 16 | 262 MB | 1,414 | 111 |
+| 3 × 64 | 1,048 MB | 1,081 | 444 |
 
-Six users, the tuned engine of this morning. Synthetic: the course simulator.
+16-bit adapters; a 16-token block is 2.36 MB; rank 16 is 87 MB per adapter.
 
-#### [day2#cross-tenant] The shared base text lets one tenant reuse another tenant's blocks
+#### [day2#lora-engine-settings] Two settings decide the cost: adapters per batch and the size of a slot
+
+*The engine's settings*
+
+```bash
+vllm serve Qwen/Qwen3-8B --enable-lora \
+  --lora-modules arts_festival=./adapters/arts_festival \
+    concerts=./adapters/concerts heritage_week=./adapters/heritage_week \
+  --max-loras 3 --max-lora-rank 16 --max-cpu-loras 3
+```
+
+- `--max-loras`: distinct adapters in one batch (default 1).
+- `--max-lora-rank`: every slot is sized for it; an adapter above it cannot be loaded.
+- A request names its adapter as the model: `"model": "concerts"`.
+
+#### [day2#one-slot-serialises] With one slot, the engine serves one tenant at a time
+
+*Lab 2.3 · task 2*
+
+- **33%** of requests meet the objective, 8 users
+- **59.5 s** time to first token, p90
+- **79 ms** time per output token, p50: the steps are fast
+
+A request whose adapter is not in the batch waits until the running tenant's requests finish.
+
+#### [day2#largest-rank-sets-slots] One rank-64 adapter makes every slot rank 64; at rank 16, all three tenants meet the objective
+
+*Lab 2.3 · tasks 3 and 4*
+
+| Setting | Attainment | Heritage week | TTFT p90 | Cache blocks |
+| --- | --- | --- | --- | --- |
+| No adapters | 98.9% | 100% | 1.12 s | 1,525 |
+| 1 slot, rank 64 | 33.3% | 12.5% | 59.5 s | 1,377 |
+| 3 slots, rank 64 | 91.5% | 83.3% | 1.44 s | 1,081 |
+| 3 slots, rank 16 | 98.9% | 100% | 1.10 s | 1,414 |
+
+Synthetic: course simulator, 8 users, 300 requests. The heritage-week adapter, retrained at rank 16, passed its organiser's evaluation.
+
+#### [day2#adapter-step-cost] Each distinct adapter in a step adds a small product per projection
+
+*What a mixed batch costs*
+
+- The base multiply runs once per batch; each request adds x·A·B with its own adapter.
+- Punica: one kernel for mixed adapters, about 2 ms more per token.
+- S-LoRA: adapters paged from host memory, up to 4 times naive throughput.
+
+> **Simulator (synthetic):** 0.8 ms per step with any adapter, 0.6 ms per distinct adapter, plus the adapter's bytes.
+
+#### [day2#adapter-in-hash] The adapter is part of every block's hash, so tenants never share a block
 
 *Lab 2.3 · task 4*
 
-- Unsalted, **6,000 blocks** were reused across tenants in one run.
-- A reused block answers faster, so timing can tell an attacker whether another tenant's prompt starts with a given text.
-- The data protection officer's rule: no cache block crosses tenants.
+- **8,880** blocks reused across tenants, no adapters, no salt
+- **0** across tenants, adapters, no salt
+- **pass** isolation test on every request
 
-#### [day2#cache-salt] A salt per tenant costs almost no reuse and passes the isolation test
+vLLM adds the adapter's identity, like a cache salt, to the extra keys of each block's hash.
+
+#### [day2#shorter-not-cheaper] Adapters remove 500 prompt tokens, and prefill hardly changes
+
+*Lab 2.3 · task 4*
+
+| Setting | Prompt tokens | Computed after reuse |
+| --- | --- | --- |
+| Rules in the prompt | 2,032 | 834 |
+| Rules in the adapters | 1,530 | 839 |
+
+The tenant rules were already reused from the prefix cache: adapters buy behaviour per tenant on one card, not prefill time.
+
+#### [day2#adapters-or-merged] One card with three adapters costs a third of three merged models
 
 *Lab 2.3 · task 5*
 
-- **55.3%** hit rate, salted by tenant
-- **0** blocks reused across tenants
-- **pass** isolation test, every request
+- **One base, three adapters: 4.10 SAR per hour.** Rank-16 slots, three per batch. Revisit for a fourth tenant or a larger rank.
+- **Three merged models: 12.30 SAR per hour.** No adapter cost per step; a failure stops one tenant only.
 
-```json
-{"prompt": "...", "cache_salt": "tenant-sawt"}
-```
+Fictional leases: 3.20 SAR per L4 hour plus 0.90 for the node's share (data/prices.json).
 
-#### [day2#checkpoint-3] Where does the name go?
+#### [day2#checkpoint-3] A fourth tenant arrives
 
 *Checkpoint*
 
-**Question:** Product wants Musamir to greet each visitor by first name, so the name must be in the prompt. Prefix caching and a salt per tenant are on. Where should the name go?
+**Question:** A fourth organiser joins with a rank-32 adapter. The engine runs with three slots of rank 16 and meets the objective. What is the right first change?
 
-- A. At the start: the salt keeps it private
-- B. After everything shared, next to the question
-- C. Inside the tenant's rules, so each tenant handles it
-- D. Nowhere: names cannot be used with a prefix cache
+- A. Raise the slots to four and keep rank 16
+- B. Four slots sized for rank 32, priced in cache blocks and rerun at the peak
+- C. Add a cache salt for the new tenant
+- D. Merge all four adapters into separate cards at once
 
-#### [day2#lab-2-3] Prompt layout and tenant isolation
+#### [day2#lab-2-3] Three tenant adapters on one base model
 
 Lab 2.3 · 25 min
 
-Reorder Musamir's prompt for reuse, measure the hit rate and the gain, find the cross-tenant hits and remove them with a per-tenant salt.
+Size the adapter slots by hand, find the setting that serialises the tenants and the adapter that enlarges every slot, then check isolation and price one card against three merged models.
 
-[D2_3_reorder_prompt_reuse.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_reorder_prompt_reuse.ipynb)
+[D2_3_serve_tenant_adapters.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_3_serve_tenant_adapters.ipynb)
 
-- [ ] Hit rate of the prompt as deployed (4 min)
-- [ ] Reorder the prompt layout (7 min)
-- [ ] Hit rate and TTFT after the change (5 min)
-- [ ] Find the cross-tenant hits (4 min)
-- [ ] Salt by tenant and pass the isolation test (5 min)
-- [ ] ✱ Stretch: Hit rate against cache size
+- [ ] Adapter memory by hand (5 min)
+- [ ] One adapter slot (5 min)
+- [ ] Three slots at rank 64 (5 min)
+- [ ] Retrained at rank 16, and the isolation test (5 min)
+- [ ] Adapters or three merged models (5 min)
+- [ ] ✱ Stretch: Two slots for three tenants
 
-### Session 4: Semantic caching and wrong answers
+### Session 4: Structured output in the decoder
 
-#### [day2#s4] Semantic caching and wrong answers
+#### [day2#s4] Structured output in the decoder
 
 *Session 4*
 
-- Measure hit rate and wrong-answer rate of a semantic cache
-- Compare the rates by language
-- Keep personal data out of cached entries
+- Explain how a grammar becomes a token mask at every step
+- Measure the cost of the mask, the grammar compile and the output format
+- Choose constrained-decoding settings that keep actions valid and on time
 
-#### [day2#semantic-cache-offer] A semantic cache returns a stored answer when a question looks similar enough
+#### [day2#json-actions] When a concert moves, eight in ten chat requests end in a JSON action
 
-*The vendor's offer*
+*A rescheduled evening*
 
-- Each question is embedded; the nearest stored question above a **threshold** returns its stored answer.
-- A hit skips the model entirely: no prefill, no decode.
-- Unlike the prefix cache, a hit can be a **wrong answer**: the model never sees the new question.
+```json
+{"action":"change_booking","booking":"B-20417","to_day":"2027-03-12","seats":2}
+```
 
-#### [day2#similar-not-same] Questions that differ in one day look more alike than true paraphrases
+- The booking system reads the object as it is: an answer that does not parse is a change the visitor must ask for again.
+- With the format asked for in the prompt only, **8.2%** of actions failed to parse or were cut.
 
-*Lab 2.4 · task 1*
+#### [day2#grammar-to-mask] A grammar becomes a mask over 151,936 tokens before every token
 
-| Kind of pair | Mean similarity | Highest |
-| --- | --- | --- |
-| Paraphrase, same answer | 0.61 | 0.83 |
-| One slot changed (day, venue, ticket) | 0.63 | 0.93 |
-| Other intent | 0.38 | 0.56 |
+*Recap from AE-202 and AE-203: constrained decoding*
 
-240 Arabic and English pairs, character trigram cosine. Synthetic pairs.
+1. **Schema** JSON schema of the action
+2. **Compile** a grammar, once per schema
+3. **Mask** valid next tokens, every step
+4. **Sample** only among valid tokens
 
-#### [day2#threshold-table] At every threshold, most hits are wrong answers
+- Outlines indexes the grammar's states over the vocabulary ahead of time.
+- XGrammar precomputes the tokens whose validity does not depend on the stack and checks only the rest at run time.
+
+#### [day2#structured-request] The schema travels with the request; the engine picks the grammar backend
+
+*The request*
+
+```python
+client.chat.completions.create(
+    model="Qwen/Qwen3-8B", messages=messages, max_tokens=96,
+    extra_body={"structured_outputs": {"json": BOOKING_ACTION_SCHEMA}})
+```
+
+- vLLM accepts a choice list, a regular expression, a JSON schema or a grammar; backends include XGrammar and guidance.
+- The same request with the OpenAI-compatible `response_format` and a `json_schema` works too.
+
+#### [day2#serial-mask] A mask walked on the critical path adds a third to every step
 
 *Lab 2.4 · task 2*
 
-| Threshold | Hit rate | Wrong among hits | Wrong per 1,000 |
+| Setting | TPOT p50 | Attainment | Actions valid |
 | --- | --- | --- | --- |
-| 0.70 | 22.9% | 58% | 133 |
-| 0.80 | 9.6% | 74% | 71 |
-| 0.90 | 3.8% | 100% | 38 |
+| Format in the prompt only | 98 ms | 93.5% | 91.8% |
+| Grammar, mask walked after each step | 131 ms | 82.9% | 98.5% |
 
-Raising the threshold removes the paraphrases first: what is left is the near-identical wrong pairs.
+12 ms of processor time per constrained sequence per step (synthetic); about 2.7 constrained sequences per step at a cap of 8.
 
-#### [day2#by-language] Neither language meets one wrong answer in a thousand
+#### [day2#overlap-or-precompute] Overlap hides the mask while it is shorter than the step; precomputing removes it
 
 *Lab 2.4 · task 3*
 
-| Threshold | Arabic, wrong per 1,000 | English, wrong per 1,000 |
+| Mask | TPOT p50 | Attainment |
 | --- | --- | --- |
-| 0.70 | 125 | 142 |
-| 0.80 | 67 | 75 |
-| 0.90 | 50 | 25 |
+| Walked, after the step | 131 ms | 82.9% |
+| Walked, during the step | 98 ms | 93.5% |
+| Precomputed index, during the step | 98 ms | 93.5% |
 
-At 0.90 Arabic is twice as wrong as English: one threshold does not fit both languages.
+> **The limit:** a 95 ms step hides at most 7 walked masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.
 
-#### [day2#personal-data] Mask before the lookup, refuse to store what carries personal data
+#### [day2#compile-queue] A schema built per request compiles every time, and actions queue for the compiler
 
 *Lab 2.4 · task 4*
 
-- Phones (`05` and 8 digits) and bookings (`LW-` and 6 digits) are masked before the similarity is computed.
-- An entry whose question carried any is never stored: 42 of 240 refused.
-- A cached answer is served to other visitors; one written for a booking must not be.
+- **150** grammars compiled, against 3 with one schema per tenant
+- **5.0 s** time to first token of actions, p90
+- **57.9%** attainment, from 93.5%
 
-#### [day2#no-semantic-cache] The decision: no semantic cache on text alone
+The integration listed each visitor's booking numbers in an `enum`, so no two schemas matched and the grammar cache never hit.
+
+#### [day2#format-tokens] Indented JSON spends a third more tokens and is cut at the answer cap
 
 *Lab 2.4 · task 5*
 
-> **Decision.** No threshold keeps wrong answers under 1 in 1,000 in both languages. Keep the prefix cache, which never returns a wrong answer.
+| Output style | Tokens per action | Actions valid |
+| --- | --- | --- |
+| Compact | 47 | 98.5% |
+| Indented | 62 | 37.8% |
 
-Stretch: keyed on the event, day, venue and ticket as well as the text, the cache hits 9.6% at 0.70 with no wrong answer in the sample.
+Answer cap of 64 tokens. A grammar decides which tokens come next, not how many the request allows.
 
-#### [day2#checkpoint-4] Will a higher threshold fix it?
+#### [day2#good-actions] Count good actions: parsed, complete and on time
+
+*Lab 2.4 · the settings*
+
+| Setting | Good actions | Attainment |
+| --- | --- | --- |
+| Format in the prompt only | 88.1% | 93.5% |
+| Grammar, mask after the step | 78.4% | 82.9% |
+| Schema per request | 37.0% | 57.9% |
+| Precomputed mask in overlap, schema per tenant, compact | 94.0% | 93.5% |
+
+Synthetic: the course simulator, 8 users, 240 requests on a rescheduled evening.
+
+#### [day2#checkpoint-4] Faster after the grammar, but not every action
 
 *Checkpoint*
 
-**Question:** The vendor answers the head of visitor digital services: "If wrong answers worry you, raise the threshold to 0.95." What does Lab 2.4's data say about that?
+**Question:** After the changes, actions are fast and on time, yet about 2 in 100 still fail to parse. The mask is precomputed and the schema is cached. What should the platform engineer check first?
 
-- A. It works: wrong answers fall to zero long before the hits do
-- B. At 0.90 the remaining hits were all wrong; a higher threshold leaves few hits, mostly wrong
-- C. It works for English only
-- D. It works once personal data are masked
+- A. Switch to another grammar backend
+- B. Whether those actions stopped at the answer cap before the object closed
+- C. Add a cache salt for the booking actions
+- D. Turn the mask overlap off and on again
 
-#### [day2#lab-2-4] Semantic cache thresholds
+#### [day2#lab-2-4] What a JSON constraint costs the decoder
 
 Lab 2.4 · 25 min
 
-Score 240 Arabic and English paraphrase pairs at three similarity thresholds for hits and wrong answers, then keep personal data out of the cache.
+On a rescheduled evening, measure invalid JSON actions without a grammar, then price the mask on the critical path, the grammar compile queue and the output style.
 
-[D2_4_measure_hit_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_measure_hit_rate.ipynb)
+[D2_4_price_json_constraints.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D2_4_price_json_constraints.ipynb)
 
-- [ ] Embed the pairs with character n-grams (5 min)
-- [ ] Hit rate and wrong answers at three thresholds (7 min)
-- [ ] The same rates by language (4 min)
-- [ ] Mask, then refuse to cache personal data (5 min)
-- [ ] Choose a threshold, or no semantic cache (4 min)
-- [ ] ✱ Stretch: Key the cache on the event and the date as well as the text
+- [ ] The format asked for in the prompt only (4 min)
+- [ ] A grammar with the mask on the critical path (5 min)
+- [ ] Overlap the mask, or precompute it (5 min)
+- [ ] A schema per request: the compile queue (5 min)
+- [ ] Pretty or compact, and the answer cap (6 min)
+- [ ] ✱ Stretch: The same settings on a usual evening
 
-#### [day2#day-2-recap] Read the gauges, keep steps short, put what is stable first
+#### [day2#day-2-recap] Read the gauges, keep steps short, price what each request adds to a step
 
 *Day 2 · three things to keep*
 
 - **Gauges before settings.** Queueing and preemption look alike in latency and need opposite fixes.
 - **Short steps.** Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.
-- **Stable first, salted.** TTFT p50 from 432 ms to 90 ms, no block across tenants, no semantic cache.
+- **Slots and masks.** Three rank-16 adapter slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.
 
-#### [day2#tomorrow-precision-and-models] Tomorrow: fewer bits, a draft model and a smaller model, each against a quality floor
+#### [day2#tomorrow-precision-and-models] Tomorrow: fewer bits, a draft model and the card itself, each against a quality floor
 
 *Next*
 
 - Keep the three diagnoses and the isolation test: the capstone report starts from them.
 - Read the abstract of AWQ or LLM.int8() (in the sources).
-- Think of one question you would not trust a smaller model to answer in Arabic.
+- Compare the L40S and the L4 in data/accelerators.json: memory, bandwidth and operations per second.

@@ -1,0 +1,11 @@
+{
+ "k_limit": 7,
+ "settings": {
+  "structured": "overlap",
+  "mask_backend": "precomputed",
+  "schema_mode": "per_tenant",
+  "grammar_cache": true,
+  "json_style": "compact",
+  "action_max_tokens": 96
+ }
+}

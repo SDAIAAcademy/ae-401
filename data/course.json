@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.0.4",
   "build": {
-    "at": "2026-12-14T18:27:31Z",
-    "version": "2027.2.0",
-    "commit": "6e40171"
+    "at": "2026-12-15T13:00:14Z",
+    "version": "2027.3.0",
+    "commit": "8b90ea0"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-401",
     "code": "AE-401",
-    "version": "2027.2.0",
+    "version": "2027.3.0",
     "title": "Inference Performance and Cost Engineering",
     "tagline": "Make a language model service meet its latency objectives at the lowest cost you can defend, with quality held in Arabic and English",
-    "description": "Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then apply batching, caching, quantisation, speculative decoding, distillation, routing, disaggregated serving and autoscaling, re-running an Arabic and English task evaluation after every change.",
+    "description": "Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then work inside the serving engine: batching and admission, chunked prefill, adapter slots for several tenants, the cost of constrained decoding, quantisation kernels, speculative decoding, the choice of accelerator, disaggregated serving, routing, queue order and tensor parallelism, re-running an Arabic and English task evaluation after every change.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 400,
@@ -30,6 +30,7 @@
     "prerequisites": [
       "AE-305 Operating Machine Learning and Language Model Systems",
       "AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads",
+      "AE-312 AI Cost Engineering and Model Routing",
       "Has served an open-weight model behind an HTTP endpoint and load-tested it",
       "Computes percentiles and reads a latency histogram",
       "Estimates memory from parameter count and numeric precision"
@@ -70,26 +71,26 @@
       },
       {
         "id": "LO4",
-        "text": "Optimise batching, admission, prefix caching and cache precision while holding task quality, given a multi-tenant trace and Arabic and English evaluation sets",
+        "text": "Optimise batching, admission, chunked prefill, adapter serving, constrained decoding and cache precision while holding task quality, given a multi-tenant trace and Arabic and English evaluation sets",
         "level": "Performance",
-        "evidence": "before-and-after goodput, cost per million tokens and quality with intervals, and a passed cross-tenant cache test"
+        "evidence": "before-and-after goodput, good structured actions and quality with intervals, and a passed cross-tenant cache test"
       },
       {
         "id": "LO5",
-        "text": "Evaluate quantised, distilled and speculative-decoding variants against the base model and decide which to serve, given a quality floor per language and a cost target",
+        "text": "Evaluate quantised and speculative-decoding variants and the accelerator that serves them, and decide what to serve, given a quality floor per language, accelerator specification sheets and lease prices",
         "level": "Performance",
-        "evidence": "a quality and cost table by language and a one-page serving decision"
+        "evidence": "a quality and capacity table by language and by card, and a one-page serving decision"
       },
       {
         "id": "LO6",
-        "text": "Design and defend a serving topology covering disaggregation, routing, replica count and scaling policy, given a daily demand pattern, a service objective and a budget",
+        "text": "Design and defend a serving topology covering disaggregation, routing, queue order, tensor parallelism and replica count, given a service objective, a peak to serve and the node's interconnect",
         "level": "Performance",
-        "evidence": "a design document with predicted and measured goodput and cost per successful request"
+        "evidence": "a design document with predicted and measured goodput, the tail under the chosen queue order and the condition each choice rests on"
       }
     ],
     "case_study": {
-      "name": "Liwan National Events Authority",
-      "summary": "Musamir, the bilingual visitor assistant of a fictional national events authority, serves three event organisers from one leased accelerator and is too slow at evening peaks and too costly. Every lab works on the same synthetic data: 40,000 Arabic and English visitor requests over a day, model cards and spec sheets, recorded evaluation outcomes for six model variants and a course simulator of the serving engine, all generated with a fixed seed."
+      "name": "A national events authority",
+      "summary": "The bilingual visitor assistant of a fictional national events authority serves three event organisers from one leased accelerator and is too slow at evening peaks and too costly. Every lab works on the same synthetic data: 40,000 Arabic and English visitor requests over a day, model cards and spec sheets, recorded evaluation outcomes for six model variants and a course simulator of the serving engine, all generated with a fixed seed."
     },
     "days": [
       {
@@ -212,7 +213,7 @@
             "lab": {
               "id": "1.3",
               "title": "The baseline at three concurrency levels",
-              "summary": "Load the as-deployed Musamir through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.",
+              "summary": "Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.",
               "minutes": 25,
               "href": "../labs/D1_3_load_baseline_three.ipynb",
               "steps": [
@@ -293,8 +294,8 @@
         "n": 2,
         "number": 2,
         "label": "Day 2",
-        "title": "Scheduling and caching in the engine",
-        "subtitle": "Three seeded faults, then the engine settings and caches that fix them",
+        "title": "Scheduling, adapters and constrained decoding in the engine",
+        "subtitle": "Three seeded faults, then what tenant adapters and JSON grammars cost each step",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day2.html",
         "md": "../slides/day2.md",
@@ -395,12 +396,12 @@
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Prefix caching starts with prompt layout",
-            "summary": "Reuse needs identical leading blocks, and reuse across tenants must be blocked.",
+            "title": "Many adapters on one base model",
+            "summary": "One base model can serve every tenant's adapter, if the slots fit the tenants and the ranks.",
             "outcomes": [
-              "Lay out a prompt so that its stable part comes first",
-              "Measure the prefix-cache hit rate and its effect on time to first token",
-              "Prove that no cache block is shared between tenants"
+              "Size the memory that adapter slots take from the cache",
+              "Set the adapters per batch and the slot rank for the tenants served",
+              "Prove that adapters keep each tenant's cache blocks apart"
             ],
             "lo": [
               "LO4"
@@ -408,44 +409,44 @@
             "minutes": 50,
             "lab": {
               "id": "2.3",
-              "title": "Prompt layout and tenant isolation",
-              "summary": "Reorder Musamir's prompt for reuse, measure the hit rate and the gain, find the cross-tenant hits and remove them with a per-tenant salt.",
+              "title": "Three tenant adapters on one base model",
+              "summary": "Size the adapter slots by hand, find the setting that serialises the tenants and the adapter that enlarges every slot, then check isolation and price one card against three merged models.",
               "minutes": 25,
-              "href": "../labs/D2_3_reorder_prompt_reuse.ipynb",
+              "href": "../labs/D2_3_serve_tenant_adapters.ipynb",
               "steps": [
                 {
-                  "text": "Hit rate of the prompt as deployed",
-                  "minutes": 4
-                },
-                {
-                  "text": "Reorder the prompt layout",
-                  "minutes": 7
-                },
-                {
-                  "text": "Hit rate and TTFT after the change",
+                  "text": "Adapter memory by hand",
                   "minutes": 5
                 },
                 {
-                  "text": "Find the cross-tenant hits",
-                  "minutes": 4
+                  "text": "One adapter slot",
+                  "minutes": 5
                 },
                 {
-                  "text": "Salt by tenant and pass the isolation test",
+                  "text": "Three slots at rank 64",
+                  "minutes": 5
+                },
+                {
+                  "text": "Retrained at rank 16, and the isolation test",
+                  "minutes": 5
+                },
+                {
+                  "text": "Adapters or three merged models",
                   "minutes": 5
                 }
               ],
-              "stretch": "Hit rate against cache size"
+              "stretch": "Two slots for three tenants"
             }
           },
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Semantic caching and wrong answers",
-            "summary": "A similar question is not the same question: every semantic hit is a bet.",
+            "title": "Structured output in the decoder",
+            "summary": "Valid JSON is cheap only when the mask stays off the critical path and the grammar is compiled once.",
             "outcomes": [
-              "Measure hit rate and wrong-answer rate of a semantic cache",
-              "Compare the rates by language",
-              "Keep personal data out of cached entries"
+              "Explain how a grammar becomes a token mask at every step",
+              "Measure the cost of the mask, the grammar compile and the output format",
+              "Choose constrained-decoding settings that keep actions valid and on time"
             ],
             "lo": [
               "LO4"
@@ -453,33 +454,33 @@
             "minutes": 50,
             "lab": {
               "id": "2.4",
-              "title": "Semantic cache thresholds",
-              "summary": "Score 240 Arabic and English paraphrase pairs at three similarity thresholds for hits and wrong answers, then keep personal data out of the cache.",
+              "title": "What a JSON constraint costs the decoder",
+              "summary": "On a rescheduled evening, measure invalid JSON actions without a grammar, then price the mask on the critical path, the grammar compile queue and the output style.",
               "minutes": 25,
-              "href": "../labs/D2_4_measure_hit_rate.ipynb",
+              "href": "../labs/D2_4_price_json_constraints.ipynb",
               "steps": [
                 {
-                  "text": "Embed the pairs with character n-grams",
-                  "minutes": 5
-                },
-                {
-                  "text": "Hit rate and wrong answers at three thresholds",
-                  "minutes": 7
-                },
-                {
-                  "text": "The same rates by language",
+                  "text": "The format asked for in the prompt only",
                   "minutes": 4
                 },
                 {
-                  "text": "Mask, then refuse to cache personal data",
+                  "text": "A grammar with the mask on the critical path",
                   "minutes": 5
                 },
                 {
-                  "text": "Choose a threshold, or no semantic cache",
-                  "minutes": 4
+                  "text": "Overlap the mask, or precompute it",
+                  "minutes": 5
+                },
+                {
+                  "text": "A schema per request: the compile queue",
+                  "minutes": 5
+                },
+                {
+                  "text": "Pretty or compact, and the answer cap",
+                  "minutes": 6
                 }
               ],
-              "stretch": "Key the cache on the event and the date as well as the text"
+              "stretch": "The same settings on a usual evening"
             }
           }
         ]
@@ -491,7 +492,7 @@
         "number": 3,
         "label": "Day 3",
         "title": "Cheaper tokens, same quality",
-        "subtitle": "Smaller numbers, smaller models, guessed tokens: each re-evaluated in two languages",
+        "subtitle": "Smaller numbers, guessed tokens and the right card: each re-evaluated in two languages",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day3.html",
         "md": "../slides/day3.md",
@@ -500,12 +501,12 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "Quantising weights",
-            "summary": "Fewer bytes per weight free memory for the cache and speed up decode, if quality holds.",
+            "title": "Quantised weights in the engine",
+            "summary": "Fewer bytes per weight free memory for the cache; the kernel decides which steps get faster.",
             "outcomes": [
               "Choose a weight format the accelerator supports",
-              "Measure memory, goodput and quality of each precision",
-              "Report quality by language with intervals"
+              "Explain why weight-only 4-bit and FP8 kernels win different steps",
+              "Measure memory, goodput and quality of each precision, by language with intervals"
             ],
             "lo": [
               "LO5"
@@ -514,29 +515,29 @@
             "lab": {
               "id": "3.1",
               "title": "Two weight precisions",
-              "summary": "Compare two weight precisions, 8-bit and 4-bit, against the 16-bit base model on memory, goodput at the peak and Arabic and English task scores with intervals.",
+              "summary": "Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput at the peak, step time by tokens per step, and Arabic and English task scores with intervals.",
               "minutes": 25,
               "href": "../labs/D3_1_compare_two_weight.ipynb",
               "steps": [
                 {
                   "text": "Memory and cache left for each precision",
-                  "minutes": 5
+                  "minutes": 4
                 },
                 {
                   "text": "Goodput at the peak for each precision",
-                  "minutes": 6
+                  "minutes": 5
+                },
+                {
+                  "text": "Step time by tokens per step: where 4-bit stops paying",
+                  "minutes": 5
                 },
                 {
                   "text": "Arabic and English scores with intervals",
                   "minutes": 7
                 },
                 {
-                  "text": "Check each against the floors",
+                  "text": "Check against the floors and write the serving rows",
                   "minutes": 4
-                },
-                {
-                  "text": "Write the rows of the serving table",
-                  "minutes": 3
                 }
               ],
               "stretch": "Which formats the T4 of a notebook can run"
@@ -636,12 +637,12 @@
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Distilled models and routing to them",
-            "summary": "Send the easy requests to a small model and keep the base for the hard ones.",
+            "title": "Choosing the accelerator for the workload",
+            "summary": "A larger card pays when traffic fills its batch; a spare card is cheaper in small cards.",
             "outcomes": [
-              "Compare a distilled model with the base by language",
-              "Choose a routing threshold from a quality and cost sweep",
-              "Write a one-page serving decision"
+              "Check what fits on a card and which formats it runs",
+              "Predict a card's capacity at the objective from its sheet and bracket it with a run",
+              "Choose the card and its count with a spare policy"
             ],
             "lo": [
               "LO5"
@@ -649,33 +650,33 @@
             "minutes": 50,
             "lab": {
               "id": "3.4",
-              "title": "Route by difficulty",
-              "summary": "Route requests by a supplied difficulty classifier between the distilled model and the base, sweep the threshold for quality and cost, and pick one that holds both floors.",
+              "title": "Choose the accelerator for the workload",
+              "summary": "Check which formats fit on a T4, an L4 and an L40S, compute each card's capacity at the objective, price chat and summaries per request, bracket one prediction with the simulator and plan next season's cards.",
               "minutes": 25,
-              "href": "../labs/D3_4_route_supplied_difficulty.ipynb",
+              "href": "../labs/D3_4_choose_card_workload.ipynb",
               "steps": [
                 {
-                  "text": "Quality of each model by language",
+                  "text": "What fits on each card",
+                  "minutes": 4
+                },
+                {
+                  "text": "Decode capacity at the objective",
+                  "minutes": 6
+                },
+                {
+                  "text": "Requests per second and SAR per 1,000 requests, by workload",
                   "minutes": 5
                 },
                 {
-                  "text": "Sweep the threshold: quality against share routed",
-                  "minutes": 7
+                  "text": "Bracket one prediction with the simulator",
+                  "minutes": 6
                 },
                 {
-                  "text": "Cost per million tokens of the mix",
-                  "minutes": 5
-                },
-                {
-                  "text": "Pick the threshold that holds both floors",
-                  "minutes": 5
-                },
-                {
-                  "text": "Draft the one-page serving decision",
-                  "minutes": 3
+                  "text": "Cards for next season",
+                  "minutes": 4
                 }
               ],
-              "stretch": "A cascade that escalates on low confidence"
+              "stretch": "The same decision for 16-bit weights"
             }
           }
         ]
@@ -686,8 +687,8 @@
         "n": 4,
         "number": 4,
         "label": "Day 4",
-        "title": "Across replicas and over the day",
-        "subtitle": "Topology, routing, scaling and the cost of a successful request",
+        "title": "Across replicas and cards",
+        "subtitle": "Disaggregation, routing, the waiting queue and one model on two cards",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day4.html",
         "md": "../slides/day4.md",
@@ -786,12 +787,12 @@
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Autoscaling and cold starts",
-            "summary": "Scale on the signal users feel, and keep enough warm replicas for the cold start.",
+            "title": "Queueing, answer length and the tail",
+            "summary": "Near the knee, the order of the queue decides who waits, and aging bounds the worst wait.",
             "outcomes": [
-              "Derive a replica's capacity at the objective from its curve",
-              "Compare scaling signals on the same day",
-              "Choose a minimum replica count from cold start and cost"
+              "Check engine logs against Little's law",
+              "Find the knee where waiting leaves the objective",
+              "Choose a queue order and bound the worst wait"
             ],
             "lo": [
               "LO6"
@@ -799,44 +800,44 @@
             "minutes": 50,
             "lab": {
               "id": "4.3",
-              "title": "Scaling over the day",
-              "summary": "Replay the daily demand pattern in the course scaling simulator and choose the scaling signal and the minimum number of replicas.",
+              "title": "Queueing, answer length and the tail",
+              "summary": "Check the engine log against Little's law, find the knee of one card, then order the queue by predicted answer length with noisy predictions and an aging rule.",
               "minutes": 25,
-              "href": "../labs/D4_3_replay_daily_pattern.ipynb",
+              "href": "../labs/D4_3_queue_tail_policy.ipynb",
               "steps": [
                 {
-                  "text": "Load the daily pattern and a replica's capacity",
-                  "minutes": 4
-                },
-                {
-                  "text": "Scale on request rate",
+                  "text": "Little's law on the engine log",
                   "minutes": 5
                 },
                 {
-                  "text": "Scale on queue length",
-                  "minutes": 5
-                },
-                {
-                  "text": "Cold start and minimum replicas",
+                  "text": "Load and the knee",
                   "minutes": 6
                 },
                 {
-                  "text": "Choose signal and minimum by cost and attainment",
+                  "text": "Shortest predicted answer first",
+                  "minutes": 5
+                },
+                {
+                  "text": "Predictions are noisy",
+                  "minutes": 4
+                },
+                {
+                  "text": "Aging, and the policy you would ship",
                   "minutes": 5
                 }
               ],
-              "stretch": "Scale to zero overnight and measure the first morning visitors"
+              "stretch": "Aging at 2 s and at 8 s"
             }
           },
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Cost per successful request",
-            "summary": "The number that decides: cost divided by the requests that met the objective.",
+            "title": "One model on two cards",
+            "summary": "Splitting a model that fits on one card pays only on a fast link, and makes one failure domain.",
             "outcomes": [
-              "Compute cost and energy per successful request",
-              "Compare self-hosting with a hosted API at three volumes",
-              "Plan the capstone from the course's measurements"
+              "Compute the cache and the all-reduce cost of tensor parallelism",
+              "Compare tensor parallelism with two replicas on a busy evening",
+              "State the link time and failure domain a topology rests on"
             ],
             "lo": [
               "LO6"
@@ -844,33 +845,33 @@
             "minutes": 50,
             "lab": {
               "id": "4.4",
-              "title": "Self-hosting or a hosted API",
-              "summary": "Compare the cost per successful request of the node with a hosted API quote at three volumes, add energy per thousand requests and plan the capstone.",
+              "title": "One model on two cards: tensor parallel or two replicas",
+              "summary": "Compute the cache and the all-reduce bill of tensor parallelism over two L4s, replay three times the peak against two replicas, test the decision against a slower link and place pipeline stages by hand.",
               "minutes": 25,
-              "href": "../labs/D4_4_compare_self_hosting.ipynb",
+              "href": "../labs/D4_4_tensor_parallel_or_replicas.ipynb",
               "steps": [
                 {
-                  "text": "Cost per successful request on the node",
-                  "minutes": 6
-                },
-                {
-                  "text": "The hosted API at three volumes",
+                  "text": "Cache on two cards, by hand",
                   "minutes": 5
                 },
                 {
-                  "text": "The break-even volume",
-                  "minutes": 4
+                  "text": "The all-reduce bill of one step",
+                  "minutes": 5
                 },
                 {
-                  "text": "Energy per thousand requests",
-                  "minutes": 4
+                  "text": "Replay three times the peak",
+                  "minutes": 5
                 },
                 {
-                  "text": "Plan the capstone",
-                  "minutes": 6
+                  "text": "How slow a link turns the answer",
+                  "minutes": 5
+                },
+                {
+                  "text": "Pipeline stages by hand, and the decision",
+                  "minutes": 5
                 }
               ],
-              "stretch": "How sensitive the break-even is to the lease price"
+              "stretch": "The same comparison in 16 bits"
             }
           }
         ]
@@ -960,10 +961,16 @@
         ]
       },
       {
-        "slot": "Autoscaling",
+        "slot": "Constrained decoding backend",
         "examples": [
-          "a course-supplied scaling simulator",
-          "KEDA on the provided node"
+          "XGrammar",
+          "guidance"
+        ]
+      },
+      {
+        "slot": "Collective communication benchmark",
+        "examples": [
+          "NCCL tests"
         ]
       }
     ],
@@ -990,6 +997,10 @@
           {
             "title": "NVIDIA T4 Tensor Core GPU specifications",
             "url": "https://www.nvidia.com/en-us/data-center/tesla-t4/"
+          },
+          {
+            "title": "NVIDIA L40S GPU specifications",
+            "url": "https://www.nvidia.com/en-us/data-center/l40s/"
           }
         ]
       },
@@ -1023,6 +1034,18 @@
           {
             "title": "vLLM: quantized KV cache",
             "url": "https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache.html"
+          },
+          {
+            "title": "vLLM: LoRA adapters",
+            "url": "https://docs.vllm.ai/en/latest/features/lora/"
+          },
+          {
+            "title": "vLLM: structured outputs",
+            "url": "https://docs.vllm.ai/en/latest/features/structured_outputs/"
+          },
+          {
+            "title": "vLLM: parallelism and scaling",
+            "url": "https://docs.vllm.ai/en/latest/serving/parallelism_scaling.html"
           },
           {
             "title": "vLLM (GitHub)",
@@ -1070,16 +1093,48 @@
             "url": "https://arxiv.org/abs/2302.01318"
           },
           {
-            "title": "Hinton et al., Distilling the Knowledge in a Neural Network (2015)",
-            "url": "https://arxiv.org/abs/1503.02531"
-          },
-          {
             "title": "Lin et al., AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration (2023)",
             "url": "https://arxiv.org/abs/2306.00978"
           },
           {
             "title": "Dettmers et al., LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale (2022)",
             "url": "https://arxiv.org/abs/2208.07339"
+          },
+          {
+            "title": "Hu et al., LoRA: Low-Rank Adaptation of Large Language Models (2021)",
+            "url": "https://arxiv.org/abs/2106.09685"
+          },
+          {
+            "title": "Chen et al., Punica: Multi-Tenant LoRA Serving (2023)",
+            "url": "https://arxiv.org/abs/2310.18547"
+          },
+          {
+            "title": "Sheng et al., S-LoRA: Serving Thousands of Concurrent LoRA Adapters (2023)",
+            "url": "https://arxiv.org/abs/2311.03285"
+          },
+          {
+            "title": "Willard and Louf, Efficient Guided Generation for Large Language Models (2023)",
+            "url": "https://arxiv.org/abs/2307.09702"
+          },
+          {
+            "title": "Dong et al., XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models (2024)",
+            "url": "https://arxiv.org/abs/2411.15100"
+          },
+          {
+            "title": "Shoeybi et al., Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism (2019)",
+            "url": "https://arxiv.org/abs/1909.08053"
+          },
+          {
+            "title": "Fu et al., Efficient LLM Scheduling by Learning to Rank (2024)",
+            "url": "https://arxiv.org/abs/2408.15792"
+          },
+          {
+            "title": "Little, A Proof for the Queuing Formula: L = λW (Operations Research, 1961)",
+            "url": "https://doi.org/10.1287/opre.9.3.383"
+          },
+          {
+            "title": "Kingman, The single server queue in heavy traffic (1961)",
+            "url": "https://doi.org/10.1017/S0305004100036094"
           }
         ]
       },
@@ -1111,8 +1166,8 @@
             "url": "https://inspect.aisi.org.uk/"
           },
           {
-            "title": "KEDA",
-            "url": "https://keda.sh/"
+            "title": "NCCL tests (NVIDIA)",
+            "url": "https://github.com/NVIDIA/nccl-tests"
           }
         ]
       },

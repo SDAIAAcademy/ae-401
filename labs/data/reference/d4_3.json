@@ -1,0 +1,25 @@
+{
+ "littles": [
+  21.16,
+  20.36
+ ],
+ "by_len": {
+  "fcfs": {
+   "under 100": 0.801,
+   "100 to 299": 0.608,
+   "300 and over": 0.834
+  },
+  "shortest first": {
+   "under 100": 0.176,
+   "100 to 299": 0.483,
+   "300 and over": 1.691
+  }
+ },
+ "synthetic": true,
+ "policy": {
+  "order": "shortest predicted answer first",
+  "aging_s": 4,
+  "why": "keeps attainment near 0.9 at 30% over today's peak while no request waits more than about 4.5 s",
+  "back_to_fcfs_when": "load stays well below the knee, where the queue is empty and order does not matter, or when the predictor's error grows beyond what the gain survives"
+ }
+}

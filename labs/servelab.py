@@ -1,4 +1,4 @@
-"""servelab: the helper module of the AE-401 labs (Liwan National Events Authority, assistant Musamir).
+"""servelab: the helper module of the AE-401 labs (a national events authority and its visitor assistant).
 
 What is here
 - Data: model cards, accelerator sheets, the day's trace, tenants, evaluation outcomes, reference results.
@@ -127,7 +127,22 @@ class Config:
     num_speculative_tokens: int = 0
     role: str = "both"                # "both", "prefill" or "decode"
     layout: str = "stable_first"      # prompt layout: "deployed", "stable_first" or a name in LAYOUTS
-    scheduling_policy: str = "fcfs"   # "fcfs" or "chat_first" (chat requests go ahead of documents)
+    scheduling_policy: str = "fcfs"   # "fcfs", "chat_first" (chat ahead of documents) or "short_first" (Lab 4.3)
+    # ---- added for Labs 2.3, 2.4, 3.4, 4.3 and 4.4; the defaults leave every earlier lab unchanged
+    enable_lora: bool = False         # serve one adapter per tenant on the shared base model (Lab 2.3)
+    max_loras: int = 1                # distinct adapters allowed in one batch (vLLM --max-loras, default 1)
+    max_lora_rank: int = 16           # every adapter slot is sized for this rank (vLLM --max-lora-rank)
+    adapter_set: str = "as_trained"   # which adapters the tenants have (data/engine_features.json)
+    structured: str = "none"          # JSON actions: "none" (no actions, the earlier labs), "prompted" (asked for in the
+                                      # prompt, no grammar), "serial" or "overlap" (decoded under a grammar) (Lab 2.4)
+    mask_backend: str = "walk"        # "walk": the mask is found by walking the vocabulary; "precomputed": from an index
+    schema_mode: str = "per_tenant"   # "per_tenant": one schema per tenant; "per_request": a schema built per request
+    grammar_cache: bool = True        # keep compiled grammars, keyed by schema
+    json_style: str = "compact"       # "compact" or "pretty" (indented) JSON output
+    action_share: float = 0.25        # share of chat requests answered with a JSON action
+    tensor_parallel_size: int = 1     # cards that split every layer (Lab 4.4)
+    length_error: float = 0.0         # spread of the output-length prediction used by "short_first" (log scale)
+    aging_s: float = 0.0              # with "short_first": a request waiting longer than this goes first (0 = never)
 
     @staticmethod
     def load(name):
@@ -148,7 +163,39 @@ CAL = {
     "jitter": 0.03,           # run-to-run noise on step time (log-normal sigma)
     "link_gbs": 20.0,         # effective cache transfer between two accelerators of the node
     "admission": "chunk",     # admit on the blocks of the next chunk, as continuous-batching engines do
+    # added for Labs 2.3, 2.4 and 4.4 (synthetic course parameters, documented in labs/README.md)
+    "lora_base_s": 0.0008,    # per step, when any adapter is in the batch: gathering the adapters' rows
+    "lora_per_adapter_s": 0.0006,  # per distinct adapter in the step: one more small matrix product per layer
+    "allreduce_latency_s": 0.00003,  # fixed cost of one all-reduce between two cards over PCIe
 }
+
+
+def features():
+    """Synthetic parameters of the adapters, the JSON actions and the grammar backends (data/engine_features.json)."""
+    return load_json("engine_features.json")
+
+
+def lora_params_per_rank(m):
+    """Adapter parameters per unit of rank: (inputs + outputs) of the seven adapted projections, in every layer."""
+    h, i = m["hidden_size"], m["intermediate_size"]
+    q = m["num_attention_heads"] * m["head_dim"]
+    kv = m["num_key_value_heads"] * m["head_dim"]
+    per_layer = (h + q) + 2 * (h + kv) + (q + h) + 2 * (h + i) + (i + h)
+    return per_layer * m["num_hidden_layers"]
+
+
+def adapter_ranks(cfg):
+    """{tenant: rank} of the adapter set; an adapter above max_lora_rank cannot be loaded, as in vLLM."""
+    ranks = features()["adapter_sets"][cfg.adapter_set]
+    too_big = {t: r for t, r in ranks.items() if r > cfg.max_lora_rank}
+    if cfg.enable_lora and too_big:
+        raise ValueError(f"adapter rank above max_lora_rank={cfg.max_lora_rank}: {too_big}")
+    return ranks
+
+
+def lora_bytes(m, rank, dtype="bf16"):
+    """Bytes of one adapter of the given rank (A and B matrices of every adapted projection)."""
+    return lora_params_per_rank(m) * rank * BYTES[dtype]
 
 
 def peak_ops(acc, weight_dtype):
@@ -164,8 +211,11 @@ def cache_blocks(cfg: Config):
     """Blocks the engine gets for the key-value cache, as it would report them at start."""
     m = models()[cfg.model]
     acc = accelerators()[cfg.accelerator]
-    budget = acc["memory_gb"] * 1e9 * cfg.gpu_memory_utilization
-    used = weight_bytes(m, cfg.weight_dtype) + CAL["reserve_gb"] * 1e9
+    tp = max(1, cfg.tensor_parallel_size)
+    budget = acc["memory_gb"] * 1e9 * cfg.gpu_memory_utilization * tp
+    used = weight_bytes(m, cfg.weight_dtype) + CAL["reserve_gb"] * 1e9 * tp
+    if cfg.enable_lora:
+        used += cfg.max_loras * lora_bytes(m, cfg.max_lora_rank)   # slots are preallocated at the largest rank
     if cfg.speculative_model:
         used += weight_bytes(models()[cfg.speculative_model], "bf16")
     free = budget - used
@@ -175,8 +225,11 @@ def cache_blocks(cfg: Config):
     return max(0, int(free // per_block))
 
 
-def step_time(cfg: Config, prefill_tokens, prefill_attn, decode_ctx, n_decode, spec_k=0, rng=None):
-    """Seconds of one engine step: the larger of compute time and memory time, plus overheads."""
+def step_time(cfg: Config, prefill_tokens, prefill_attn, decode_ctx, n_decode, spec_k=0, rng=None,
+              adapters=(), n_masks=0):
+    """Seconds of one engine step: the larger of compute time and memory time, plus overheads.
+
+    `adapters`: the distinct adapters in the step (their ranks); `n_masks`: decoding sequences under a grammar."""
     m = models()[cfg.model]
     acc = accelerators()[cfg.accelerator]
     fpt = flops_per_token(m)
@@ -193,7 +246,23 @@ def step_time(cfg: Config, prefill_tokens, prefill_attn, decode_ctx, n_decode, s
     bytes_ = weight_bytes(m, cfg.weight_dtype) + kvb * (decode_ctx + prefill_attn / max(1, prefill_tokens) * 0)
     bw = acc["bandwidth_gbs"] * 1e9 * CAL["mem_eff"]
     t_mem = bytes_ / bw
-    t = max(t_comp, t_mem) + CAL["step_overhead_s"] + CAL["per_seq_s"] * (n_decode + (1 if prefill_tokens else 0))
+    tp = max(1, cfg.tensor_parallel_size)
+    t_comm = 0.0
+    if tp > 1:
+        # every card computes and reads 1/tp of each layer, then two all-reduces per layer join the halves
+        t_comp, t_mem = t_comp / tp, t_mem / tp
+        msg = tokens * m["hidden_size"] * 2 * 2 * (tp - 1) / tp      # ring all-reduce moves about twice the activations
+        t_comm = 2 * m["num_hidden_layers"] * (CAL["allreduce_latency_s"] + msg / (CAL["link_gbs"] * 1e9))
+    if adapters:
+        a_bytes = sum(lora_bytes(m, r) for r in adapters)
+        t_mem += a_bytes / bw / tp
+    t_gpu = max(t_comp, t_mem) + t_comm
+    t = t_gpu + CAL["step_overhead_s"] + CAL["per_seq_s"] * (n_decode + (1 if prefill_tokens else 0))
+    if adapters:
+        t += CAL["lora_base_s"] + CAL["lora_per_adapter_s"] * len(adapters)
+    if n_masks and cfg.structured != "none":
+        mask = n_masks * features()["mask_s_per_sequence"][cfg.mask_backend]
+        t += mask if cfg.structured == "serial" else max(0.0, mask - t_gpu)
     if spec_k and n_decode:
         d = models()[cfg.speculative_model]
         t_draft = max(weight_bytes(d, "bf16") / bw, flops_per_token(d) * n_decode / ops) + CAL["step_overhead_s"] / 2
@@ -255,6 +324,10 @@ class Req:
     transfer: float = 0.0
     spec_accepted: int = 0
     spec_proposed: int = 0
+    constrained: bool = False      # the answer is a JSON action decoded under a grammar (Lab 2.4)
+    ready_at: float = 0.0          # not admitted before its grammar is compiled (Lab 2.4)
+    valid: bool = True             # a JSON action that parses and is complete (Lab 2.4)
+    pred_len: float = 0.0          # predicted answer tokens, for "short_first" (Lab 4.3)
 
 
 LAYOUTS = {}
@@ -359,6 +432,16 @@ def fresh(r: Req) -> Req:
                                              "doc_tokens", "hist_tokens", "hist_parts", "q_tokens", "out_tokens", "difficulty")})
 
 
+def zlib_crc(text):
+    import zlib
+    return zlib.crc32(text.encode())
+
+
+def is_json_action(r: Req, share=0.25):
+    """Chat requests that change a booking or a ticket: the visitor assistant answers them with a JSON action (synthetic share)."""
+    return r.kind == "chat" and (zlib_crc(r.id.split("-")[0]) % 1000) < share * 1000
+
+
 # ---------------------------------------------------------------- the engine
 
 class Engine:
@@ -384,6 +467,12 @@ class Engine:
         self.decode_tokens_done = 0
         self.busy_time = 0.0
         self.acceptance = load_json("spec_acceptance.json")[cfg.speculative_model] if cfg.speculative_model else None
+        self.compiled = set()             # schemas whose grammar is compiled (Lab 2.4)
+        self.compile_free_at = 0.0        # the grammar compiler works one schema at a time
+        self.compiles = 0
+        self.loaded = OrderedDict()       # adapters in the accelerator's slots, least recently used first (Lab 2.3)
+        self.lora_loads = 0
+        self._load_s = 0.0
 
     # -- cache
     def free_blocks(self):
@@ -467,7 +556,14 @@ class Engine:
             segs = segments(r, self.cfg.layout)
             r.prompt_tokens = sum(n for _, n in segs)
             salt = r.tenant if self.cfg.cache_salt == "tenant" else ""
+            if self.cfg.enable_lora:
+                salt += f"|adapter:{r.tenant}"   # the adapter is part of every block's hash
             r.keys = block_keys(segs, self.cfg.block_size, salt)
+            if self.cfg.structured != "none" and is_json_action(r, self.cfg.action_share):
+                self._constrain(r, now if now is not None else self.clock)
+            if self.cfg.scheduling_policy == "short_first":
+                g = random.Random(zlib_crc(r.id))
+                r.pred_len = r.out_tokens * math.exp(g.gauss(0, self.cfg.length_error)) if self.cfg.length_error else r.out_tokens
         r.to_prefill = r.prompt_tokens + r.generated
         r.prefilled = 0
         r.replica = int(self.name[1:]) if self.name[1:].isdigit() else -1
@@ -480,6 +576,68 @@ class Engine:
 
     def has_work(self):
         return bool(self.running or self.waiting)
+
+    def _constrain(self, r: Req, now):
+        """A JSON action: its answer length follows the JSON style, and its grammar must be compiled first."""
+        f = features()["json_actions"]
+        g = random.Random(zlib_crc(r.id) + 7)
+        r.constrained = True
+        r.out_tokens = max(8, int(round(f["tokens"][self.cfg.json_style] * math.exp(g.gauss(0, 0.15)))))
+        if r.out_tokens > f["max_tokens"]:
+            r.out_tokens, r.valid = f["max_tokens"], False      # cut at max_tokens: the JSON never closes
+        if self.cfg.structured == "prompted":
+            if g.random() < f["invalid_share_prompted"]:
+                r.valid = False                                  # free decoding: some answers do not parse
+            return
+        schema = f"{r.tenant}" if self.cfg.schema_mode == "per_tenant" else f"{r.tenant}:{r.id}"
+        if self.cfg.grammar_cache and schema in self.compiled:
+            r.ready_at = 0.0
+            return
+        cost = f["compile_s"][self.cfg.schema_mode]
+        self.compile_free_at = max(self.compile_free_at, now) + cost
+        r.ready_at = self.compile_free_at
+        self.compiles += 1
+        if self.cfg.grammar_cache:
+            self.compiled.add(schema)
+
+    def _blocked(self, r: Req):
+        """Why a waiting request cannot be admitted now: its grammar is not ready, or its adapter has no slot."""
+        if r.ready_at > self.clock:
+            return True
+        if self.cfg.enable_lora:
+            active = {x.tenant for x in self.running}
+            if r.tenant not in active and len(active) >= self.cfg.max_loras:
+                return True
+        return False
+
+    def _order_waiting(self):
+        """short_first: preempted work first, then requests waiting longer than aging_s, then the shortest predicted answer."""
+        if self.cfg.scheduling_policy != "short_first" or len(self.waiting) < 2:
+            return
+        now, age = self.clock, self.cfg.aging_s
+
+        def key(r):
+            if r.preemptions and r.generated:
+                return (0, r.t)
+            if age and now - r.t > age:
+                return (1, r.t)
+            return (2, r.pred_len, r.t)
+        self.waiting = deque(sorted(self.waiting, key=key))
+
+    def _load_adapter(self, tenant):
+        if tenant in self.loaded:
+            self.loaded.move_to_end(tenant)
+            return
+        active = {x.tenant for x in self.running}
+        while len(self.loaded) >= self.cfg.max_loras:
+            victim = next((a for a in self.loaded if a not in active), None)
+            if victim is None:
+                break
+            del self.loaded[victim]
+        self.loaded[tenant] = True
+        self.lora_loads += 1
+        m = models()[self.cfg.model]
+        self._load_s += lora_bytes(m, adapter_ranks(self.cfg)[tenant]) / (features()["host_link_gbs"] * 1e9)
 
     def _preempt(self, victim: Req):
         self.running.remove(victim)
@@ -507,6 +665,12 @@ class Engine:
         decodes, chunks = self._plan(prefill_only=self._prefill_only())
         if not decodes and not chunks and self._prefill_only():
             decodes, chunks = self._plan(prefill_only=False)
+        if not decodes and not chunks and self.waiting and not self.running and all(self._blocked(w) for w in self.waiting):
+            # nothing to run until a grammar is compiled: move the clock to the first one ready
+            ready = [w.ready_at for w in self.waiting if w.ready_at > self.clock]
+            if ready:
+                self.clock = min(ready)
+                return []
         if not decodes and not chunks:
             if self.running:
                 self._preempt(self.running[-1])     # unblock: free the newest sequence's blocks
@@ -567,8 +731,13 @@ class Engine:
                     r.held += max(0, need)
                     chunks.append((r, c))
                     budget -= c
+            self._order_waiting()
+            skipped = []
             while self.waiting and len(self.running) < cfg.max_num_seqs and budget > 0:
                 r = self.waiting[0]
+                if (cfg.enable_lora or cfg.structured != "none") and self._blocked(r):
+                    skipped.append(self.waiting.popleft())     # as vLLM does: skip it, keep its place, look further
+                    continue
                 if r.t_sched is None:
                     r.t_sched = self.clock
                 hit_now = 0
@@ -593,10 +762,14 @@ class Engine:
                 r.held += max(0, need)
                 self.waiting.popleft()
                 self.running.append(r)
+                if cfg.enable_lora:
+                    self._load_adapter(r.tenant)
                 chunks.append((r, c))
                 budget -= c
                 if prefill_only and not cfg.enable_chunked_prefill and budget <= 0:
                     break
+            for r in reversed(skipped):
+                self.waiting.appendleft(r)
         return decodes, chunks
 
     def _execute(self, decodes, chunks):
@@ -606,7 +779,14 @@ class Engine:
         pf = sum(c for _, c in chunks)
         pf_attn = sum(c * (r.prefilled + c / 2) for r, c in chunks)
         ctx = sum(r.prompt_tokens + r.generated for r in decodes)
-        dt = step_time(cfg, pf, pf_attn, ctx, len(decodes), spec_k, self.rng)
+        adapters = ()
+        if cfg.enable_lora:
+            ranks = adapter_ranks(cfg)
+            adapters = tuple(ranks[t] for t in sorted({r.tenant for r in decodes} | {r.tenant for r, _ in chunks}))
+        n_masks = sum(1 for r in decodes if r.constrained) if cfg.structured in ("serial", "overlap") else 0
+        dt = step_time(cfg, pf, pf_attn, ctx, len(decodes), spec_k, self.rng, adapters=adapters, n_masks=n_masks)
+        dt += self._load_s
+        self._load_s = 0.0
         t0 = self.clock
         self.clock += dt
         self.busy_time += dt
@@ -910,7 +1090,7 @@ def save_rows(rows, lab, name):
 
 # ---------------------------------------------------------------- helpers for the labs
 
-def synthetic_requests(n, prompt_tokens, out_tokens, lang="en", tenant="qamra", start=0.0, gap=0.0):
+def synthetic_requests(n, prompt_tokens, out_tokens, lang="en", tenant="arts_festival", start=0.0, gap=0.0):
     """n requests of a fixed length with no shared prefix (for sizing checks)."""
     return [Req(id=f"X{i:04d}", t=start + i * gap, tenant=tenant, lang=lang, kind="fixed", session=f"X{i:04d}",
                 turn=1, doc_id="", doc_tokens=0, hist_tokens=0, hist_parts="",
@@ -980,3 +1160,29 @@ def mixed_pool(share_docs=0.35, n=400, seed=1):
     rng = random.Random(seed)
     k = int(n * share_docs)
     return rng.sample(docs, k) + rng.sample(chat, n - k)
+
+
+# ---------------------------------------------------------------- helpers for Labs 2.3 to 4.4
+
+# With one adapter per tenant, the tenant's rules move into its adapter and leave the prompt (Lab 2.3).
+LAYOUTS["adapters"] = ["base", "document", "history", "header", "question"]
+
+
+def peak_slice(seconds=300, speed=1.0, start_offset=0.0):
+    """The first `seconds` of the evening peak, replayed `speed` times faster (arrival times from 0)."""
+    start, _ = peak_window()
+    out = []
+    for r in read_trace(start=start + start_offset, end=start + start_offset + seconds):
+        r2 = fresh(r)
+        r2.t = (r.t - start - start_offset) / speed
+        out.append(r2)
+    return out
+
+
+def by_tenant_table(run, key="tenant"):
+    """Attainment and TTFT p90 per tenant (or per another column of the table)."""
+    rows = {}
+    for x in run.table():
+        rows.setdefault(x[key], []).append(x)
+    return {k: {"requests": len(v), "attainment": round(sum(r["met"] for r in v) / len(v), 3),
+                "ttft_p90": round(pct([r["ttft_s"] for r in v], .9), 3)} for k, v in sorted(rows.items())}

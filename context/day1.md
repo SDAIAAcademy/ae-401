@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -28,18 +28,18 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *The course in one slide*
 
 - **Day 1 · Model the cost.** Prefill, decode, cache arithmetic, goodput curves.
-- **Day 2 · Inside the engine.** Three seeded faults, batching, chunking, caches.
-- **Day 3 · Cheaper tokens.** Precision, speculation, distillation, each re-evaluated.
-- **Day 4 · Over the day.** Disaggregation, routing, scaling, cost per success.
+- **Day 2 · Inside the engine.** Three seeded faults, batching, chunking, adapters, constrained decoding.
+- **Day 3 · Cheaper tokens.** Precision and its kernels, speculation, the card, each re-evaluated.
+- **Day 4 · Several cards.** Disaggregation, routing, the waiting queue, one model on two cards.
 
 The capstone tunes the deployment you measure today until it meets its objectives at the lowest cost you can defend.
 
-#### [day1#liwan-and-musamir] Musamir is too slow at the evening peak and too costly
+#### [day1#case-visitor-assistant] The visitor assistant is too slow at the evening peak and too costly
 
 *The case study*
 
-- **Liwan National Events Authority** (fictional) runs Musamir, a bilingual visitor assistant.
-- Three tenants share it: Qamra Festival, Sawt Concerts, Athar Heritage Week.
+- **A national events authority** (fictional; the case organisation) runs a bilingual visitor assistant.
+- Three tenants share it: an arts festival, a concert series, a heritage week.
 - One leased L4 accelerator serves Qwen3-8B in 16 bits.
 - 40,000 synthetic requests a day; 7,656 in the busiest hour; 55% Arabic; 18% ask about long event terms.
 
@@ -130,7 +130,7 @@ uv run jupyter lab
 | Model | Operations per token | Bytes read per step (16-bit) | Operations per byte |
 | --- | --- | --- | --- |
 | Qwen3-8B (base) | 15.14 G | 16.40 GB | 0.92 |
-| Musamir-mini (1.7B student) | 3.42 G | 3.40 GB | 1.01 |
+| Qwen3-1.7B (smaller model) | 3.42 G | 3.40 GB | 1.01 |
 
 Operations: 2 × (non-embedding parameters + the output head, hidden size × vocabulary). Bytes: every parameter, 2 bytes each.
 
@@ -180,7 +180,7 @@ The gap is the step overhead and the cache reads, which grow with the context.
 
 *Checkpoint*
 
-**Question:** Musamir decodes one visitor's answer alone on the L4 at about 74 ms a token. The platform engineer proposes a card with twice the TFLOPS and the same memory bandwidth. What happens to the time per token?
+**Question:** The visitor assistant decodes one visitor's answer alone on the L4 at about 74 ms a token. The platform engineer proposes a card with twice the TFLOPS and the same memory bandwidth. What happens to the time per token?
 
 - A. It halves, to about 37 ms
 - B. It barely changes: decode waits on reading the weights
@@ -251,7 +251,7 @@ A 2,000-token conversation holds 0.29 GB of cache while it is served.
 *Paged cache*
 
 - A conversation takes blocks as it grows, not a slab sized for the longest possible answer.
-- Musamir's engine reports **1,525 blocks = 24,400 tokens** at start.
+- The assistant's engine reports **1,525 blocks = 24,400 tokens** at start.
 - Blocks can be shared between requests with the same beginning: Day 2's prefix cache.
 - When no block is free, a running sequence is **preempted** and recomputed later.
 
@@ -366,73 +366,29 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale
 - Easy to control and repeat, which is why curves are drawn over it.
 - Kinder than reality: when the engine slows, the users slow too.
 
-#### [day1#throughput-rose-goodput-fell] From 8 to 24 users, throughput rose and goodput fell to zero
+#### [day1#throughput-rose-goodput-fell] From 2 to 24 users, throughput more than doubled and goodput fell to zero
 
 *Lab 1.3 · tasks 3 and 4*
 
 | Users | Throughput (req/s) | Goodput (req/s) | Attainment |
 | --- | --- | --- | --- |
-| 2 | 0.20 | 0.20 | 100% |
-| 8 | 0.28 | 0.09 | 31% |
-| 24 | 0.51 | 0.00 | 0% |
+| 2 | 0.17 | 0.17 | 100% |
+| 8 | 0.39 | 0.19 | 50% |
+| 24 | 0.39 | 0.00 | 0% |
 
-The baseline as deployed, through the HTTP stand-in, quick-mode run.
+The baseline as deployed, through the HTTP stand-in.
 
-#### [day1#where-the-time-went] At 24 users a request spends 28 seconds in the queue
+#### [day1#where-the-time-went] At 24 users a request spends 29 seconds in the queue
 
 *Lab 1.3 · task 5*
 
 | Users | Queue (s) | Prefill (s) | Decode (s) |
 | --- | --- | --- | --- |
-| 2 | 0.00 | 0.67 | 12.68 |
-| 8 | 0.14 | 1.33 | 17.70 |
-| 24 | 28.19 | 3.44 | 19.05 |
+| 2 | 0.00 | 0.62 | 12.55 |
+| 8 | 0.14 | 1.20 | 17.43 |
+| 24 | 29.23 | 3.18 | 18.81 |
 
 Mean seconds per request, from the engine's own times in the simulator.
-
-#### [day1#photo-upload-dominates] In the photo pilot, the upload takes 86% of the time to first token
-
-*Stage timings from the client's clock*
-
-| Stage of a photo question | Median (s) | Share |
-| --- | --- | --- |
-| Phone prepares the photo | 0.00 | 0% |
-| Upload | 3.85 | 86% |
-| Server decodes and resizes | 0.14 | 3% |
-| Queue | 0.11 | 3% |
-| Image encoding and prefill | 0.45 | 9% |
-
-Time to first token: median 4.55 s, p90 8.21 s; 1% of photo questions meet 2.0 s. Synthetic: 3.4 MB median photo, 7 Mbit/s median uplink.
-
-#### [day1#resize-on-the-phone] The model keeps 1,024 pixels, so the phone should send only those
-
-*The fix, confirmed by a rerun*
-
-- The pilot model resizes every photo to 1,024 pixels on the long side; most of the 12 megapixels cross the network to be thrown away.
-- The app resizes and recompresses before upload: 3.4 MB becomes 0.24 MB.
-- The model receives an image of the same size, so its tokens and prefill do not change.
-
-| Median or share | Before | After |
-| --- | --- | --- |
-| Phone prepares (s) | 0.00 | 0.07 |
-| Upload (s) | 3.85 | 0.36 |
-| Server resizes (s) | 0.14 | 0.01 |
-| TTFT p90 (s) | 8.21 | 1.26 |
-| Meet 2.0 s | 1% | 100% |
-
-#### [day1#same-table-other-decision] Athar's guides wait too: which stage do you work on?
-
-*Your turn · a parallel case*
-
-| Stage of a photo question | Median (s) | Share |
-| --- | --- | --- |
-| Phone prepares the photo | 0.08 | 2% |
-| Upload | 0.16 | 5% |
-| Server decodes and resizes | 0.01 | 0% |
-| Queue | 2.44 | 80% |
-| Image encoding and prefill | 0.45 | 13% |
-
-Guides ask about artefact photos at the evening peak, over venue Wi-Fi; their app already sends 0.38 MB photos. TTFT p90 5.22 s; 10% meet 2.0 s.
 
 #### [day1#checkpoint-3] Which number goes in the report?
 
@@ -449,7 +405,7 @@ Guides ask about artefact photos at the evening peak, over venue Wi-Fi; their ap
 
 Lab 1.3 · 25 min
 
-Load the as-deployed Musamir through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.
+Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives.
 
 [D1_3_load_baseline_three.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D1_3_load_baseline_three.ipynb)
 
@@ -479,7 +435,7 @@ Load the as-deployed Musamir through a streaming HTTP endpoint at three concurre
 
 Near the knee, small changes in which requests arrive together decide who waits. A single run could have said 1.3 s or 2.6 s.
 
-#### [day1#baseline-curve] The baseline's goodput peaks at 4 users and collapses by 12
+#### [day1#baseline-curve] The baseline's goodput peaks near 6 users and collapses by 12
 
 *Lab 1.4 · task 4*
 
@@ -494,7 +450,7 @@ Figure: Mean of three runs per point, error bars one standard deviation. Synthet
 | 1 | 0.079 | 0.003 | 0.080 | 1.41 | 75 |
 | 2 | 0.120 | 0.010 | 0.146 | 1.39 | 84 |
 | 4 | 0.149 | 0.020 | 0.255 | 1.42 | 99 |
-| 6 | 0.140 | 0.033 | 0.333 | 1.51 | 110 |
+| 6 | 0.161 | 0.021 | 0.345 | 1.42 | 110 |
 | 8 | 0.116 | 0.032 | 0.399 | 1.96 | 122 |
 | 12 | 0.020 | 0.012 | 0.441 | 11.42 | 128 |
 | 16 | 0.006 | 0.009 | 0.443 | 20.81 | 132 |
@@ -526,9 +482,9 @@ Figure: Mean of three runs per point, error bars one standard deviation. Synthet
 
 *Lab 1.4 · task 5*
 
-> **Claim.** The baseline serves at most 0.15 ± 0.02 good requests per second (mean ± sd of 3 runs) at 4 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising.
+> **Claim.** The baseline serves at most 0.16 ± 0.02 good requests per second (mean ± sd of 3 runs) at 6 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising.
 
-The evening peak brings 2.13 requests per second: fourteen times this.
+The evening peak brings 2.13 requests per second: thirteen times this.
 
 #### [day1#checkpoint-4] Is the new setting better?
 
@@ -562,7 +518,7 @@ Combine supplied runs at six concurrency levels with three repeats of your own a
 
 - **Two phases.** Prefill waits on arithmetic, decode on memory. Two lines of arithmetic predict both.
 - **The cache decides.** 3.6 GB of cache holds about 12 conversations of 2,000 tokens: that, not compute, limits the baseline.
-- **Curves with spread.** Goodput over concurrency, three runs a point, raw rows kept: 0.15 at the knee.
+- **Curves with spread.** Goodput over concurrency, three runs a point, raw rows kept: 0.16 at the knee.
 
 #### [day1#tomorrow-inside-the-engine] Tomorrow: three broken deployments, and the settings that fix them
 

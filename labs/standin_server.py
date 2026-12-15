@@ -49,7 +49,7 @@ class StandIn:
         q = Queue()
         with self.lock:
             self.n += 1
-            r = S.Req(id=f"H{self.n:05d}", t=self.sim_now(), tenant="qamra", lang="en", kind="fixed",
+            r = S.Req(id=f"H{self.n:05d}", t=self.sim_now(), tenant="arts_festival", lang="en", kind="fixed",
                       session=f"H{self.n:05d}", turn=1, doc_id="", doc_tokens=0, hist_tokens=0, hist_parts="",
                       q_tokens=max(1, prompt_tokens), out_tokens=max(1, max_tokens))
             self.engine.add(r, now=r.t)

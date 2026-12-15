@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -35,8 +35,8 @@ AI Engineering Track · 4 teaching days + capstone day · 12 min talk and demo �
 
 *Capstone*
 
-- **The brief from the head of visitor digital services.** 90% of peak requests within 2.0 s to the first token, 150 ms a token and no pause over 1.0 s; Arabic at least 0.73 and English 0.81; no cache block across tenants; no personal data in a cached entry.
-- **The evidence.** A public repository: raw benchmark rows, engine logs, quality by language, the isolation test, a design document with cost and energy per request, and the commit history.
+- **The brief from the head of visitor digital services.** 90% of peak requests within 2.0 s to the first token, 150 ms a token and no pause over 1.0 s; Arabic at least 0.73 and English 0.81; no cache block across tenants; valid JSON actions.
+- **The evidence.** A public repository: raw benchmark rows, engine logs, quality by language, the isolation test, a design document with the topology and the cost per successful request, and the commit history.
 
 #### [capstone#rubric] The rubric
 

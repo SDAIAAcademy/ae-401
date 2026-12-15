@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -13,13 +13,13 @@ source: "https://sdaiaacademy.github.io/ae-401/slides/day3.html"
 
 ## Day 3: Cheaper tokens, same quality
 
-Smaller numbers, smaller models, guessed tokens: each re-evaluated in two languages
+Smaller numbers, guessed tokens and the right card: each re-evaluated in two languages
 
 #### [day3#title] Cheaper tokens, same quality
 
 *SDAIA Academy · Inference Performance and Cost Engineering*
 
-Day 3: Smaller numbers, smaller models, guessed tokens: each re-evaluated in two languages
+Day 3: Smaller numbers, guessed tokens and the right card: each re-evaluated in two languages
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-401
 
@@ -33,16 +33,16 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Day 2 tripled the baseline's goodput. The memory is still full of weights.
 
-#### [day3#review-checkpoint] Yesterday's caches, read again
+#### [day3#review-checkpoint] Yesterday's adapter slots, read again
 
 *Review*
 
-**Question:** A colleague proposes to put the visitor's booking reference at the start of Musamir's prompt "so the cache can find the visitor's earlier turns faster". What happens to the prefix cache?
+**Question:** The platform engineer proposes slots of rank 64 "so that any future adapter loads", keeping three slots. The three adapters in use are rank 16. What does the change cost today?
 
-- A. It keeps working, because the salt isolates visitors
-- B. Reuse rises, because each visitor's history is found at once
-- C. Nothing, as long as the reference is masked
-- D. The shared instructions are no longer reused across visitors
+- A. Nothing until a rank-64 adapter is loaded
+- B. About 333 more cache blocks reserved before any request runs
+- C. The engine refuses to start without a rank-64 adapter
+- D. The isolation test fails because the ranks differ
 
 #### [day3#two-numbers-per-change] Every change is judged on goodput and on quality in both languages
 
@@ -57,20 +57,20 @@ Scores are reported with 95% intervals; comparisons on the same items are paired
 
 *Today*
 
-- **Session 1 · Quantising weights**: Fewer bytes per weight free memory for the cache and speed up decode, if quality holds.
+- **Session 1 · Quantised weights in the engine**: Fewer bytes per weight free memory for the cache; the kernel decides which steps get faster.
 - **Session 2 · Cache precision buys concurrency**: An 8-bit cache doubles the blocks; long contexts pay for it first.
 - **Session 3 · Speculative decoding**: A small model guesses, the large one checks: faster when the engine is quiet, a cost when it is full.
-- **Session 4 · Distilled models and routing to them**: Send the easy requests to a small model and keep the base for the hard ones.
+- **Session 4 · Choosing the accelerator for the workload**: A larger card pays when traffic fills its batch; a spare card is cheaper in small cards.
 
-### Session 1: Quantising weights
+### Session 1: Quantised weights in the engine
 
-#### [day3#s1] Quantising weights
+#### [day3#s1] Quantised weights in the engine
 
 *Session 1*
 
 - Choose a weight format the accelerator supports
-- Measure memory, goodput and quality of each precision
-- Report quality by language with intervals
+- Explain why weight-only 4-bit and FP8 kernels win different steps
+- Measure memory, goodput and quality of each precision, by language with intervals
 
 #### [day3#formats] Weights in 8 or 4 bits halve or quarter the bytes each step reads
 
@@ -108,6 +108,32 @@ In conversations of 2,000 tokens: 12, 40 and 53.
 
 Open loop, first five minutes of the evening peak (2.1 requests per second), one L4, cap 32. Synthetic: the course simulator.
 
+#### [day3#kernel-paths] 4-bit weights are unpacked to 16 bits; FP8 multiplies in 8 bits
+
+*Inside the engine*
+
+| Format | Weights read per step | Matrix multiply on the L4 | Extra work |
+| --- | --- | --- | --- |
+| BF16 | 16.4 GB | 16-bit, 121 TFLOPS | None |
+| FP8 weights and activations (W8A8) | 8.2 GB | 8-bit, 242.5 TFLOPS | Scale the activations |
+| 4-bit weight-only (W4A16) | 4.3 GB | 16-bit, 121 TFLOPS | Unpack every weight in the kernel |
+
+A step with few tokens reads weights (memory-bound); a step with a prefill chunk multiplies (compute-bound). The two formats win different steps.
+
+#### [day3#format-crossover] Above 107 tokens per step, 4-bit weights are slower than FP8
+
+*Lab 3.1 · task 3*
+
+| Tokens in the step | BF16 | FP8 | 4-bit |
+| --- | --- | --- | --- |
+| 16 | 72 ms | 38 ms | 22 ms |
+| 64 | 72 ms | 38 ms | 25 ms |
+| 107 | 72 ms | 38 ms | 38 ms |
+| 256 | 76 ms | 40 ms | 86 ms |
+| 1,024 | 295 ms | 149 ms | 338 ms |
+
+Step time from the course's step model on one L4. The Day 2 budget puts up to 1,024 tokens in a step.
+
 #### [day3#quality-by-language] 4-bit weights lose seven points in Arabic and almost none in English
 
 *Lab 3.1 · tasks 3 and 4*
@@ -130,7 +156,7 @@ Floors: Arabic 0.73, English 0.81. 300 items per language, recorded outcomes, sy
 | FP8 weights, BF16 cache | 8.2 GB | 5,001 | 82% | 0.757 | 0.837 |
 | INT4 weights, BF16 cache | 4.3 GB | 6,635 | 96% | 0.693 | 0.833 |
 
-Labs 3.2 to 3.4 add rows. The capstone's design document starts from this table.
+Labs 3.2 and 3.3 add rows, and Lab 3.4 a column for the card. The capstone's design document starts from this table.
 
 #### [day3#checkpoint-1] Ship the fastest variant?
 
@@ -147,15 +173,15 @@ Labs 3.2 to 3.4 add rows. The capstone's design document starts from this table.
 
 Lab 3.1 · 25 min
 
-Compare two weight precisions, 8-bit and 4-bit, against the 16-bit base model on memory, goodput at the peak and Arabic and English task scores with intervals.
+Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput at the peak, step time by tokens per step, and Arabic and English task scores with intervals.
 
 [D3_1_compare_two_weight.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_1_compare_two_weight.ipynb)
 
-- [ ] Memory and cache left for each precision (5 min)
-- [ ] Goodput at the peak for each precision (6 min)
+- [ ] Memory and cache left for each precision (4 min)
+- [ ] Goodput at the peak for each precision (5 min)
+- [ ] Step time by tokens per step: where 4-bit stops paying (5 min)
 - [ ] Arabic and English scores with intervals (7 min)
-- [ ] Check each against the floors (4 min)
-- [ ] Write the rows of the serving table (3 min)
+- [ ] Check against the floors and write the serving rows (4 min)
 - [ ] ✱ Stretch: Which formats the T4 of a notebook can run
 
 ### Session 2: Cache precision buys concurrency
@@ -298,13 +324,13 @@ Expected tokens per step: (1 − ak+1) / (1 − a). Acceptance figures are synth
 
 **0 of 600** items answered differently with speculation
 
-- **Rule.** On in the quiet hours, off at the evening peak. Day 4's scaling policy can switch it by hour.
+- **Rule.** On in the quiet hours, off at the evening peak. A schedule by hour can switch it.
 
 #### [day3#checkpoint-3] When does speculation pay?
 
 *Checkpoint*
 
-**Question:** In the quietest hour of the night Musamir serves three visitors at a time; at the evening peak about sixty. The draft is accepted at 0.46 per token in Arabic. Where should speculation be on?
+**Question:** In the quietest hour of the night the visitor assistant serves three visitors at a time; at the evening peak about sixty. The draft is accepted at 0.46 per token in Arabic. Where should speculation be on?
 
 - A. Always: answers are identical, so it can only help
 - B. Never for Arabic: acceptance under 0.5 makes it slower
@@ -326,106 +352,149 @@ Measure the draft model's acceptance rate by language and the time per output to
 - [ ] Check the outputs are identical and decide (5 min)
 - [ ] ✱ Stretch: Find the best draft length at each load
 
-### Session 4: Distilled models and routing to them
+### Session 4: Choosing the accelerator for the workload
 
-#### [day3#s4] Distilled models and routing to them
+#### [day3#s4] Choosing the accelerator for the workload
 
 *Session 4*
 
-- Compare a distilled model with the base by language
-- Choose a routing threshold from a quality and cost sweep
-- Write a one-page serving decision
+- Check what fits on a card and which formats it runs
+- Predict a card's capacity at the objective from its sheet and bracket it with a run
+- Choose the card and its count with a spare policy
 
-#### [day3#musamir-mini] Musamir-mini is a 1.7B model trained on the base model's answers
+#### [day3#next-season] Next season brings three times today's peak: which card, and how many?
 
-*Distillation*
+*The question of the afternoon*
 
-- **Cheaper.** 1,171 output tokens a second on one L4 while meeting the objective, against 441 for the base.
-- **Worse alone.** Arabic 0.583, English 0.703: under both floors by far.
+| Card | Memory | Bandwidth | 16-bit dense | FP8 dense | SAR per hour |
+| --- | --- | --- | --- | --- | --- |
+| T4 | 16 GB | 320 GB/s | 65 TFLOPS | none | 2.30 |
+| L4 | 24 GB | 300 GB/s | 121 TFLOPS | 242.5 TFLOPS | 4.10 |
+| L40S | 48 GB | 864 GB/s | 362 TFLOPS | 733 TFLOPS | 9.50 |
 
-Musamir-mini is part of the case: Qwen3-1.7B distilled on the authority's traffic. Its outcomes are synthetic.
+Figures from the vendor's sheets (dense, without sparsity). Leases are the case's fictional prices plus 0.90 SAR of node share per card.
 
-#### [day3#easy-requests] On easy requests the mini model is as good as the base
+AE-307 sized devices from memory and a measured engine limit; AE-205 sized a fleet from a load test. Here a card's capacity comes from the engine's step model, before any card is leased.
+
+#### [day3#fit-first] Fit comes first: on the T4 only 4-bit weights fit, and they fail the Arabic floor
 
 *Lab 3.4 · task 1*
 
-| Difficulty score | Mini | Base (8-bit) |
-| --- | --- | --- |
-| 0.0 to 0.2 | 0.96 | 0.96 |
-| 0.2 to 0.4 | 0.93 | 0.94 |
-| 0.4 to 0.6 | 0.73 | 0.85 |
-| 0.6 to 0.8 | 0.40 | 0.68 |
-| 0.8 to 1.0 | 0.19 | 0.50 |
+| Card, weights | Weights | Cache blocks | Servable |
+| --- | --- | --- | --- |
+| T4, 16-bit | 16.4 GB | 0 | Does not fit |
+| T4, 4-bit | 4.3 GB | 3,583 | Arabic 0.693 < 0.73 |
+| L4, 8-bit | 8.2 GB | 10,002 | Yes |
+| L40S, 8-bit | 8.2 GB | 28,313 | Yes |
 
-Share correct by the supplied classifier's score, both languages. Synthetic.
+The T4 has no FP8 or BF16 tensor cores, so the 8-bit path of Session 1 is not available on it.
 
-#### [day3#route-sweep] Up to half the requests can go to the mini model before Arabic breaks the floor
+#### [day3#decode-capacity] Decode capacity: the largest batch that fits the cache and keeps a step under 100 ms
 
-*Lab 3.4 · tasks 2 and 3*
+*Lab 3.4 · task 2*
 
-| Threshold | Sent to mini | Arabic | English | SAR per million tokens |
+| Card, weights | Batch | Step | Output tokens/s | Per SAR-hour |
 | --- | --- | --- | --- | --- |
-| 0.2 | 15% | 0.740 | 0.833 | 2.34 |
-| 0.4 | 36% | 0.737 | 0.833 | 2.00 |
-| 0.5 | 50% | 0.733 | 0.830 | 1.78 |
-| 0.6 | 62% | 0.690 | 0.820 | 1.58 |
+| L4, 16-bit | 11 | 88 ms | 126 | 31 |
+| L4, 8-bit | 73 | 91 ms | 805 | 196 |
+| L40S, 16-bit | 77 | 67 ms | 1,143 | 120 |
+| L40S, 8-bit | 206 | 74 ms | 2,781 | 293 |
 
-Base alone: 2.58 SAR per million output tokens; mini alone: 0.97. Case prices, synthetic capacities.
+A chat sequence holds about 2,180 tokens. Both 8-bit batches are limited by the cache, not by the 100 ms step.
 
-#### [day3#choose-with-margin] 0.5 holds the floor by 0.3 points; 0.4 keeps a margin worth having
+#### [day3#prefill-capacity] Prefill is limited by operations, and the L40S has three times the L4's
+
+*Lab 3.4 · task 2*
+
+- **6,836** prompt tokens per second, L4 in 8 bits
+- **20,112** prompt tokens per second, L40S in 8 bits
+
+A step of 2,048 prompt tokens: 0.30 s on the L4 and 0.10 s on the L40S, both bound by the matrix units.
+
+#### [day3#by-workload] Per request, the L40S costs less on both workloads at full use
+
+*Lab 3.4 · task 3*
+
+| Card, weights | Chat (req/s) | SAR per 1,000 chat | Summaries (req/s) | SAR per 1,000 summaries |
+| --- | --- | --- | --- | --- |
+| L4, 16-bit | 0.67 | 1.70 | 0.27 | 4.25 |
+| L4, 8-bit | 3.31 | 0.34 | 0.84 | 1.35 |
+| L40S, 16-bit | 4.77 | 0.55 | 1.23 | 2.14 |
+| L40S, 8-bit | 10.82 | 0.24 | 2.58 | 1.02 |
+
+Chat: 680 prompt tokens computed after reuse, 163 output. Summaries: 6,000 prompt tokens never reused, 250 output. One request = its prefill time plus its decode time.
+
+#### [day3#bracket-prediction] The simulator holds the objective at 80% of the prediction and fails at 150%
 
 *Lab 3.4 · task 4*
 
-- At 0.5, Arabic is 0.733 against 0.73: inside the noise of 300 items.
-- At 0.4, Arabic is 0.737, 36% of requests go to mini, the cost falls by 22%.
-- The classifier was tuned on this set: on new traffic, expect the margin to shrink.
+| Replayed load on one L4, 8-bit, cap 73 | Attainment | TTFT p90 |
+| --- | --- | --- |
+| 80% of the predicted 3.31 requests/s | 100% | 0.43 s |
+| 150% of the prediction | 50.4% | 5.7 s |
 
-#### [day3#decision-page] The one-page decision: what to serve, the evidence, what the Director accepts
+Two minutes of the evening peak, replayed faster. The knee sits between the prediction and 150% of it.
+
+#### [day3#spare-card] Without a spare card one L40S is cheapest; with one spare, four L4s are
 
 *Lab 3.4 · task 5*
 
-- **Decision.** 8-bit weights and cache; route under 0.4 to mini; speculation off at the peak.
-- **Evidence.** The serving table: memory, goodput, scores with intervals, cost per million tokens.
-- **To accept.** Long Arabic documents lose five points; the Arabic margin is under one point.
+| Card, 8-bit | Cards at 80% | SAR per hour | With one spare | SAR per hour |
+| --- | --- | --- | --- | --- |
+| L4 | 3 | 12.30 | 4 | 16.40 |
+| L40S | 1 | 9.50 | 2 | 19.00 |
 
-#### [day3#checkpoint-4] What breaks first?
+Next season's peak: 6.4 requests per second. AE-205's rule of headroom and a spare, applied per card: a spare is a whole card, so smaller cards cost less to protect.
+
+#### [day3#card-method] Choose a card in four steps, then bracket the result with a run
+
+*The method*
+
+1. **Fit** weights, cache, formats the card runs
+2. **Quality** the format passes both floors
+3. **Capacity** prefill and decode at the objective
+4. **Price** per request, then cards for the peak with a spare
+
+AE-312 turns this capacity into a cost over a whole day and compares it with a hosted quote.
+
+#### [day3#checkpoint-4] The bigger card per request
 
 *Checkpoint*
 
-**Question:** Finance asks for a threshold of 0.6 to cut cost further: 62% of requests to the mini model, English 0.820, Arabic 0.690. What do you answer?
+**Question:** Finance reads the table: one L40S in 8 bits costs 0.24 SAR per 1,000 chat requests against 0.34 for the L4, so "lease L40S cards for every service from now on". What is missing from the argument?
 
-- A. Accept: English still passes its floor
-- B. Refuse: Arabic falls under its floor; 0.4 is the largest saving that holds both with a margin
-- C. Go further and send everything to the mini model
-- D. Accept, and recover quality by quantising the mini model
+- A. The node's share of the cost per card
+- B. Both figures assume the card is full; a service with little traffic pays the whole lease
+- C. Whether the 8-bit format runs on the L40S
+- D. A new quality evaluation for the L40S
 
-#### [day3#lab-3-4] Route by difficulty
+#### [day3#lab-3-4] Choose the accelerator for the workload
 
 Lab 3.4 · 25 min
 
-Route requests by a supplied difficulty classifier between the distilled model and the base, sweep the threshold for quality and cost, and pick one that holds both floors.
+Check which formats fit on a T4, an L4 and an L40S, compute each card's capacity at the objective, price chat and summaries per request, bracket one prediction with the simulator and plan next season's cards.
 
-[D3_4_route_supplied_difficulty.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_route_supplied_difficulty.ipynb)
+[D3_4_choose_card_workload.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-401/blob/main/labs/D3_4_choose_card_workload.ipynb)
 
-- [ ] Quality of each model by language (5 min)
-- [ ] Sweep the threshold: quality against share routed (7 min)
-- [ ] Cost per million tokens of the mix (5 min)
-- [ ] Pick the threshold that holds both floors (5 min)
-- [ ] Draft the one-page serving decision (3 min)
-- [ ] ✱ Stretch: A cascade that escalates on low confidence
+- [ ] What fits on each card (4 min)
+- [ ] Decode capacity at the objective (6 min)
+- [ ] Requests per second and SAR per 1,000 requests, by workload (5 min)
+- [ ] Bracket one prediction with the simulator (6 min)
+- [ ] Cards for next season (4 min)
+- [ ] ✱ Stretch: The same decision for 16-bit weights
 
-#### [day3#day-3-recap] Measure quality per language, pair the comparison, name what is accepted
+#### [day3#day-3-recap] Measure quality per language, pair the comparison, fill the card's batch
 
 *Day 3 · three things to keep*
 
 - **Per language.** 4-bit weights pass in English and fail in Arabic. An average would have shipped them.
 - **Paired.** The cache's long-context loss is real on the same items and invisible in two separate intervals.
-- **Memory is the currency.** Weights, cache precision and the draft model all trade in the same 24 GB.
+- **Memory is the currency.** Weights, cache precision and the draft model trade in the same 24 GB; a larger card pays only when traffic fills its batch.
 
-#### [day3#tomorrow-topology] Tomorrow: the whole day, several cards, and the cost of a successful request
+#### [day3#tomorrow-topology] Tomorrow: several cards, the router, the queue and the tail
 
 *Next*
 
-- Bring your serving table and your decision page: the capstone starts from them.
+- Bring your serving table and your card plan: the capstone starts from them.
 - Read the abstract of DistServe or Splitwise (in the sources).
-- Look at the daily demand file: when is the quietest hour, and how quiet?
+- Little's law says L = λW. At today's peak, what are λ and W for the assistant, and what is L?
