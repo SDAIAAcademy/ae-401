@@ -128,6 +128,8 @@ uv run jupyter lab
 - Place prefill and decode on the roofline of an accelerator
 - Predict time to first token and time per output token from first principles
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#two-phases] The prompt is read in one pass; the answer is written one token at a time
 
 *One request, two phases*
@@ -227,6 +229,8 @@ By hand, without AI: operations and bytes per token for two models on the L4, wh
 - Compute key-value cache bytes per token from a model card
 - Predict the concurrency limit at a given context length
 - Explain the gap between a prediction and the engine's block count
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#keys-and-values] Every token leaves a key and a value in every layer
 
@@ -338,6 +342,8 @@ Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, th
 - Compute goodput against two per-request objectives
 - Break a request's time into queue, prefill and decode
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#three-clocks] Four clocks per request, and the objective uses three of them
 
 *What a visitor feels*
@@ -441,6 +447,8 @@ Load the visitor assistant as deployed through a streaming HTTP endpoint at thre
 - Build a goodput curve over concurrency with repeated runs
 - Read the knee of a curve and state a capacity with its variance
 - Judge whether a benchmark is valid
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#one-run-is-an-anecdote] At 8 users, the p90 TTFT of three runs spreads by 0.7 seconds
 
@@ -608,6 +616,8 @@ The outcome asks for three diagnoses, each with its evidence and a rerun that me
 - Tell queueing from preemption by their metrics
 - Choose a concurrency cap from a tail-latency and throughput plot
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#iteration-level-scheduling] The engine rebuilds the batch at every step, not every request
 
 *Continuous batching*
@@ -719,6 +729,8 @@ Diagnose two seeded deployments, one queueing and one preempting under cache pre
 - Tune chunked prefill with a token budget
 - Confirm a fix with a rerun against the objective
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#one-step-many-requests] A long prompt processed whole stops every answer in the batch
 
 *Interference*
@@ -811,6 +823,8 @@ Mix long-document and chat traffic, measure chat TPOT with chunked prefill off a
 - Size the memory that adapter slots take from the cache
 - Set the adapters per batch and the slot rank for the tenants served
 - Prove that adapters keep each tenant's cache blocks apart
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#three-organisers-one-card] Three organisers want their own model behaviour; the node has one card for the assistant
 
@@ -959,6 +973,8 @@ Size the adapter slots by hand, find the setting that serialises the tenants and
 - Explain how a grammar becomes a token mask at every step
 - Measure the cost of the mask, the grammar compile and the output format
 - Choose constrained-decoding settings that keep actions valid and on time
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#json-actions] When a concert moves, eight in ten chat requests end in a JSON action
 
@@ -1156,6 +1172,8 @@ Scores are reported with 95% intervals; comparisons on the same items are paired
 - Explain why weight-only 4-bit and FP8 kernels win different steps
 - Measure memory, goodput and quality of each precision, by language with intervals
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#formats] Weights in 8 or 4 bits halve or quarter the bytes each step reads
 
 *Number formats*
@@ -1278,6 +1296,8 @@ Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput
 - Measure the concurrency and goodput gained
 - Measure long-context accuracy lost, per language, as a paired difference
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#cache-bytes] An 8-bit cache stores each key and value in one byte: twice the blocks
 
 *Lab 3.2 · task 1*
@@ -1368,6 +1388,8 @@ Switch the cache to 8 bits, measure the concurrency and goodput gained and the l
 - Measure acceptance and time per output token at low and high load
 - Decide when to switch speculation on
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#draft-and-verify] A small model drafts a few tokens; the base model checks them in one step
 
 *Speculative decoding*
@@ -1445,6 +1467,8 @@ Measure the draft model's acceptance rate by language and the time per output to
 - Check what fits on a card and which formats it runs
 - Predict a card's capacity at the objective from its sheet and bracket it with a run
 - Choose the card and its count with a spare policy
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#next-season] Next season brings three times today's peak: which card, and how many?
 
@@ -1635,6 +1659,8 @@ Today: a festival's closing night, several cards, the waiting queue and the tail
 - Compute the cost of moving the cache between them
 - State when disaggregation pays for a traffic mix
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#split-the-phases] Prefill on one pool, decode on another, the cache moved between them
 
 *Disaggregation*
@@ -1713,6 +1739,8 @@ Predict when splitting prefill and decode pays on long prompts, then check the p
 - Compare round-robin and prefix-aware routing on cache hits and latency
 - Write a prefix-aware router with a load limit
 - Detect a hot spot and correct it
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#block-hash-recall] A replica reuses a block only if every token before it, and its salt or adapter, match
 
@@ -1805,6 +1833,8 @@ Replay a multi-turn trace on three replicas, round robin against a prefix-aware 
 - Check engine logs against Little's law
 - Find the knee where waiting leaves the objective
 - Choose a queue order and bound the worst wait
+
+Course map: Day 4 of 4, session 3 of 4
 
 #### [day4#littles-law] Little's law: requests inside equal arrival rate times time inside
 
@@ -1925,6 +1955,8 @@ Check the engine log against Little's law, find the knee of one card, then order
 - Compute the cache and the all-reduce cost of tensor parallelism
 - Compare tensor parallelism with two replicas on a busy evening
 - State the link time and failure domain a topology rests on
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#second-card] Two cards can be two replicas, or one engine that splits every layer
 

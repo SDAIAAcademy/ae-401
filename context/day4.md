@@ -63,6 +63,8 @@ Today: a festival's closing night, several cards, the waiting queue and the tail
 - Compute the cost of moving the cache between them
 - State when disaggregation pays for a traffic mix
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#split-the-phases] Prefill on one pool, decode on another, the cache moved between them
 
 *Disaggregation*
@@ -141,6 +143,8 @@ Predict when splitting prefill and decode pays on long prompts, then check the p
 - Compare round-robin and prefix-aware routing on cache hits and latency
 - Write a prefix-aware router with a load limit
 - Detect a hot spot and correct it
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#block-hash-recall] A replica reuses a block only if every token before it, and its salt or adapter, match
 
@@ -233,6 +237,8 @@ Replay a multi-turn trace on three replicas, round robin against a prefix-aware 
 - Check engine logs against Little's law
 - Find the knee where waiting leaves the objective
 - Choose a queue order and bound the worst wait
+
+Course map: Day 4 of 4, session 3 of 4
 
 #### [day4#littles-law] Little's law: requests inside equal arrival rate times time inside
 
@@ -353,6 +359,8 @@ Check the engine log against Little's law, find the knee of one card, then order
 - Compute the cache and the all-reduce cost of tensor parallelism
 - Compare tensor parallelism with two replicas on a busy evening
 - State the link time and failure domain a topology rests on
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#second-card] Two cards can be two replicas, or one engine that splits every layer
 

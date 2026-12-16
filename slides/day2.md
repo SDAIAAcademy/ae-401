@@ -75,6 +75,8 @@ The outcome asks for three diagnoses, each with its evidence and a rerun that me
 - Tell queueing from preemption by their metrics
 - Choose a concurrency cap from a tail-latency and throughput plot
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#iteration-level-scheduling] The engine rebuilds the batch at every step, not every request
 
 *Continuous batching*
@@ -186,6 +188,8 @@ Diagnose two seeded deployments, one queueing and one preempting under cache pre
 - Tune chunked prefill with a token budget
 - Confirm a fix with a rerun against the objective
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#one-step-many-requests] A long prompt processed whole stops every answer in the batch
 
 *Interference*
@@ -278,6 +282,8 @@ Mix long-document and chat traffic, measure chat TPOT with chunked prefill off a
 - Size the memory that adapter slots take from the cache
 - Set the adapters per batch and the slot rank for the tenants served
 - Prove that adapters keep each tenant's cache blocks apart
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#three-organisers-one-card] Three organisers want their own model behaviour; the node has one card for the assistant
 
@@ -426,6 +432,8 @@ Size the adapter slots by hand, find the setting that serialises the tenants and
 - Explain how a grammar becomes a token mask at every step
 - Measure the cost of the mask, the grammar compile and the output format
 - Choose constrained-decoding settings that keep actions valid and on time
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#json-actions] When a concert moves, eight in ten chat requests end in a JSON action
 

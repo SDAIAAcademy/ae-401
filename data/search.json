@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.5",
+  "engine": "1.1.1",
   "build": {
     "at": "2026-12-15T13:00:14Z",
     "version": "2027.3.0",
@@ -87,7 +87,7 @@
       "n": 9,
       "session": 1,
       "title": "Prefill and decode are different problems",
-      "text": "Session 1 Prefill and decode are different problems Compute the operations and bytes of one token for a model card Place prefill and decode on the roofline of an accelerator Predict time to first token and time per output token from first principles 01",
+      "text": "Session 1 Prefill and decode are different problems Compute the operations and bytes of one token for a model card Place prefill and decode on the roofline of an accelerator Predict time to first token and time per output token from first principles 01 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day1.html#s1"
     },
     {
@@ -168,7 +168,7 @@
       "n": 18,
       "session": 2,
       "title": "Key-value cache arithmetic",
-      "text": "Session 2 Key-value cache arithmetic Compute key-value cache bytes per token from a model card Predict the concurrency limit at a given context length Explain the gap between a prediction and the engine's block count 02",
+      "text": "Session 2 Key-value cache arithmetic Compute key-value cache bytes per token from a model card Predict the concurrency limit at a given context length Explain the gap between a prediction and the engine's block count 02 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day1.html#s2"
     },
     {
@@ -258,7 +258,7 @@
       "n": 28,
       "session": 3,
       "title": "Goodput against an objective",
-      "text": "Session 3 Goodput against an objective Measure time to first token and time per output token from a streamed response Compute goodput against two per-request objectives Break a request's time into queue, prefill and decode 03",
+      "text": "Session 3 Goodput against an objective Measure time to first token and time per output token from a streamed response Compute goodput against two per-request objectives Break a request's time into queue, prefill and decode 03 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day1.html#s3"
     },
     {
@@ -339,7 +339,7 @@
       "n": 37,
       "session": 4,
       "title": "Curves, not single numbers",
-      "text": "Session 4 Curves, not single numbers Build a goodput curve over concurrency with repeated runs Read the knee of a curve and state a capacity with its variance Judge whether a benchmark is valid 04",
+      "text": "Session 4 Curves, not single numbers Build a goodput curve over concurrency with repeated runs Read the knee of a curve and state a capacity with its variance Judge whether a benchmark is valid 04 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day1.html#s4"
     },
     {
@@ -483,7 +483,7 @@
       "n": 6,
       "session": 1,
       "title": "Continuous batching and admission",
-      "text": "Session 1 Continuous batching and admission Explain iteration-level scheduling and the sequence cap Tell queueing from preemption by their metrics Choose a concurrency cap from a tail-latency and throughput plot 01",
+      "text": "Session 1 Continuous batching and admission Explain iteration-level scheduling and the sequence cap Tell queueing from preemption by their metrics Choose a concurrency cap from a tail-latency and throughput plot 01 Day 1 Model the cost first Day 2 Scheduling, adapters and constrained decoding in the engine You are here Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day2.html#s1"
     },
     {
@@ -573,7 +573,7 @@
       "n": 16,
       "session": 2,
       "title": "Long prompts slow short ones",
-      "text": "Session 2 Long prompts slow short ones Recognise prefill interference in time per output token Tune chunked prefill with a token budget Confirm a fix with a rerun against the objective 02",
+      "text": "Session 2 Long prompts slow short ones Recognise prefill interference in time per output token Tune chunked prefill with a token budget Confirm a fix with a rerun against the objective 02 Day 1 Model the cost first Day 2 Scheduling, adapters and constrained decoding in the engine You are here Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day2.html#s2"
     },
     {
@@ -654,7 +654,7 @@
       "n": 25,
       "session": 3,
       "title": "Many adapters on one base model",
-      "text": "Session 3 Many adapters on one base model Size the memory that adapter slots take from the cache Set the adapters per batch and the slot rank for the tenants served Prove that adapters keep each tenant's cache blocks apart 03",
+      "text": "Session 3 Many adapters on one base model Size the memory that adapter slots take from the cache Set the adapters per batch and the slot rank for the tenants served Prove that adapters keep each tenant's cache blocks apart 03 Day 1 Model the cost first Day 2 Scheduling, adapters and constrained decoding in the engine You are here Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day2.html#s3"
     },
     {
@@ -771,7 +771,7 @@
       "n": 38,
       "session": 4,
       "title": "Structured output in the decoder",
-      "text": "Session 4 Structured output in the decoder Explain how a grammar becomes a token mask at every step Measure the cost of the mask, the grammar compile and the output format Choose constrained-decoding settings that keep actions valid and on time 04",
+      "text": "Session 4 Structured output in the decoder Explain how a grammar becomes a token mask at every step Measure the cost of the mask, the grammar compile and the output format Choose constrained-decoding settings that keep actions valid and on time 04 Day 1 Model the cost first Day 2 Scheduling, adapters and constrained decoding in the engine You are here Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
       "href": "../slides/day2.html#s4"
     },
     {
@@ -933,7 +933,7 @@
       "n": 6,
       "session": 1,
       "title": "Quantised weights in the engine",
-      "text": "Session 1 Quantised weights in the engine Choose a weight format the accelerator supports Explain why weight-only 4-bit and FP8 kernels win different steps Measure memory, goodput and quality of each precision, by language with intervals 01",
+      "text": "Session 1 Quantised weights in the engine Choose a weight format the accelerator supports Explain why weight-only 4-bit and FP8 kernels win different steps Measure memory, goodput and quality of each precision, by language with intervals 01 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality You are here Day 4 Across replicas and cards Capstone",
       "href": "../slides/day3.html#s1"
     },
     {
@@ -1023,7 +1023,7 @@
       "n": 16,
       "session": 2,
       "title": "Cache precision buys concurrency",
-      "text": "Session 2 Cache precision buys concurrency Compute the blocks gained by a lower cache precision Measure the concurrency and goodput gained Measure long-context accuracy lost, per language, as a paired difference 02",
+      "text": "Session 2 Cache precision buys concurrency Compute the blocks gained by a lower cache precision Measure the concurrency and goodput gained Measure long-context accuracy lost, per language, as a paired difference 02 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality You are here Day 4 Across replicas and cards Capstone",
       "href": "../slides/day3.html#s2"
     },
     {
@@ -1095,7 +1095,7 @@
       "n": 24,
       "session": 3,
       "title": "Speculative decoding",
-      "text": "Session 3 Speculative decoding Compute the expected tokens per step from an acceptance rate Measure acceptance and time per output token at low and high load Decide when to switch speculation on 03",
+      "text": "Session 3 Speculative decoding Compute the expected tokens per step from an acceptance rate Measure acceptance and time per output token at low and high load Decide when to switch speculation on 03 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality You are here Day 4 Across replicas and cards Capstone",
       "href": "../slides/day3.html#s3"
     },
     {
@@ -1158,7 +1158,7 @@
       "n": 31,
       "session": 4,
       "title": "Choosing the accelerator for the workload",
-      "text": "Session 4 Choosing the accelerator for the workload Check what fits on a card and which formats it runs Predict a card's capacity at the objective from its sheet and bracket it with a run Choose the card and its count with a spare policy 04",
+      "text": "Session 4 Choosing the accelerator for the workload Check what fits on a card and which formats it runs Predict a card's capacity at the objective from its sheet and bracket it with a run Choose the card and its count with a spare policy 04 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality You are here Day 4 Across replicas and cards Capstone",
       "href": "../slides/day3.html#s4"
     },
     {
@@ -1311,7 +1311,7 @@
       "n": 5,
       "session": 1,
       "title": "Disaggregated prefill and decode",
-      "text": "Session 1 Disaggregated prefill and decode Predict the load on separate prefill and decode pools Compute the cost of moving the cache between them State when disaggregation pays for a traffic mix 01",
+      "text": "Session 1 Disaggregated prefill and decode Predict the load on separate prefill and decode pools Compute the cost of moving the cache between them State when disaggregation pays for a traffic mix 01 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards You are here Capstone",
       "href": "../slides/day4.html#s1"
     },
     {
@@ -1374,7 +1374,7 @@
       "n": 12,
       "session": 2,
       "title": "Routing across replicas",
-      "text": "Session 2 Routing across replicas Compare round-robin and prefix-aware routing on cache hits and latency Write a prefix-aware router with a load limit Detect a hot spot and correct it 02",
+      "text": "Session 2 Routing across replicas Compare round-robin and prefix-aware routing on cache hits and latency Write a prefix-aware router with a load limit Detect a hot spot and correct it 02 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards You are here Capstone",
       "href": "../slides/day4.html#s2"
     },
     {
@@ -1446,7 +1446,7 @@
       "n": 20,
       "session": 3,
       "title": "Queueing, answer length and the tail",
-      "text": "Session 3 Queueing, answer length and the tail Check engine logs against Little's law Find the knee where waiting leaves the objective Choose a queue order and bound the worst wait 03",
+      "text": "Session 3 Queueing, answer length and the tail Check engine logs against Little's law Find the knee where waiting leaves the objective Choose a queue order and bound the worst wait 03 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards You are here Capstone",
       "href": "../slides/day4.html#s3"
     },
     {
@@ -1545,7 +1545,7 @@
       "n": 31,
       "session": 4,
       "title": "One model on two cards",
-      "text": "Session 4 One model on two cards Compute the cache and the all-reduce cost of tensor parallelism Compare tensor parallelism with two replicas on a busy evening State the link time and failure domain a topology rests on 04",
+      "text": "Session 4 One model on two cards Compute the cache and the all-reduce cost of tensor parallelism Compare tensor parallelism with two replicas on a busy evening State the link time and failure domain a topology rests on 04 Day 1 Model the cost first Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards You are here Capstone",
       "href": "../slides/day4.html#s4"
     },
     {

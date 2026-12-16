@@ -72,6 +72,8 @@ Scores are reported with 95% intervals; comparisons on the same items are paired
 - Explain why weight-only 4-bit and FP8 kernels win different steps
 - Measure memory, goodput and quality of each precision, by language with intervals
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#formats] Weights in 8 or 4 bits halve or quarter the bytes each step reads
 
 *Number formats*
@@ -194,6 +196,8 @@ Compare 8-bit and 4-bit weights against the 16-bit base model on memory, goodput
 - Measure the concurrency and goodput gained
 - Measure long-context accuracy lost, per language, as a paired difference
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#cache-bytes] An 8-bit cache stores each key and value in one byte: twice the blocks
 
 *Lab 3.2 · task 1*
@@ -284,6 +288,8 @@ Switch the cache to 8 bits, measure the concurrency and goodput gained and the l
 - Measure acceptance and time per output token at low and high load
 - Decide when to switch speculation on
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#draft-and-verify] A small model drafts a few tokens; the base model checks them in one step
 
 *Speculative decoding*
@@ -361,6 +367,8 @@ Measure the draft model's acceptance rate by language and the time per output to
 - Check what fits on a card and which formats it runs
 - Predict a card's capacity at the objective from its sheet and bracket it with a run
 - Choose the card and its count with a spare policy
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#next-season] Next season brings three times today's peak: which card, and how many?
 

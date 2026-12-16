@@ -112,6 +112,8 @@ uv run jupyter lab
 - Place prefill and decode on the roofline of an accelerator
 - Predict time to first token and time per output token from first principles
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#two-phases] The prompt is read in one pass; the answer is written one token at a time
 
 *One request, two phases*
@@ -211,6 +213,8 @@ By hand, without AI: operations and bytes per token for two models on the L4, wh
 - Compute key-value cache bytes per token from a model card
 - Predict the concurrency limit at a given context length
 - Explain the gap between a prediction and the engine's block count
+
+Course map: Day 1 of 4, session 2 of 4
 
 #### [day1#keys-and-values] Every token leaves a key and a value in every layer
 
@@ -322,6 +326,8 @@ Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, th
 - Compute goodput against two per-request objectives
 - Break a request's time into queue, prefill and decode
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#three-clocks] Four clocks per request, and the objective uses three of them
 
 *What a visitor feels*
@@ -425,6 +431,8 @@ Load the visitor assistant as deployed through a streaming HTTP endpoint at thre
 - Build a goodput curve over concurrency with repeated runs
 - Read the knee of a curve and state a capacity with its variance
 - Judge whether a benchmark is valid
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#one-run-is-an-anecdote] At 8 users, the p90 TTFT of three runs spreads by 0.7 seconds
 
