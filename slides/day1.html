@@ -1,18 +1,40 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome the room and ask one calibrating question: who has watched an engine's cache usage climb to 100% in production? Their answers set the pace of Session 2. Today is arithmetic and measurement only: no optimisation before we can predict and measure.</p></aside>
+  <aside class="notes"><p>Welcome the room and ask one question to set the pace: who has watched an engine run out of memory in production? Many hands: move faster in Session 2.</p>
+    <p>Today is arithmetic and measurement only. Nothing is optimised before the room can predict and measure it.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<section class="slide" id="course-map" data-auto="map">
+  <aside class="notes"><p>Walk the room along the map: Day 1 predicts and measures, Day 2 works inside the engine, Day 3 makes answers cheaper, Day 4 spreads the work over several cards. The capstone puts all of it on one deployment. Every session slide shows where you are.</p></aside>
 </section>
 
 <section class="slide" id="four-days-one-service" data-lo="LO1 LO2 LO6">
   <div class="kicker">The course in one slide</div>
   <h2>Four days on one service: predict, measure, fix, then design</h2>
   <div class="cols cols-4 gap-s">
-    <div class="card c-teal"><h4>Day 1 · Model the cost</h4><p class="small mb0">Prefill, decode, cache arithmetic, goodput curves.</p></div>
-    <div class="card c-cyan"><h4>Day 2 · Inside the engine</h4><p class="small mb0">Three seeded faults, batching, chunking, adapters, constrained decoding.</p></div>
-    <div class="card c-coral"><h4>Day 3 · Cheaper tokens</h4><p class="small mb0">Precision and its kernels, speculation, the card, each re-evaluated.</p></div>
-    <div class="card c-purple"><h4>Day 4 · Several cards</h4><p class="small mb0">Disaggregation, routing, the waiting queue, one model on two cards.</p></div>
+    <div class="card c-teal"><h4>Day 1 · The cost model</h4><p class="small mb0">Predict speed and memory on paper, then measure them.</p></div>
+    <div class="card c-cyan frag" data-frag="a"><h4>Day 2 · Inside the engine</h4><p class="small mb0">Repair three broken deployments, then price two new features.</p></div>
+    <div class="card c-coral frag" data-frag="b"><h4>Day 3 · Cheaper answers</h4><p class="small mb0">Fewer bits, guessed words, the choice of card, with quality scored each time.</p></div>
+    <div class="card c-purple frag" data-frag="c"><h4>Day 4 · Several cards</h4><p class="small mb0">Divide the work, route it, order the queue.</p></div>
   </div>
-  <p class="small mt">The capstone tunes the deployment you measure today until it meets its objectives at the lowest cost you can defend.</p>
-  <aside class="notes"><p>Make the method explicit: every change in this course is predicted on paper first, then measured, then re-evaluated for quality in Arabic and English. A change that cannot be measured does not go into the capstone.</p></aside>
+  <p class="small mt frag" data-frag="d">The capstone tunes the deployment you measure today.</p>
+  <aside class="notes"><p>Presses 1 to 3: one day each. Press 4: the capstone, which tunes that deployment until it meets its objective at the lowest cost they can defend.</p>
+    <p>Make the method explicit: every change in this course is predicted on paper, then measured, then scored again for quality in Arabic and English. A change that cannot be measured does not go into the capstone.</p></aside>
+</section>
+
+<section class="slide" id="course-assumes">
+  <div class="kicker">Before we start</div>
+  <h2>Five ideas this course assumes</h2>
+  <ul class="bullets">
+    <li class="frag" data-frag="a">A <dfn>token</dfn> is a piece of text that the model reads or writes as one unit.</li>
+    <li class="frag" data-frag="b">A model's <dfn data-term="weights">weights</dfn> are the learned numbers it multiplies by. Its precision is the number of bits that store each one.</li>
+    <li class="frag" data-frag="c">An <dfn>accelerator</dfn> is the chip that runs the model, such as a GPU, with its own memory.</li>
+    <li class="frag" data-frag="d">An <dfn data-term="inference engine|serving engine">inference engine</dfn>, such as vLLM, runs the model on many requests in steps. The requests in one step are the <dfn data-term="batch|batches|batching">batch</dfn>.</li>
+    <li class="frag" data-frag="e">The <dfn data-term="90th percentile|p90|p99|p50">90th percentile</dfn> (p90) of a wait: nine requests in ten wait no longer. Likewise p50 and p99.</li>
+  </ul>
+  <aside class="notes"><p>One press per idea: token, weights, accelerator, engine and batch, p90. Before each press name the idea and ask for it in one sentence; move on as soon as the sentence is right.</p>
+    <p>This is a refresher, not a lesson. Depth on operating models is in AE-305, and on accelerators in a cluster in AE-307.</p></aside>
 </section>
 
 <section class="slide" id="case-visitor-assistant" data-lo="LO1 LO2">
@@ -20,14 +42,15 @@
   <h2>The visitor assistant is too slow at the evening peak and too costly</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li><b>A national events authority</b> (fictional; the case organisation) runs a bilingual visitor assistant.</li>
-      <li>Three tenants share it: an arts festival, a concert series, a heritage week.</li>
-      <li>One leased L4 accelerator serves Qwen3-8B in 16 bits.</li>
-      <li>40,000 synthetic requests a day; 7,656 in the busiest hour; 55% Arabic; 18% ask about long event terms.</li>
+      <li><b>A national events authority</b> (fictional; the case organisation) answers visitors in Arabic and English with an assistant.</li>
+      <li class="frag" data-frag="a">Three organisers, its <dfn data-term="tenant">tenants</dfn>, share it: an arts festival, a concert series, a heritage week.</li>
+      <li class="frag" data-frag="b">One leased L4 accelerator serves Qwen3-8B in 16 bits.</li>
+      <li class="frag" data-frag="c">40,000 synthetic requests a day; 7,656 in the busiest hour; 55% Arabic; 18% ask about long event terms.</li>
     </ul>
-    <div class="card c-coral flat"><h4>The complaint</h4><p class="small mb0">Visitors wait, answers crawl, and the lease is the largest line of the digital services budget. The head of visitor digital services wants the objective met at a cost she can defend.</p></div>
+    <div class="card c-coral flat frag" data-frag="d"><h4>The complaint</h4><p class="small mb0">Visitors wait, answers crawl and the lease is expensive. The head of visitor digital services wants the objective met at a cost she can defend.</p></div>
   </div>
-  <aside class="notes"><p>All data is synthetic and generated with a fixed seed (labs/prepare_data.py, seed 401). The model card and the accelerator sheet are real and copied from the official pages; the traffic, the deployment and the evaluation outcomes are not.</p></aside>
+  <aside class="notes"><p>Press 1: who shares the assistant. Press 2: what it runs on. Press 3: the traffic. Press 4: the complaint.</p>
+    <p>All data is synthetic and generated with a fixed seed (labs/prepare_data.py, seed 401). The model card and the accelerator sheet are real and copied from the official pages; the traffic, the deployment and the evaluation outcomes are not.</p></aside>
 </section>
 
 <section class="slide" id="people-of-the-case" data-lo="LO6">
@@ -38,24 +61,26 @@
     <tr><td>Head of visitor digital services</td><td>the service objective and the budget</td></tr>
     <tr><td>Platform engineer</td><td>the accelerator node and the engine settings</td></tr>
     <tr><td>Evaluation lead</td><td>the Arabic and English evaluation sets and their floors</td></tr>
-    <tr><td>Data protection officer</td><td>what may be cached and shared between tenants</td></tr>
+    <tr><td>Data protection officer</td><td>what may be kept and shared between tenants</td></tr>
     <tr><td>Finance analyst</td><td>the node lease and the hosted-API quote</td></tr>
   </table>
   <p class="small mt">You are the inference engineer asked to fix it.</p>
-  <aside class="notes"><p>Each role returns: the evaluation lead on Day 3 when quality is at stake, the data protection officer on Day 2 for tenant isolation in the cache, the finance analyst on Day 3 for the card leases. In the capstone defence the assessor may speak as any of them.</p></aside>
+  <aside class="notes"><p>Each role returns: the evaluation lead on Day 3 when quality is at stake, the data protection officer on Day 2 when tenants share one engine, the finance analyst on Day 3 for the card leases. In the capstone defence the assessor may speak as any of them.</p></aside>
 </section>
 
 <section class="slide" id="objective-of-the-service" data-lo="LO2">
   <div class="kicker">What "fixed" means</div>
   <h2>The objective is per request, and it has three clocks</h2>
   <div class="cols cols-4 gap-s">
-    <div class="stat center"><div class="big">2.0 s</div><div class="lbl">time to first token, at most</div></div>
-    <div class="stat center"><div class="big">150 ms</div><div class="lbl">time per output token, at most</div></div>
-    <div class="stat center"><div class="big">1.0 s</div><div class="lbl">longest pause between two tokens, at most</div></div>
-    <div class="stat center"><div class="big">90%</div><div class="lbl">of peak requests meet all three</div></div>
+    <div class="stat center"><div class="big frag" data-frag="a">2.0 s</div><div class="lbl"><dfn data-term="time to first token|TTFT">time to first token</dfn> (TTFT), at most</div></div>
+    <div class="stat center"><div class="big frag" data-frag="a">150 ms</div><div class="lbl"><dfn data-term="time per output token|TPOT">time per output token</dfn> (TPOT), at most</div></div>
+    <div class="stat center"><div class="big frag" data-frag="a">1.0 s</div><div class="lbl">longest pause between two tokens, the <dfn data-term="stall|longest stall">stall</dfn>, at most</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">90%</div><div class="lbl">of peak requests meet all three</div></div>
   </div>
-  <div class="callout note mt"><b>Today's question.</b> How far is the deployment from that, and can we say so before we measure?</div>
-  <aside class="notes"><p>The objectives live in labs/data/objectives.json. 150 ms a token is about seven tokens a second, faster than a visitor reads, which is why it is the decoding objective; the first token is what makes the assistant feel responsive; and an answer that freezes for more than a second mid-sentence reads as broken, whatever its average pace.</p></aside>
+  <div class="callout note mt frag" data-frag="c"><b>Today's question.</b> How far is the deployment from that, and can we say so before we measure?</div>
+  <aside class="notes"><p>Only the three names show. Ask: as a visitor, what would you accept on each clock? Collect a number for each, then press 1 shows the three limits.</p>
+    <p>Press 2: the share of requests that must meet all three. Press 3: today's question.</p>
+    <p>The objectives are in labs/data/objectives.json. 150 ms a token is about seven tokens a second, faster than a visitor reads; the first token makes the assistant feel responsive; an answer that freezes for more than a second reads as broken, whatever its average pace.</p></aside>
 </section>
 
 <section class="slide" id="setup-check" data-lo="LO1">
@@ -63,10 +88,9 @@
   <h2>A laptop processor or a Colab runtime is enough</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Clone the course repository and open <code>labs/</code>.</li>
-      <li>Install <code>uv</code>, then <code>uv sync</code> in <code>labs/</code>.</li>
-      <li>Or open any lab in Colab from the course page: the first cell clones the repository.</li>
-      <li>No model is downloaded to your laptop, and no key is needed today.</li>
+      <li>Clone the repository, install <code>uv</code>, then run <code>uv sync</code> in <code>labs/</code>.</li>
+      <li>Or open any lab in Colab from the course page.</li>
+      <li>No model is downloaded, and no key is needed.</li>
     </ul>
     <pre class="code s" data-file="labs/"><code class="language-bash">uv sync
 uv run prepare_data.py   # optional: same bytes
@@ -79,93 +103,102 @@ uv run jupyter lab</code></pre>
   <div class="kicker">Two tiers</div>
   <h2>The labs run a simulator of the engine; a notebook GPU can run the real one</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Simulator tier (default)</h4><p class="small mb0">A course simulator of a serving engine: continuous batching, a paged cache with prefix hashing, chunked prefill, preemption. Calibrated from the real model card and spec sheet. Every supplied run comes from it and is marked synthetic.</p></div>
-    <div class="card c-purple"><h4>Engine tier (optional)</h4><p class="small mb0">On a free notebook GPU, an OpenAI-compatible engine with a small open-weight model. The same load generator measures it. The model is downloaded into the notebook runtime, never to a laptop.</p></div>
+    <div class="card c-teal"><h4>Simulator (default)</h4><p class="small mb0">A model of an inference engine, calibrated from the real model card and spec sheet. Its runs are marked synthetic.</p></div>
+    <div class="card c-purple"><h4>Real engine (optional)</h4><p class="small mb0">A small open-weight model on a free notebook GPU, under the same load generator. Nothing is downloaded to a laptop.</p></div>
   </div>
-  <aside class="notes"><p>Be clear with the room: the simulator's numbers are teaching numbers. They behave the way engines behave because they follow the same arithmetic, but they are not a benchmark of the L4. AI policy today: no assistant for the hand sizing of Labs 1.1 and 1.2; an assistant may explain code and metrics in Labs 1.3 and 1.4 but does not choose settings.</p></aside>
+  <aside class="notes"><p>Be clear with the room: the simulator's numbers are teaching numbers. They behave as engines behave because they follow the same arithmetic, but they are not a benchmark of the L4.</p>
+    <p>AI use today: no assistant for the hand sizing of Labs 1.1 and 1.2; an assistant may explain code and metrics in Labs 1.3 and 1.4 but does not choose settings.</p></aside>
 </section>
-
-<section class="slide" id="agenda" data-auto="agenda"></section>
 
 <!-- Session 1 -->
 
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" id="two-phases" data-lo="LO1">
-  <div class="kicker">One request, two phases</div>
-  <h2>The prompt is read in one pass; the answer is written one token at a time</h2>
+<section class="slide" id="two-phases" data-lo="LO1" data-label="One request">
+  <div class="kicker">One request, from start to end</div>
+  <h2>What happens between a question and the last word of its answer?</h2>
   <div class="flow">
     <div class="step c-navy"><b>1 · Prompt</b>2,000 tokens arrive</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>2 · Prefill</b>all 2,000 in one pass</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>3 · First token</b>the visitor sees a reply start</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>4 · Decode</b>one pass per token</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-teal frag" data-frag="a"><b>2 · <dfn>Prefill</dfn></b>all 2,000 read in one pass</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>3 · First token</b>the reply starts</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>4 · <dfn data-term="decode|decoding|decodes|decoded">Decode</dfn></b>one pass for every further token</div>
   </div>
-  <div class="callout tip mt"><b>Two phases, two bottlenecks.</b> Prefill does a lot of work per byte read; decode does almost none.</div>
-  <aside class="notes"><p>Draw the timeline on the board: a long block for prefill, then many thin slices for decode. Ask: which part does the visitor feel as waiting, and which as reading speed? That maps to the two objectives.</p></aside>
+  <div class="callout tip mt frag" data-frag="c"><b>Two phases, two clocks.</b> Prefill sets the time to first token; decode sets the time per output token.</div>
+  <aside class="notes"><p>Ask: 2,000 tokens have arrived. Does the model read them one by one, or together? Press 1: together, in one pass.</p>
+    <p>Ask: and the answer, all at once too? Press 2: no, one pass per token, because each token depends on the one before.</p>
+    <p>Draw it on the board: one long block, then many thin slices. Ask: which of the objective's clocks does each phase set? Press 3 answers.</p></aside>
 </section>
 
-<section class="slide" id="two-operations-per-weight" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · task 2</div>
-  <h2>A token costs about two operations per weight, and a read of every weight</h2>
+<section class="slide" id="two-operations-per-weight" data-lo="LO1" data-label="One token">
+  <div class="kicker">The bill of one token</div>
+  <h2>What does the model do to produce one token?</h2>
   <table class="t">
     <tr><th>Model</th><th class="num">Operations per token</th><th class="num">Bytes read per step (16-bit)</th><th class="num">Operations per byte</th></tr>
-    <tr><td>Qwen3-8B (base)</td><td class="num">15.14 G</td><td class="num">16.40 GB</td><td class="num">0.92</td></tr>
-    <tr><td>Qwen3-1.7B (smaller model)</td><td class="num">3.42 G</td><td class="num">3.40 GB</td><td class="num">1.01</td></tr>
+    <tr><td>Qwen3-8B (base)</td><td class="num frag" data-frag="a">15.14 G</td><td class="num frag" data-frag="b">16.40 GB</td><td class="num frag" data-frag="c">0.92</td></tr>
+    <tr><td>Qwen3-1.7B (smaller model)</td><td class="num frag" data-frag="a">3.42 G</td><td class="num frag" data-frag="b">3.40 GB</td><td class="num frag" data-frag="c">1.01</td></tr>
   </table>
-  <p class="small mt">Operations: 2 × (non-embedding parameters + the output head, hidden size × vocabulary). Bytes: every parameter, 2 bytes each.</p>
-  <aside class="notes"><p>Numbers from Lab 1.1's run. The output head matters: 4,096 × 151,936 is 0.62 billion weights, almost a tenth of the work. The embedding is a lookup, not a multiply. Sources: Qwen3-8B model card and configuration on Hugging Face.</p></aside>
+  <p class="small mt frag" data-frag="a">Operations: a multiply and an add per weight, without the embedding, with the output head (hidden size × vocabulary).</p>
+  <p class="small frag" data-frag="b">Bytes: every weight, 2 bytes each.</p>
+  <aside class="notes"><p>The base model has 8.2 billion weights. Ask: how many operations does one token need? Press 1: about two per weight.</p>
+    <p>Ask: and how many bytes must reach the chip for one step? Press 2: all the weights, in 16 bits. Press 3: the ratio, about one operation per byte read.</p>
+    <p>These are the numbers of Lab 1.1, task 2. The output head matters: 4,096 × 151,936 is 0.62 billion weights, almost a tenth of the work. The embedding is a lookup, not a multiply. Source: Qwen3-8B model card and configuration on Hugging Face.</p></aside>
 </section>
 
-<section class="slide" id="roofline-for-serving" data-lo="LO1">
-  <div class="kicker">The roofline</div>
-  <h2>Below the ridge a step waits on memory; above it, on arithmetic</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li><b>Intensity</b> = operations ÷ bytes moved.</li>
-      <li><b>Ridge point</b> = reachable operations per second ÷ reachable bytes per second.</li>
-      <li>On the L4: 121 dense BF16 TFLOPS at 45%, 300 GB/s at 80%: <b>227 operations per byte</b>.</li>
-      <li>The sheet prints 242 TFLOPS <em>with sparsity</em>; dense is half.</li>
-    </ul>
-    <div class="card c-navy tint"><h4>Recap from AE-206</h4><p class="small mb0">The roofline of a layer and the efficiencies of an accelerator are in AE-206, Day 1. Here we apply it to the two phases of a language model.</p></div>
-  </div>
-  <aside class="notes"><p>The 45% and 80% are the node's measured shares of peak, given in the lab (the simulator's calibration). Ask why a real engine never reaches the sheet's peak: kernel launch, small matrices, attention, sampling. Sources: NVIDIA L4 specifications page.</p></aside>
+<section class="slide" id="roofline-for-serving" data-lo="LO1" data-label="One step">
+  <div class="kicker">Two limits on every step</div>
+  <h2>What sets how long a step takes?</h2>
+  <ul class="bullets">
+    <li class="frag" data-frag="a">A step computes and reads at the same time: the slower of the two sets its time. This model is the <dfn>roofline</dfn>.</li>
+    <li class="frag" data-frag="b"><dfn>Arithmetic intensity</dfn> = operations ÷ bytes moved.</li>
+    <li class="frag" data-frag="c">The <dfn data-term="ridge point|ridge">ridge point</dfn> is the intensity that keeps both busy. On the L4: 121 TFLOPS at 45% over 300 GB/s at 80%, <b>227 operations per byte</b>.</li>
+    <li class="frag" data-frag="d">Below the ridge a step is <dfn>memory-bound</dfn>; above it, <dfn>compute-bound</dfn>.</li>
+  </ul>
+  <div class="callout warn mt frag" data-frag="e"><b>What goes wrong.</b> The sheet prints 242 TFLOPS <em>with sparsity</em>; a dense model gets half.</div>
+  <aside class="notes"><p>Say: the chip computes while it reads. Ask: if reading takes 68 ms and computing 1 ms, how long is the step? Press 1: the slower one decides.</p>
+    <p>Press 2: the ratio from the last slide gets its name. Say: this card can do 54 trillion operations and read 240 billion bytes a second. Ask: how many operations per byte keep both busy? Press 3: 227.</p>
+    <p>Press 4: the names of the two sides. Press 5: the trap in the sheet, which returns in Lab 1.1, task 1.</p>
+    <p>The 45% and 80% are the node's measured shares of peak, given in the lab. A real engine never reaches the sheet's peak: kernel launch, small matrices, attention and sampling all take time. Source: NVIDIA L4 specifications page. Depth on the roofline of a layer is in AE-206.</p></aside>
 </section>
 
-<section class="slide" id="prefill-is-compute-bound" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · task 3</div>
-  <h2>A 2,000-token prefill is bound by arithmetic, eight times over</h2>
+<section class="slide" id="prefill-is-compute-bound" data-lo="LO1" data-label="A long prompt">
+  <div class="kicker">Reading a prompt</div>
+  <h2>2,000 tokens in one pass: is the time arithmetic or reading?</h2>
   <div class="bars">
-    <div class="row"><span>Compute time</span><div class="bar c-coral" style="--w:100%"></div><span class="val">0.578 s</span></div>
-    <div class="row"><span>Weight reads</span><div class="bar c-teal" style="--w:12%"></div><span class="val">0.068 s</span></div>
+    <div class="row"><span>Compute time</span><div class="bar c-coral frag" data-frag="a" style="--w:100%"></div><span class="val frag" data-frag="a">0.578 s</span></div>
+    <div class="row"><span>Weight reads</span><div class="bar c-teal frag" data-frag="a" style="--w:12%"></div><span class="val frag" data-frag="a">0.068 s</span></div>
   </div>
-  <p class="small mt">2,000 tokens share one read of the weights. The prompt's length sets the time to first token.</p>
-  <aside class="notes"><p>Attention adds 4 × layers × heads × head size operations per token per earlier token; at 2,000 tokens that is small next to the weights but it grows with the square of the prompt. Long documents (Day 2) make it matter.</p></aside>
+  <p class="small mt frag" data-frag="b">Compute-bound, eight times over: 2,000 tokens share one read of the weights. The prompt's length sets the time to first token.</p>
+  <aside class="notes"><p>Vote: arithmetic or reading? Press 1 shows both times. Ask someone who voted right to say why. Press 2: the weights are read once for all 2,000 tokens, and the operations are done 2,000 times.</p>
+    <p>Lab 1.1, task 3. Attention adds 4 × layers × heads × head size operations per token for each earlier token; at 2,000 tokens that is small, but it grows with the square of the prompt. Long documents (Day 2) make it matter.</p></aside>
 </section>
 
-<section class="slide" id="decode-is-memory-bound" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · task 4</div>
-  <h2>Decoding one token does 0.92 operations per byte: it waits on memory</h2>
+<section class="slide" id="decode-is-memory-bound" data-lo="LO1" data-label="One token at a time">
+  <div class="kicker">Writing an answer</div>
+  <h2>One answer alone on the card, one token per step. What does each step wait for?</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">0.92</div><div class="lbl">operations per byte at batch 1</div></div>
-    <div class="stat center"><div class="big">246</div><div class="lbl">sequences decoded together to reach the ridge</div></div>
+    <div class="stat center"><div class="big">0.92</div><div class="lbl">operations per byte for one answer</div><p class="small frag" data-frag="a">Far below the ridge of 227: it waits for memory.</p></div>
+    <div class="stat center frag" data-frag="b"><div class="big">246</div><div class="lbl">answers (sequences) decoded in one step to reach the ridge</div></div>
   </div>
-  <div class="callout tip mt"><b>Batching is free until the ridge.</b> Each extra sequence in a decode step reuses the same weight read.</div>
-  <aside class="notes"><p>This is the whole economic argument for batching. Ask: can the visitor assistant ever decode 246 sequences at once on this card? Leave the question open; Lab 1.2 answers it (no: the cache holds about 12).</p></aside>
+  <div class="callout tip mt frag" data-frag="c"><b>Batching is free until the ridge.</b> Each extra sequence in a decode step reuses the same read of the weights.</div>
+  <aside class="notes"><p>Ask the heading. Whoever compares 0.92 with the ridge point has it. Press 1.</p>
+    <p>Ask: each extra answer in the step adds its own operations but no new read of the weights. How many answers reach the ridge? 227 divided by 0.92. Press 2. Press 3: what this means for cost; it is the whole economic argument for batching.</p>
+    <p>Ask: can the assistant ever decode 246 sequences at once on this card? Leave it open; Lab 1.2 answers it (no: the memory holds about 12 conversations). Lab 1.1, task 4.</p></aside>
 </section>
 
-<section class="slide" id="predict-then-measure" data-lo="LO1">
-  <div class="kicker">Lab 1.1 · task 5</div>
-  <h2>The hand prediction lands within 10% of the single-request run</h2>
+<section class="slide" id="predict-then-measure" data-lo="LO1" data-label="Paper and run">
+  <div class="kicker">The prediction, tested</div>
+  <h2>How close does arithmetic on paper come to a run?</h2>
   <table class="t">
-    <tr><th></th><th class="num">Predicted</th><th class="num">Simulated run</th></tr>
-    <tr><td>Time to first token, 2,000-token prompt</td><td class="num">0.578 s</td><td class="num">0.599 s</td></tr>
-    <tr><td>Time per output token</td><td class="num">68.3 ms</td><td class="num">73.6 ms</td></tr>
+    <tr><th>One request alone</th><th class="num">Predicted</th><th class="num">Simulated run</th></tr>
+    <tr><td>Time to first token, 2,000-token prompt</td><td class="num">0.578 s</td><td class="num frag" data-frag="a">0.599 s</td></tr>
+    <tr><td>Time per output token</td><td class="num">68.3 ms</td><td class="num frag" data-frag="a">73.6 ms</td></tr>
   </table>
-  <p class="small mt">The gap is the step overhead and the cache reads, which grow with the context.</p>
-  <aside class="notes"><p>The point is not the simulator: it is that two lines of arithmetic predict an engine to within a tenth. When a real measurement is far from your arithmetic, suspect the measurement or the configuration first.</p></aside>
+  <p class="small mt frag" data-frag="b">Within 10%. The gap is a fixed overhead in each step, and reading the conversation so far.</p>
+  <aside class="notes"><p>Ask for a bet: within 10%, within 50%, or off by a factor of two? Press 1: the run. Press 2: where the gap comes from.</p>
+    <p>Lab 1.1, task 5. Two lines of arithmetic predict an engine to within a tenth. When a real measurement is far from your arithmetic, suspect the measurement or the configuration first.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO1">
@@ -192,88 +225,100 @@ uv run jupyter lab</code></pre>
 
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" id="keys-and-values" data-lo="LO1">
-  <div class="kicker">The cache</div>
-  <h2>Every token leaves a key and a value in every layer</h2>
-  <pre class="code" data-file="Lab 1.2 · task 1"><code class="language-python">kv_per_token = 2 * layers * kv_heads * head_dim * bytes
+<section class="slide" id="keys-and-values" data-lo="LO1" data-label="One conversation">
+  <div class="kicker">Memory per conversation</div>
+  <h2>To write the next token, the model looks back at every earlier one</h2>
+  <p>Recomputing them each time would be slow, so the engine keeps two vectors per token in every layer, a key and a value: the <dfn data-term="key-value cache|KV cache|cache">key-value cache</dfn>.</p>
+  <pre class="code frag" data-frag="a" data-file="one token of Qwen3-8B, 16-bit cache"><code class="language-python">kv_per_token = 2 * layers * kv_heads * head_dim * bytes
 #            = 2 * 36     * 8        * 128      * 2
 #            = 147,456 bytes = 144 KiB per token</code></pre>
-  <p class="small mt">A 2,000-token conversation holds 0.29 GB of cache while it is served.</p>
-  <aside class="notes"><p>The cache exists so that decode does not recompute the whole prompt for every token. It is the price of fast decoding, paid in memory, per conversation, for as long as the conversation runs. Participants sized sequences per accelerator for a cluster in AE-307 (capacity from first principles); keep the formula to a recap and spend the time on what is new here: the reserve, the block count the engine reports, and preemption when answers grow.</p></aside>
+  <p class="small mt frag" data-frag="b">A 2,000-token conversation holds 0.29 GB of cache while it is served.</p>
+  <aside class="notes"><p>Read the definition with the room. Ask: is one token a few bytes, a few kilobytes or a few megabytes? Press 1: 144 KiB. Walk through the factors: the first 2 is key and value, the last is bytes per number.</p>
+    <p>Ask: so a conversation of 2,000 tokens? Press 2.</p>
+    <p>The cache is the price of fast decoding, paid in memory, per conversation, for as long as it runs. Lab 1.2, task 1. Depth on capacity in a cluster is in AE-307; here, spend the time on the reserve, the block count the engine reports, and what happens when answers grow.</p></aside>
 </section>
 
 <section class="slide" id="grouped-query-attention" data-lo="LO1">
-  <div class="kicker">Read the model card</div>
-  <h2>Grouped-query attention cut the cache by four</h2>
+  <div class="kicker">Reading the model card</div>
+  <h2>In <dfn>grouped-query attention</dfn>, several query heads share one key-value head</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>32 query heads</h4><p class="small mb0">Used during the step, never stored.</p></div>
-    <div class="card c-coral"><h4>8 key-value heads</h4><p class="small mb0">Stored for every token: the cache is a quarter of what 32 heads would need.</p></div>
+    <div class="card c-teal"><h4>32 query heads</h4><p class="small mb0">They ask what to look for, during the step.</p></div>
+    <div class="card c-coral"><h4>8 key-value heads</h4><p class="small mb0">They hold what can be found, for every token.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> Sizing with <code>num_attention_heads</code> overestimates the cache four times and underestimates concurrency four times.</div>
-  <aside class="notes"><p>Show the configuration file of Qwen3-8B on Hugging Face: num_attention_heads 32, num_key_value_heads 8, head_dim 128. Ask the room to find the same three numbers for Qwen3-0.6B: 16, 8, 128. Its cache per token is 78% of the 8B's because it keeps 8 KV heads over 28 layers; this returns on Day 3 with speculative decoding.</p></aside>
+  <p class="mt frag" data-frag="a">Only the 8 key-value heads are stored, so the cache is a quarter of what 32 would need.</p>
+  <div class="callout warn mt frag" data-frag="b"><b>What goes wrong.</b> Sizing with <code>num_attention_heads</code> makes the cache four times too large.</div>
+  <aside class="notes"><p>Point back to the 8 in the formula. Ask: what did the model's designers save by sharing? Press 1: three quarters of the cache.</p>
+    <p>Ask: a colleague copies num_attention_heads, 32, into the formula. What does the sizing sheet then say? Press 2: four times the cache, so a quarter of the conversations that really fit.</p>
+    <p>Show the configuration file of Qwen3-8B on Hugging Face: num_attention_heads 32, num_key_value_heads 8, head_dim 128. For Qwen3-0.6B they are 16, 8 and 128; its cache per token is 78% of the 8B's, because it keeps 8 key-value heads over 28 layers. That returns on Day 3.</p></aside>
 </section>
 
-<section class="slide" id="memory-left-for-cache" data-lo="LO1">
-  <div class="kicker">Lab 1.2 · task 2</div>
-  <h2>After the weights, 3.6 GB of the 24 are left for conversations</h2>
+<section class="slide" id="memory-left-for-cache" data-lo="LO1" data-label="24 GB">
+  <div class="kicker">Where the memory goes</div>
+  <h2>A 24 GB card, 16.4 GB of weights. How much is left for conversations?</h2>
   <div class="bars">
     <div class="row"><span>Card</span><div class="bar c-navy" style="--w:100%"></div><span class="val">24.0 GB</span></div>
-    <div class="row"><span>Engine may use (90%)</span><div class="bar c-cyan" style="--w:90%"></div><span class="val">21.6 GB</span></div>
-    <div class="row"><span>Weights, 16-bit</span><div class="bar c-coral" style="--w:68%"></div><span class="val">16.4 GB</span></div>
-    <div class="row"><span>Reserve</span><div class="bar c-amber" style="--w:7%"></div><span class="val">1.6 GB</span></div>
-    <div class="row"><span>Cache</span><div class="bar c-teal" style="--w:15%"></div><span class="val">3.6 GB</span></div>
+    <div class="row frag" data-frag="a"><span>Engine may use (90%)</span><div class="bar c-cyan" style="--w:90%"></div><span class="val">21.6 GB</span></div>
+    <div class="row frag" data-frag="b"><span>Weights, 16-bit</span><div class="bar c-coral" style="--w:68%"></div><span class="val">16.4 GB</span></div>
+    <div class="row frag" data-frag="b"><span>Reserve</span><div class="bar c-amber" style="--w:7%"></div><span class="val">1.6 GB</span></div>
+    <div class="row frag" data-frag="c"><span>Cache</span><div class="bar c-teal" style="--w:15%"></div><span class="val">3.6 GB</span></div>
   </div>
-  <aside class="notes"><p>The reserve covers activations, captured graphs and the runtime; the engine reports it at start. Participants who forget it predict 45% too many conversations, outside the outcome's 25% band. That is the lesson of task 5.</p></aside>
+  <aside class="notes"><p>Take answers; most will say 7.6 GB. Press 1: the engine is allowed only 90% of the card. Press 2: the weights, and a reserve nobody asked for. Press 3: 3.6 GB.</p>
+    <p>The reserve covers activations, captured graphs and the runtime; the engine reports it at start. Participants who forget it predict 45% too many conversations, outside the 25% that the lab allows. Lab 1.2, task 2.</p></aside>
 </section>
 
-<section class="slide" id="pages-not-slabs" data-lo="LO1">
-  <div class="kicker">Paged cache</div>
-  <h2>The engine hands out the cache in blocks of 16 tokens</h2>
+<section class="slide" id="pages-not-slabs" data-lo="LO1" data-label="16 tokens at a time">
+  <div class="kicker">The cache in pieces</div>
+  <h2>The engine hands out the cache in <dfn data-term="cache block|block">blocks</dfn> of 16 tokens</h2>
   <ul class="bullets">
-    <li>A conversation takes blocks as it grows, not a slab sized for the longest possible answer.</li>
-    <li>The assistant's engine reports <b>1,525 blocks = 24,400 tokens</b> at start.</li>
-    <li>Blocks can be shared between requests with the same beginning: Day 2's prefix cache.</li>
-    <li>When no block is free, a running sequence is <b>preempted</b> and recomputed later.</li>
+    <li class="frag" data-frag="a">A conversation takes blocks as it grows, not a slab for the longest possible answer.</li>
+    <li class="frag" data-frag="b">The assistant's engine reports <b>1,525 blocks = 24,400 tokens</b> at start.</li>
+    <li class="frag" data-frag="c">Requests that start with the same text can share blocks (Day 2).</li>
+    <li class="frag" data-frag="d">When no block is free, a running sequence is <dfn data-term="preemption|preempt|preempted|preempts">preempted</dfn>: it loses its blocks and is recomputed later.</li>
   </ul>
-  <aside class="notes"><p>PagedAttention (Kwon et al., 2023) introduced block tables for the cache, borrowing virtual-memory paging; vLLM's --block-size sets the block length. Sources: arXiv 2309.06180; vLLM engine arguments.</p></aside>
+  <aside class="notes"><p>Press 1: why blocks and not slabs. Press 2: the count that the engine prints, to compare with your own. Press 3: sharing, which waits for Day 2.</p>
+    <p>Ask: every block is taken and an answer still needs one. What can the engine do? Press 4.</p>
+    <p>PagedAttention (Kwon et al., 2023) introduced block tables for the cache, borrowing virtual-memory paging; vLLM's --block-size sets the block length. Sources: arXiv 2309.06180; vLLM engine arguments.</p></aside>
 </section>
 
-<section class="slide" id="three-limits" data-lo="LO1">
-  <div class="kicker">Lab 1.2 · tasks 3 to 5</div>
-  <h2>Three context lengths, three limits, all within the 25% band</h2>
+<section class="slide" id="three-limits" data-lo="LO1" data-label="Three lengths">
+  <div class="kicker">Prediction and engine</div>
+  <h2>Does the prediction hold at three context lengths?</h2>
   <table class="t">
-    <tr><th class="num">Tokens per conversation</th><th class="num">Predicted</th><th class="num">Engine held at most</th><th class="num">Preemptions</th></tr>
-    <tr><td class="num">2,000</td><td class="num">12.2</td><td class="num">14</td><td class="num">14</td></tr>
-    <tr><td class="num">4,000</td><td class="num">6.1</td><td class="num">7</td><td class="num">13</td></tr>
-    <tr class="hl"><td class="num">8,000</td><td class="num">3.0</td><td class="num">3</td><td class="num">0</td></tr>
+    <tr><th class="num">Tokens per conversation</th><th class="num">Predicted to fit</th><th class="num">Engine held at most</th><th class="num">Preemptions</th></tr>
+    <tr><td class="num">2,000</td><td class="num">12.2</td><td class="num frag" data-frag="a">14</td><td class="num frag" data-frag="b">14</td></tr>
+    <tr><td class="num">4,000</td><td class="num">6.1</td><td class="num frag" data-frag="a">7</td><td class="num frag" data-frag="b">13</td></tr>
+    <tr><td class="num">8,000</td><td class="num">3.0</td><td class="num frag" data-frag="a">3</td><td class="num frag" data-frag="b">0</td></tr>
   </table>
-  <p class="small mt">The engine admits at the prompt's length, briefly holds one more, then preempts as answers grow.</p>
-  <aside class="notes"><p>From Lab 1.2's saturation run: 40 users, fixed lengths, a sequence cap of 64 so the cache is the limit. The 8,000-token row is the long-document visitor: three at once on the whole card.</p></aside>
+  <p class="small mt frag" data-frag="b">All within 25%. The engine lets a conversation in at its prompt's length, then preempts as answers grow.</p>
+  <aside class="notes"><p>Ask: where will the prediction miss, and in which direction? Press 1: the engine held more than predicted in two rows.</p>
+    <p>Ask: how can it hold 14 when 12.2 fit? Press 2: it did not hold them for long; look at the preemptions.</p>
+    <p>From Lab 1.2's saturation run (tasks 3 to 5): 40 users, fixed lengths, a sequence cap of 64 so that the cache is the limit. The 8,000-token row is the long-document visitor: three at once on the whole card.</p></aside>
 </section>
 
-<section class="slide" id="answers-grow-the-cache" data-lo="LO1 LO3">
-  <div class="kicker">Preemption</div>
-  <h2>A full cache preempts during decoding, not only at admission</h2>
-  <div class="cols cols-2">
-    <ul class="bullets small">
-      <li>Every answer token needs room; at 16 tokens a block, a sequence asks for a new block every 16 tokens.</li>
-      <li>No free block: the engine frees the newest sequence and recomputes it later.</li>
-      <li>The visitor sees it as a sudden stall, and the work is done twice.</li>
-    </ul>
-    <div class="card c-coral flat"><h4>Seeded fault 2</h4><p class="small mb0">Tomorrow you meet a deployment that preempts all evening. This slide is how you will recognise it.</p></div>
-  </div>
-  <aside class="notes"><p>vLLM's tuning guide describes the same behaviour: when the cache is insufficient, requests are preempted and recomputed, and it suggests more cache memory. Sources: vLLM optimisation and tuning page.</p></aside>
+<section class="slide" id="answers-grow-the-cache" data-lo="LO1 LO3" data-label="No free block">
+  <div class="kicker">When the cache fills</div>
+  <h2>The cache is full and an answer needs one more block. Who gives way?</h2>
+  <ul class="bullets">
+    <li>Every 16 tokens, each growing answer asks for a new block.</li>
+    <li class="frag" data-frag="a">None free: the engine takes the blocks of the newest sequence and recomputes it later.</li>
+    <li class="frag" data-frag="b">The visitor sees a sudden stall, and the work is done twice.</li>
+  </ul>
+  <div class="callout note mt frag" data-frag="c"><b>Tomorrow</b> you meet a deployment that does this all evening.</div>
+  <aside class="notes"><p>Ask the heading: the oldest, the longest or the newest? Press 1: the newest.</p>
+    <p>Ask: what does that visitor see? Press 2. So preemption happens in the middle of answers, not only when a request arrives. Press 3: why it matters tomorrow.</p>
+    <p>vLLM's tuning guide describes the same behaviour: when the cache is insufficient, requests are preempted and recomputed, and it suggests more cache memory. Source: vLLM optimisation and tuning page.</p></aside>
 </section>
 
-<section class="slide" id="eight-bit-weights-teaser" data-lo="LO1 LO5">
-  <div class="kicker">Lab 1.2 · stretch</div>
-  <h2>With 8-bit weights the cache more than triples</h2>
+<section class="slide" id="eight-bit-weights-teaser" data-lo="LO1 LO5" data-label="Half the bits">
+  <div class="kicker">A look ahead</div>
+  <h2>What if each weight took 8 bits instead of 16?</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">24,400</div><div class="lbl">tokens of cache, 16-bit weights</div></div>
-    <div class="stat center"><div class="big">80,016</div><div class="lbl">tokens of cache, 8-bit weights</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">80,016</div><div class="lbl">tokens of cache, 8-bit weights</div></div>
   </div>
-  <p class="small mt">Halving the weights frees 8.2 GB, all of it for conversations. Whether quality holds is Day 3's question.</p>
-  <aside class="notes"><p>Do not let the room conclude yet: this is the memory side only. The evaluation lead's sets decide on Day 3 whether 8-bit weights keep the Arabic and English scores above their floors.</p></aside>
+  <p class="small mt frag" data-frag="b">More than three times as many: half the weights is 8.2 GB, all of it for conversations. Whether quality holds is Day 3's question.</p>
+  <aside class="notes"><p>Ask for a guess: half as much cache again, double, more? Press 1. Press 2: why.</p>
+    <p>This is the stretch of Lab 1.2 and the memory side only. Do not let the room conclude yet: the evaluation sets decide on Day 3 whether 8-bit weights keep the Arabic and English scores above their floors.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO1">
@@ -300,75 +345,87 @@ uv run jupyter lab</code></pre>
 
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" id="three-clocks" data-lo="LO2">
+<section class="slide" id="three-clocks" data-lo="LO2" data-label="Inside the clocks">
   <div class="kicker">What a visitor feels</div>
   <h2>Four clocks per request, and the objective uses three of them</h2>
   <div class="cols cols-4 gap-s">
-    <div class="card c-teal"><h4>TTFT</h4><p class="small mb0">From sending to the first token: any upload, then queue plus prefill.</p></div>
-    <div class="card c-cyan"><h4>TPOT</h4><p class="small mb0">Per token after the first: the reading pace.</p></div>
-    <div class="card c-coral"><h4>Longest stall</h4><p class="small mb0">The largest gap between two tokens: the freeze.</p></div>
-    <div class="card c-purple"><h4>End to end</h4><p class="small mb0">The whole answer; not in the objective.</p></div>
+    <div class="card c-teal"><h4>TTFT</h4><p class="small mb0 frag" data-frag="a">Any upload, then queue, then prefill.</p></div>
+    <div class="card c-cyan"><h4>TPOT</h4><p class="small mb0 frag" data-frag="b">Per token after the first: the reading pace.</p></div>
+    <div class="card c-coral"><h4>Longest stall</h4><p class="small mb0 frag" data-frag="c">The largest single gap: the freeze that an average hides.</p></div>
+    <div class="card c-purple"><h4>End to end</h4><p class="small mb0 frag" data-frag="d">The whole answer. Long answers rightly take longer.</p></div>
   </div>
-  <aside class="notes"><p>vLLM reports these as histograms: vllm:time_to_first_token_seconds, vllm:inter_token_latency_seconds and vllm:request_time_per_output_token_seconds. Inter-token latency is per gap, and its largest value in a request is the stall; TPOT is the mean over the request. Sources: vLLM metrics page.</p></aside>
+  <aside class="notes"><p>Ask before press 1: the first token came late. What could have happened before it? Press 1: three stages, and only one of them is the model.</p>
+    <p>Press 2: the pace. Ask: if the average pace is fine, why time the longest gap as well? Press 3. Ask: why is end to end not in the objective? Press 4.</p>
+    <p>vLLM reports these as histograms: vllm:time_to_first_token_seconds, vllm:inter_token_latency_seconds and vllm:request_time_per_output_token_seconds. Inter-token latency is per gap, and its largest value in a request is the stall; TPOT is the mean over the request. Source: vLLM metrics page.</p></aside>
 </section>
 
 <section class="slide" id="goodput-defined" data-lo="LO2">
   <div class="kicker">The measure of this course</div>
-  <h2>Goodput counts only the requests that met the whole objective</h2>
-  <pre class="code" data-file="Lab 1.3 · task 4"><code class="language-python">met = (df.ttft_s &lt;= 2.0) &amp; (df.tpot_s &lt;= 0.150) &amp; (df.stall_s &lt;= 1.0)
+  <h2><dfn>Goodput</dfn> counts only the requests that met the whole objective</h2>
+  <pre class="code"><code class="language-python">met = (df.ttft_s &lt;= 2.0) &amp; (df.tpot_s &lt;= 0.150) &amp; (df.stall_s &lt;= 1.0)
 goodput = met.sum() / (df.end.max() - df.start.min())
 attainment = met.mean()</code></pre>
-  <p class="small mt">Throughput counts every finished request. Goodput counts the visitors who were served well.</p>
-  <aside class="notes"><p>DistServe (Zhong et al., 2024) made goodput under TTFT and TPOT objectives the measure for language model serving; the assistant's objective adds the stall because visitors complained of answers that freeze. The objective is per request: a mean under 2 s can hide a third of visitors waiting longer. Sources: arXiv 2401.09670.</p></aside>
+  <ul class="bullets mt">
+    <li class="frag" data-frag="a"><dfn>Throughput</dfn>: every finished request, per second.</li>
+    <li class="frag" data-frag="b">Goodput: those that met all three limits, per second.</li>
+    <li class="frag" data-frag="c"><dfn>Attainment</dfn>: the share that met them.</li>
+  </ul>
+  <aside class="notes"><p>Read the first line of code aloud: three conditions, joined by "and". Presses 1 to 3: the three measures in words.</p>
+    <p>Say: 60 requests finished in 100 seconds, 45 met all three limits. Ask for the three numbers: 0.60 a second, 0.45 a second, 75%.</p>
+    <p>DistServe (Zhong et al., 2024) made goodput under TTFT and TPOT objectives the measure for language model serving; the assistant's objective adds the stall because visitors complained of answers that freeze. A mean under 2 s can hide a third of visitors waiting longer. Source: arXiv 2401.09670. Lab 1.3, task 4.</p></aside>
 </section>
 
 <section class="slide" id="measure-from-the-stream" data-lo="LO2">
-  <div class="kicker">Lab 1.3 · tasks 1 and 2</div>
+  <div class="kicker">On the client's side</div>
   <h2>A client measures from the stream it receives</h2>
-  <pre class="code s" data-file="Lab 1.3"><code class="language-python">data: {"choices": [{"index": 0, "text": "tok "}]}
+  <pre class="code s" data-file="what arrives"><code class="language-python">data: {"choices": [{"index": 0, "text": "tok "}]}
 data: {"choices": [{"index": 0, "text": "tok "}]}
-data: [DONE]
-
-ttft = (times[0] - t0) / scale
+data: [DONE]</code></pre>
+  <pre class="code s frag" data-frag="a" data-file="what the client computes"><code class="language-python">ttft = (times[0] - t0) / scale
 tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
-  <aside class="notes"><p>The stand-in speaks the streaming format of OpenAI-compatible servers (vLLM, SGLang, llama.cpp server) and runs four times faster than simulated time; the scale is divided out. One request sent three times: the fastest first token about 0.5 s against the simulator's 0.45 s for the same request alone, and a median of 73 ms a token, as Lab 1.1 predicted. The first request is slower, a second or more: it also pays for starting the endpoint. On a busy laptop the stand-in runs late, never early, mostly on the first token; the tokens behind a late first token come in a burst, so one run's TPOT can even read low. The lab's checks therefore use the fastest first token and end to end and the median TPOT, and compare times with each other, not with the laptop's speed.</p></aside>
+  <aside class="notes"><p>Say: you note the time of every line that arrives. Ask: how do you get the TTFT, and how the TPOT? Press 1: both formulas. The first token is not part of the pace, so divide by one less than the number of tokens.</p>
+    <p>The stand-in speaks the streaming format of OpenAI-compatible servers (vLLM, SGLang, llama.cpp server) and runs four times faster than simulated time; the scale is divided out.</p>
+    <p>One request sent three times: the fastest first token about 0.5 s against the simulator's 0.45 s for the same request alone, and a median of 73 ms a token, as Lab 1.1 predicted. The first request is slower, a second or more: it also pays for starting the endpoint. On a busy laptop the stand-in runs late, never early, mostly on the first token; the tokens behind a late first token come in a burst, so one run's TPOT can even read low. The lab's checks therefore use the fastest first token and end to end and the median TPOT, and compare times with each other, not with the laptop's speed. Lab 1.3, tasks 1 and 2.</p></aside>
 </section>
 
 <section class="slide" id="closed-loop-users" data-lo="LO2">
   <div class="kicker">Load</div>
-  <h2>Concurrency is the number of visitors waiting for an answer at once</h2>
+  <h2><dfn>Concurrency</dfn> is the number of visitors waiting for an answer at once</h2>
   <ul class="bullets">
-    <li><b>Closed loop</b>: each user sends the next request when the last answer ends, so the load is a number of users, not a rate.</li>
-    <li>Easy to control and repeat, which is why curves are drawn over it.</li>
-    <li>Kinder than reality: when the engine slows, the users slow too.</li>
+    <li class="frag" data-frag="a">In a <dfn>closed loop</dfn> each test user sends the next request when the last answer ends.</li>
+    <li class="frag" data-frag="b">The load is a number of users, not a rate: easy to control and repeat.</li>
+    <li class="frag" data-frag="c">Kinder than reality: when the engine slows, the users slow too.</li>
   </ul>
-  <aside class="notes"><p>Keep this to a minute. Load generators with trace replay (inference-perf, Locust) offer both loops; Session 4 shows what the closed loop hides. Sources: inference-perf repository; Locust.</p></aside>
+  <aside class="notes"><p>Press 1: the definition. Press 2: why testers like it, and why curves are drawn over it. Ask: the engine becomes slow. What do these users do, and what would real visitors do? Press 3.</p>
+    <p>Keep this to a minute. Load generators with trace replay (inference-perf, Locust) offer more than this loop; Session 4 returns to what it hides. Sources: inference-perf repository; Locust.</p></aside>
 </section>
 
-<section class="slide" id="throughput-rose-goodput-fell" data-lo="LO2">
-  <div class="kicker">Lab 1.3 · tasks 3 and 4</div>
-  <h2>From 2 to 24 users, throughput more than doubled and goodput fell to zero</h2>
+<section class="slide" id="throughput-rose-goodput-fell" data-lo="LO2" data-label="2, 8 and 24 users">
+  <div class="kicker">The baseline as deployed</div>
+  <h2>Twelve times the users: what happens to throughput, and to goodput?</h2>
   <table class="t">
     <tr><th class="num">Users</th><th class="num">Throughput (req/s)</th><th class="num">Goodput (req/s)</th><th class="num">Attainment</th></tr>
-    <tr><td class="num">2</td><td class="num">0.17</td><td class="num">0.17</td><td class="num">100%</td></tr>
-    <tr><td class="num">8</td><td class="num">0.39</td><td class="num">0.19</td><td class="num">50%</td></tr>
-    <tr class="hl"><td class="num">24</td><td class="num">0.39</td><td class="num">0.00</td><td class="num">0%</td></tr>
+    <tr><td class="num">2</td><td class="num frag" data-frag="a">0.17</td><td class="num frag" data-frag="b">0.17</td><td class="num frag" data-frag="b">100%</td></tr>
+    <tr><td class="num">8</td><td class="num frag" data-frag="a">0.39</td><td class="num frag" data-frag="b">0.19</td><td class="num frag" data-frag="b">50%</td></tr>
+    <tr><td class="num">24</td><td class="num frag" data-frag="a">0.39</td><td class="num frag" data-frag="b">0.00</td><td class="num frag" data-frag="b">0%</td></tr>
   </table>
-  <p class="small mt">The baseline as deployed, through the HTTP stand-in.</p>
-  <aside class="notes"><p>These are the trainer's run of Lab 1.3 at full size; the room's numbers will differ a little, most at 8 users (50% and 54% in two runs). Past 8 users throughput stops rising: the engine is already full. The shape is what matters: an engine can be fully busy and serve nobody well.</p></aside>
+  <p class="small mt frag" data-frag="c">Throughput more than doubled while goodput fell to zero: an engine can be fully busy and serve nobody well.</p>
+  <aside class="notes"><p>Ask for a sketch of the two columns. Press 1: throughput. Past 8 users it stops rising: the engine is already full. Press 2: goodput and attainment. Press 3: the sentence to keep.</p>
+    <p>These are the trainer's run of Lab 1.3 (tasks 3 and 4) at full size, through the HTTP stand-in; the room's numbers will differ a little, most at 8 users (50% and 54% in two runs). The shape is what matters.</p></aside>
 </section>
 
-<section class="slide" id="where-the-time-went" data-lo="LO2 LO3">
-  <div class="kicker">Lab 1.3 · task 5</div>
-  <h2>At 24 users a request spends 29 seconds in the queue</h2>
+<section class="slide" id="where-the-time-went" data-lo="LO2 LO3" data-label="Inside a request">
+  <div class="kicker">Splitting the time</div>
+  <h2>At 24 users no request meets the objective. Where do the seconds go?</h2>
   <table class="t">
     <tr><th class="num">Users</th><th class="num">Queue (s)</th><th class="num">Prefill (s)</th><th class="num">Decode (s)</th></tr>
     <tr><td class="num">2</td><td class="num">0.00</td><td class="num">0.62</td><td class="num">12.55</td></tr>
     <tr><td class="num">8</td><td class="num">0.14</td><td class="num">1.20</td><td class="num">17.43</td></tr>
-    <tr class="hl"><td class="num">24</td><td class="num">29.23</td><td class="num">3.18</td><td class="num">18.81</td></tr>
+    <tr><td class="num">24</td><td class="num frag" data-frag="a"><b>29.23</b></td><td class="num frag" data-frag="a">3.18</td><td class="num frag" data-frag="a">18.81</td></tr>
   </table>
-  <p class="small mt">Mean seconds per request, from the engine's own times in the simulator.</p>
-  <aside class="notes"><p>The client sees only the stream; the engine knows when a request was first scheduled. In production the same split comes from the engine's metrics (vllm:request_queue_time_seconds, vllm:request_prefill_time_seconds, vllm:request_decode_time_seconds) or from a profiler. This breakdown is the first tool of Day 2's diagnoses. Stages before the engine (upload, resizing on the device) are AE-206's subject; here the engine's own split is enough.</p></aside>
+  <p class="small mt">Mean seconds per request, from the simulator's own times.</p>
+  <aside class="notes"><p>Ask: with 24 users, which of the three columns grows most, and to about what? Press 1: a request waits 29 seconds before anything happens to it.</p>
+    <p>The client sees only the stream; the engine knows when a request was first scheduled. In production the same split comes from the engine's metrics (vllm:request_queue_time_seconds, vllm:request_prefill_time_seconds, vllm:request_decode_time_seconds) or from a profiler. This breakdown is the first tool of Day 2's diagnoses. Lab 1.3, task 5. Depth on the stages before the engine, such as an upload, is in AE-206.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO2">
@@ -395,80 +452,91 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
 
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" id="one-run-is-an-anecdote" data-lo="LO2">
-  <div class="kicker">Variance</div>
-  <h2>At 8 users, the p90 TTFT of three runs spreads by 0.7 seconds</h2>
+<section class="slide" id="one-run-is-an-anecdote" data-lo="LO2" data-label="Three runs">
+  <div class="kicker">The same test, repeated</div>
+  <h2>Three runs of one test at 8 users. How far apart are they?</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">1.96 s</div><div class="lbl">mean p90 TTFT of three runs</div></div>
-    <div class="stat center"><div class="big">± 0.68 s</div><div class="lbl">standard deviation between them</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">± 0.68 s</div><div class="lbl">standard deviation between them</div></div>
   </div>
-  <p class="small mt">Near the knee, small changes in which requests arrive together decide who waits. A single run could have said 1.3 s or 2.6 s.</p>
-  <aside class="notes"><p>From Lab 1.4's supplied runs (synthetic, seeds 101 to 103). The variance is largest exactly where decisions are made: near the knee. A difference between two configurations smaller than this spread is not a finding.</p></aside>
+  <p class="small mt frag" data-frag="b">Which requests happen to arrive together decides who waits. One run could have said 1.3 s or 2.6 s.</p>
+  <aside class="notes"><p>Ask for a guess in seconds. Press 1. Press 2: what one run alone could have told you.</p>
+    <p>From Lab 1.4's supplied runs (synthetic, seeds 101 to 103). A difference between two configurations that is smaller than this spread is not a finding.</p></aside>
 </section>
 
-<section class="slide" id="baseline-curve" data-lo="LO2">
-  <div class="kicker">Lab 1.4 · task 4</div>
-  <h2>The baseline's goodput peaks near 6 users and collapses by 12</h2>
-  <figure class="figure">
+<section class="slide" id="baseline-curve" data-lo="LO2" data-label="Between the points">
+  <div class="kicker">The baseline, 1 to 16 users</div>
+  <h2>You have goodput at 2, 8 and 24 users. What lies between?</h2>
+  <figure class="figure frag" data-frag="a">
     <img src="../assets/d1-baseline-curve.svg" alt="Throughput keeps rising from 1 to 16 users while goodput peaks at 0.16 requests per second at 6 users and falls to 0.02 at 12 users and almost zero at 16">
-    <figcaption>Mean of three runs per point, error bars one standard deviation. Synthetic: the course simulator.</figcaption>
+    <figcaption>Mean of three runs per point, error bars one standard deviation. Synthetic.</figcaption>
   </figure>
-  <aside class="notes"><p>Point at the gap between the two lines: that gap is the work the engine does for visitors who were not served well. Ask where you would run this engine if you had to: just left of the knee, with admission control keeping it there (Day 2).</p></aside>
+  <p class="small frag" data-frag="b">Goodput peaks near 6 users and collapses by 12. The peak is the <dfn>knee</dfn>: past it, more load means fewer visitors served well.</p>
+  <aside class="notes"><p>Ask everyone to sketch the goodput line from 1 to 16 users. Press 1: the measured curve. Point at the gap between the two lines: it is work done for visitors who were not served well. Press 2 names the peak.</p>
+    <p>Ask: where would you run this engine if you had to? Just left of the knee, with the engine refusing more work than that (Day 2). Lab 1.4, task 4.</p></aside>
 </section>
 
-<section class="slide" id="the-knee" data-lo="LO2">
-  <div class="kicker">Lab 1.4 · task 2</div>
+<section class="slide" id="the-knee" data-lo="LO2" data-label="Seven points">
+  <div class="kicker">The curve as a table</div>
   <h2>Seven points, three runs each, raw rows kept</h2>
   <table class="t small">
     <tr><th class="num">Users</th><th class="num">Goodput</th><th class="num">± sd</th><th class="num">Throughput</th><th class="num">TTFT p90 (s)</th><th class="num">TPOT p90 (ms)</th></tr>
     <tr><td class="num">1</td><td class="num">0.079</td><td class="num">0.003</td><td class="num">0.080</td><td class="num">1.41</td><td class="num">75</td></tr>
     <tr><td class="num">2</td><td class="num">0.120</td><td class="num">0.010</td><td class="num">0.146</td><td class="num">1.39</td><td class="num">84</td></tr>
-    <tr class="hl"><td class="num">4</td><td class="num">0.149</td><td class="num">0.020</td><td class="num">0.255</td><td class="num">1.42</td><td class="num">99</td></tr>
+    <tr><td class="num">4</td><td class="num">0.149</td><td class="num">0.020</td><td class="num">0.255</td><td class="num">1.42</td><td class="num">99</td></tr>
     <tr><td class="num">6</td><td class="num">0.161</td><td class="num">0.021</td><td class="num">0.345</td><td class="num">1.42</td><td class="num">110</td></tr>
     <tr><td class="num">8</td><td class="num">0.116</td><td class="num">0.032</td><td class="num">0.399</td><td class="num">1.96</td><td class="num">122</td></tr>
     <tr><td class="num">12</td><td class="num">0.020</td><td class="num">0.012</td><td class="num">0.441</td><td class="num">11.42</td><td class="num">128</td></tr>
     <tr><td class="num">16</td><td class="num">0.006</td><td class="num">0.009</td><td class="num">0.443</td><td class="num">20.81</td><td class="num">132</td></tr>
   </table>
-  <aside class="notes"><p>The 6-user row is the participant's own point in the lab; the others are supplied. Note what breaks first: the stall. Already at 2 users, 18% of requests freeze for over a second while another visitor's prompt is processed whole (Day 2's third fault). Then TTFT: between 8 and 12 users the p90 jumps from 2 s to 11 s, where Lab 1.2 said the cache fills. TPOT stays under 150 ms throughout. Note the spread at 6 and 8 users: the knee is not sharp.</p></aside>
+  <p class="small frag" data-frag="a">The stall breaks first: at 2 users, 18% of requests already freeze for over a second.</p>
+  <aside class="notes"><p>Give the room a minute to read. Ask: at 2 users both columns on the right are inside their limits, yet goodput is below throughput. What is failing? Press 1: the third clock, which the table does not show.</p>
+    <p>The cause is Day 2's third fault; do not name it yet. TTFT breaks next: between 8 and 12 users its p90 jumps from 2 s to 11 s, where Lab 1.2 said the cache fills. TPOT stays under 150 ms throughout. The spread at 6 and 8 users says that the knee is not sharp.</p>
+    <p>The 6-user row is the participant's own point in Lab 1.4; the others are supplied.</p></aside>
 </section>
 
 <section class="slide" id="benchmark-validity" data-lo="LO2">
-  <div class="kicker">Benchmark validity</div>
+  <div class="kicker">Can it be trusted?</div>
   <h2>A curve is evidence only if someone else can rerun it</h2>
   <div class="cols cols-2">
-    <ul class="bullets small">
-      <li>The same trace, or a named sample of it, with its seed.</li>
+    <ul class="bullets small frag" data-frag="a">
+      <li>The same trace or sample, with its seed.</li>
       <li>Warm-up dropped: the first 10% of each run here.</li>
-      <li>Enough requests per point to fill the engine many times.</li>
+      <li>Enough requests to fill the engine many times.</li>
       <li>Three or more repeats, and the spread reported.</li>
     </ul>
-    <ul class="bullets small">
+    <ul class="bullets small frag" data-frag="b">
       <li>The raw per-request rows kept beside the plot.</li>
       <li>The configuration and the engine version recorded.</li>
       <li>The objectives written on the plot.</li>
-      <li>Closed or open loop stated.</li>
+      <li>How load was generated, such as a closed loop.</li>
     </ul>
   </div>
-  <aside class="notes"><p>This is the checklist of the capstone's "benchmark method" criterion, worth 25 of 100. Ask which item a vendor's published throughput number usually leaves out (often the objectives and the spread).</p></aside>
+  <aside class="notes"><p>Ask: a colleague sends you a plot. What would you need to reproduce it? Collect answers, then press 1: how the runs were made. Press 2: what is kept and stated.</p>
+    <p>Ask which item a vendor's published throughput number usually leaves out: often the objectives and the spread.</p>
+    <p>This is the checklist of the capstone's "benchmark method" criterion, worth 25 of 100.</p></aside>
 </section>
 
-<section class="slide" id="closed-loop-hides-the-queue" data-lo="LO2">
-  <div class="kicker">Lab 1.4 · stretch</div>
-  <h2>Replayed at real arrival times, the peak queues for minutes</h2>
+<section class="slide" id="closed-loop-hides-the-queue" data-lo="LO2" data-label="Real arrivals">
+  <div class="kicker">Two ways to send load</div>
+  <h2>What would the same engine do with visitors who do not wait for each other?</h2>
   <div class="cols cols-2">
     <div class="card c-teal"><h4>Closed loop, 16 users</h4><p class="small mb0">0.44 requests per second, p90 TTFT 21 s. The users waited for each other.</p></div>
-    <div class="card c-coral"><h4>Open loop, two minutes of the peak</h4><p class="small mb0">0.45 requests per second served while 2.13 arrive; p90 TTFT 372 s and growing.</p></div>
+    <div class="card c-coral"><h4>Two minutes of the peak</h4><p class="small mb0 frag" data-frag="a">In an <dfn>open loop</dfn> requests arrive at their own times, whatever the engine does: 2.13 per second here.</p><p class="small mb0 mt-s frag" data-frag="b">0.45 per second served; p90 TTFT 372 s and growing.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> A closed-loop test at "high concurrency" can look survivable while real arrivals would grow the queue without bound.</div>
-  <aside class="notes"><p>Open-loop numbers from the stretch's quick run: 120 seconds of the busiest hour replayed. Arrivals at 2.13 per second against a best goodput of 0.16: the baseline is short by a factor of about thirteen. That number is the capstone's starting gap.</p></aside>
+  <div class="callout warn mt frag" data-frag="c"><b>What goes wrong.</b> A closed loop never shows a queue that grows without bound.</div>
+  <aside class="notes"><p>Press 1: the other way to generate load. Ask: the closed loop gave a p90 TTFT of 21 seconds. What will the open loop give after two minutes? Press 2: six minutes, and growing. Press 3: why the two differ.</p>
+    <p>Open-loop numbers come from the quick run of Lab 1.4's stretch: 120 seconds of the busiest hour replayed. Arrivals of 2.13 per second against a best goodput of 0.16: the baseline is short by a factor of about thirteen. That number is the capstone's starting gap.</p></aside>
 </section>
 
-<section class="slide" id="capacity-claim" data-lo="LO2">
-  <div class="kicker">Lab 1.4 · task 5</div>
+<section class="slide" id="capacity-claim" data-lo="LO2" data-label="The claim">
+  <div class="kicker">Writing it down</div>
   <h2>A capacity claim names the point, its spread and the objectives</h2>
-  <div class="callout note"><b>Claim.</b> The baseline serves at most 0.16 ± 0.02 good requests per second (mean ± sd of 3 runs) at 6 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising.</div>
-  <p class="small mt">The evening peak brings 2.13 requests per second: thirteen times this.</p>
-  <aside class="notes"><p>Have two participants read their claims aloud and let the room check each against the validity checklist. The claim goes into the capstone report as the "before".</p></aside>
+  <div class="callout note frag" data-frag="a"><b>Claim.</b> The baseline serves at most 0.16 ± 0.02 good requests per second (mean ± sd of 3 runs) at 6 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising.</div>
+  <p class="small mt frag" data-frag="b">The evening peak brings 2.13 a second: thirteen times this.</p>
+  <aside class="notes"><p>Give everyone two minutes to write the claim for the baseline, then have two participants read theirs aloud. The room checks each against the validity checklist. Press 1: one version.</p>
+    <p>Ask: how many times short of the peak is that? Press 2.</p>
+    <p>The claim goes into the capstone report as the "before". Lab 1.4, task 5.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO2">
@@ -495,11 +563,11 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
   <div class="kicker">Day 1 · three things to keep</div>
   <h2>Predict first, measure with spread, judge by goodput</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Two phases</h4><p class="small mb0">Prefill waits on arithmetic, decode on memory. Two lines of arithmetic predict both.</p></div>
-    <div class="card c-cyan"><h4>The cache decides</h4><p class="small mb0">3.6 GB of cache holds about 12 conversations of 2,000 tokens: that, not compute, limits the baseline.</p></div>
-    <div class="card c-coral"><h4>Curves with spread</h4><p class="small mb0">Goodput over concurrency, three runs a point, raw rows kept: 0.16 at the knee.</p></div>
+    <div class="card c-teal frag" data-frag="a"><h4>Two phases</h4><p class="small mb0">Prefill waits on arithmetic, decode on memory.</p></div>
+    <div class="card c-cyan frag" data-frag="b"><h4>The cache decides</h4><p class="small mb0">3.6 GB of cache holds about 12 conversations of 2,000 tokens: that, not compute, limits the baseline.</p></div>
+    <div class="card c-coral frag" data-frag="c"><h4>Curves with spread</h4><p class="small mb0">Goodput over concurrency, three runs a point, raw rows kept: 0.16 at the knee.</p></div>
   </div>
-  <aside class="notes"><p>Ask each table for the one number from today they would put in front of the head of visitor digital services. Most will pick the factor of thirteen.</p></aside>
+  <aside class="notes"><p>One press per card. Then ask each table for the one number from today they would put in front of the head of visitor digital services. Most will pick the factor of thirteen between the knee and the peak, which is not on the slide.</p></aside>
 </section>
 
 <section class="slide dark" id="tomorrow-inside-the-engine" data-lo="LO3 LO4">
@@ -507,8 +575,8 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
   <h2>Tomorrow: three broken deployments, and the settings that fix them</h2>
   <ul class="bullets">
     <li>Keep your sizing sheet and your curve: Day 2 starts from them.</li>
-    <li>Read the vLLM page on chunked prefill and preemption (in the sources) before the session.</li>
-    <li>Think of one prompt you know whose beginning changes on every request.</li>
+    <li>Read vLLM's page on optimisation and tuning (in the sources).</li>
+    <li>Think of a service where several customers share one model but each wants its own behaviour.</li>
   </ul>
-  <aside class="notes"><p>The pre-reading is short and practical. The last bullet prepares Session 2.3: the assistant's prompt starts with a per-request header, which defeats the prefix cache.</p></aside>
+  <aside class="notes"><p>The pre-reading is short and practical. The last bullet prepares Session 3, where the three organisers each want their own model behaviour on one card.</p></aside>
 </section>
