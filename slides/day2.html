@@ -394,7 +394,7 @@
   </div>
   <p class="small mt frag" data-frag="c">The adapter's identity is part of every block's hash, as a salt is. The isolation test passes on every request.</p>
   <aside class="notes"><p>Read the recap. Say: here the salt is switched off. Press 1: without adapters they do share, and that is a leak between tenants.</p>
-    <p>Ask: now each tenant has its adapter, and still no salt. More, fewer or none? Press 2. Press 3: why.</p>
+    <p>Press 2: with adapters, none. Ask: nobody set a salt, so what kept the tenants apart? Press 3.</p>
     <p>Source: vLLM design page on prefix caching (extra hashes: adapter identity, multimodal inputs, cache salt). The isolation test is the same code with or without a salt; keep it on every benchmark. Two tenants with the same base text no longer share those blocks, which costs a little reuse, and that is the point. Lab 2.3, task 4. Depth on prefix caching is in AE-312.</p></aside>
 </section>
 
