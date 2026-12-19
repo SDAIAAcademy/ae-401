@@ -1,5 +1,18 @@
 # Changes
 
+## 2027.4.0 (2026-12-20)
+
+Revised to the pacing standard: the course stands on its own, names each term after the problem it solves, and shows its points step by step, with the question asked before its answer. Slide ids, checkpoint keys, outcomes, measured figures, data and labs are unchanged.
+
+- Added: two slides on day 1, `course-map` (the week on one page) and `course-assumes` (five ideas the course expects: token, weights, accelerator, inference engine and batch, percentile). The agenda of day 1 moves up beside the map.
+- Added: 65 terms, each defined once where the room first meets it (`terms` in course.json). Day 2 recalls the prefix cache and the cache salt in one line on `adapter-in-hash`.
+- Changed: content slides reveal in steps, five at most, and the notes say what each press shows and what to ask before it. Headings, kickers and highlighted rows that gave an answer away are now questions or neutral labels.
+- Changed: lab and task numbers moved from the kickers to the notes; other courses are named only in the notes, as places to go deeper.
+- Changed: `quality-by-language`, `tokens-per-step` and `long-context-loss` show English before Arabic; `allreduce-bill` shows the all-reduce before the step; `pipeline-stages` gives both transfers in milliseconds.
+- Changed: the day 4 notes say that one L4 went from 0.16 to 2.5 good requests a second, a factor of about sixteen (was seventeen), and that losing one of three replicas moves most conversations under the lab's hash (was a third).
+- Changed: day 2 tightened to at most 2,600 words.
+- Changed: the capstone deck speaks of the day 1 deployment (was Monday's) and of the head of visitor digital services (was the Director).
+
 ## 2027.3.0 (2026-12-15)
 
 - Changed: the course keeps to the serving engine. Prompt layout for prefix caching, semantic caching, routing by difficulty and cost per successful request are taught in AE-312 (now a prerequisite); autoscaling and cold starts in AE-307; distillation in AE-310; input resizing on the device in AE-206.

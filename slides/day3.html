@@ -273,7 +273,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
   <p class="mt frag" data-frag="a">One read of the base model's weights can now yield several tokens.</p>
   <p class="small frag" data-frag="b">If each step takes the most likely token (greedy decoding), the answer is exactly the base model's own.</p>
   <aside class="notes"><p>Walk through the flow with k = 3. Ask: why is checking three tokens almost as cheap as writing one? Day 1 gave the reason. Press 1: one read of the weights serves them all.</p>
-    <p>Ask: can a small model's guesses make the answer worse? Press 2: no, a wrong guess is thrown away.</p>
+    <p>Press 2: the worry most people bring, a worse answer, does not arise: a wrong guess is thrown away.</p>
     <p>The sampling version keeps the base model's distribution exactly. Sources: Leviathan et al., 2023 (arXiv 2211.17192); Chen et al., 2023 (arXiv 2302.01318); vLLM speculative decoding page.</p></aside>
 </section>
 

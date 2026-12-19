@@ -134,11 +134,11 @@
   <div class="kicker">Three replicas, one conversation</div>
   <h2>The visitor asks a second question. Which replica should answer?</h2>
   <ul class="bullets">
-    <li><dfn data-term="round robin|round-robin">Round robin</dfn> takes the replicas in turn, so the next turn usually lands where its history is not cached.</li>
+    <li class="frag" data-frag="r"><dfn data-term="round robin|round-robin">Round robin</dfn> takes the replicas in turn, so the next turn usually lands where its history is not cached.</li>
     <li class="frag" data-frag="a">A <dfn data-term="prefix-aware">prefix-aware</dfn> router sends it where its history is.</li>
     <li class="frag" data-frag="b">The risk: one replica collects a burst, unless the router also watches load.</li>
   </ul>
-  <aside class="notes"><p>Ask the heading. Press 1. Ask: what can go wrong if every conversation stays where it started? Press 2.</p>
+  <aside class="notes"><p>Ask the heading, and how a simple router would choose. Press 1: the simple router, and its cost. Press 2: the better choice. Ask: what can go wrong if every conversation stays where it started? Press 3.</p>
     <p>Production routers that are prefix-aware exist in several open-source serving stacks; the design is always a cache score traded against a load score. The lab writes the simplest version: a hash of the conversation and a load limit. Depth on routing at a cluster's gateway is in AE-307.</p></aside>
 </section>
 
@@ -152,7 +152,7 @@
     <tr><td>By conversation, at most 24 requests</td><td class="num frag" data-frag="b">77.9%</td><td class="num frag" data-frag="b">0.78 s</td><td class="num frag" data-frag="b">99.4%</td></tr>
   </table>
   <p class="small mt"><dfn>Hit rate</dfn>: the share of prompt tokens found in the cache. The evening peak played four times faster, about 8 requests per second. Synthetic.</p>
-  <aside class="notes"><p>Ask: keep each conversation on its replica. Better or worse than round robin? Press 1: more hits, and worse for visitors. Ask why, then: what would a limit of 24 requests per replica do? Press 2.</p>
+  <aside class="notes"><p>Round robin gives 93.5%. Ask for a figure for each of the other two. Press 1: more hits, and fifteen points worse for visitors, because bursts pile up. Press 2: with at most 24 requests on a replica, almost everyone is served well.</p>
     <p>The hit rate barely moves: every replica caches each tenant's shared instructions anyway. The gain is in the slowest requests: with the limit, long histories are not recomputed at the worst moments and bursts are spread. Lab 4.2, tasks 1 to 3.</p></aside>
 </section>
 
