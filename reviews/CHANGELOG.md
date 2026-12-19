@@ -2,7 +2,7 @@
 
 ## 2027.4.0 (2026-12-20)
 
-Revised to the pacing standard: the course stands on its own, names each term after the problem it solves, and shows its points step by step, with the question asked before its answer. Slide ids, checkpoint keys, outcomes, measured figures, data and labs are unchanged.
+Revised to the pacing standard: the course stands on its own, names each term after the problem it solves, and shows its points step by step, with the question asked before its answer. Slide ids, checkpoint keys, outcomes, measured figures, data and lab code are unchanged.
 
 - Added: two slides on day 1, `course-map` (the week on one page) and `course-assumes` (five ideas the course expects: token, weights, accelerator, inference engine and batch, percentile). The agenda of day 1 moves up beside the map.
 - Added: 65 terms, each defined once where the room first meets it (`terms` in course.json). Day 2 recalls the prefix cache and the cache salt in one line on `adapter-in-hash`.
@@ -13,6 +13,9 @@ Revised to the pacing standard: the course stands on its own, names each term af
 - Changed: the one-line session summaries on the agenda slides no longer state the result that the session is about to measure.
 - Changed: day 2 tightened to at most 2,600 words.
 - Changed: the capstone deck speaks of the day 1 deployment (was Monday's) and of the head of visitor digital services (was the Director).
+- Changed: `long-context-loss`, `paired-difference` and the capstone answer key give the loss on long Arabic documents as −4.85 points, 5 items in 103 (was −4.8, the difference of two rounded scores); the English one is −0.92.
+- Changed: `topology-decision` shows its four questions and reveals the answers and the rule.
+- Changed: Lab 3.4 says that the knee lies between its two runs, at 80% and 150% of the prediction (was between the prediction and 150%). Text only.
 
 ## 2027.3.0 (2026-12-15)
 

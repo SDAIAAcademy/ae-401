@@ -22,7 +22,7 @@ load. A submission that lowers the cap without fixing memory gets a smaller tail
 | Provided deployment | About 0.16 good requests per second at its knee | Arabic 0.763, English 0.843 |
 | Day 2 settings (cap 8, chunked 1,024, layout, salt) | About 0.49 at 8 users | Unchanged |
 | 8-bit weights | 82% of the first five minutes of the peak | 0.757, 0.837 |
-| 8-bit weights and cache | 100% of the same; about 2.5 good requests per second per card | 0.740, 0.833; long Arabic −4.8 points (paired interval −9.7 to −1.0) |
+| 8-bit weights and cache | 100% of the same; about 2.5 good requests per second per card | 0.740, 0.833; long Arabic −4.85 points (paired interval −9.7 to −1.0) |
 | Three rank-16 adapters, three slots (if the tenants' adapters are served) | 98.9% at 8 users against 33% with one slot (Lab 2.3) | The organisers' own evaluations |
 | JSON actions: precomputed mask in overlap, schema per tenant, compact | 94% good actions on a rescheduled evening, against 37% with a schema per request (Lab 2.4) | Unchanged |
 

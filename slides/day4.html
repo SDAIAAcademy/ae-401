@@ -157,7 +157,7 @@
 </section>
 
 <section class="slide" id="hot-spot" data-lo="LO6" data-label="One replica per tenant">
-  <div class="kicker">A tempting design</div>
+  <div class="kicker">Another design</div>
   <h2>Give each tenant its own replica, with its rules always cached. Attainment?</h2>
   <div class="bars">
     <div class="row"><span>Replica 1, arts festival</span><div class="bar c-coral" style="--w:100%"></div><span class="val">49% of requests</span></div>
@@ -230,7 +230,7 @@
   <figure class="figure frag" data-frag="a"><img src="../assets/d4-queue-knee.svg" alt="Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective."></figure>
   <p class="frag" data-frag="b">From 1.15 to 1.3 times the peak, 13% more load multiplies the wait by ten.</p>
   <p class="small mt">Two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic.</p>
-  <aside class="notes"><p>Ask everyone to draw the line: straight, or bent? Press 1. Press 2: the size of the bend.</p>
+  <aside class="notes"><p>Ask everyone to draw the line from 0.8 to 1.3 times the peak: where does it start to climb, and how steeply? Press 1. Press 2: how steep.</p>
     <p>At 1.15 times the speed the 90th percentile of waiting is 0.21 s; at 1.3 it is 2.16 s, past the objective on its own. A team that sizes for the average load and plans to "add a card when it gets slow" adds it after the visitors have waited. This is why the card plan of Lab 3.4 used 80% of capacity, not 100%. Lab 4.3, task 2. Depth on load tests is in AE-205.</p></aside>
 </section>
 
@@ -347,7 +347,7 @@
     <div class="card c-coral"><h4><dfn data-term="tensor parallelism|tensor parallel">Tensor parallelism</dfn></h4><p class="small mb0">Each card holds half of every weight matrix and half of the cache; their partial results are added in every layer.</p></div>
   </div>
   <p class="mt frag" data-frag="a">What fails together is a <dfn data-term="failure domain">failure domain</dfn>: one card each on the left, both cards on the right.</p>
-  <p class="small mt">The two L4s talk over PCIe, with no NVLink between them.</p>
+  <p class="small mt">The two L4s talk over PCIe, the slots of the node's board. They have no NVLink, a faster link from card to card.</p>
   <aside class="notes"><p>Ask: one card fails in each design. What is left? Press 1: half the capacity on the left, nothing on the right.</p>
     <p>Tensor parallelism splits each layer's matrices across cards (Shoeybi et al., 2019, Megatron-LM). vLLM's guidance: if the model fits on one card, distributed inference is probably unnecessary; use tensor parallelism when the model is too large for one card. The assistant's model fits; the question is whether splitting it still pays. Source: vLLM parallelism and scaling page.</p></aside>
 </section>
@@ -421,15 +421,16 @@
 
 <section class="slide" id="topology-decision" data-lo="LO6">
   <div class="kicker">The decision</div>
-  <h2>Split the model only when you have measured the link and accepted one failure domain</h2>
+  <h2>Two replicas or one split engine?</h2>
   <table class="t">
     <tr><th>Question</th><th>Two replicas</th><th>Tensor parallel</th></tr>
-    <tr class="frag" data-frag="a"><td>Cache and time per token</td><td>Less cache, slower tokens</td><td>More cache, faster tokens</td></tr>
-    <tr class="frag" data-frag="b"><td>Depends on the link</td><td>No</td><td>Yes: measure the all-reduce</td></tr>
-    <tr class="frag" data-frag="c"><td>One card fails</td><td>Half the capacity remains</td><td>Both stop</td></tr>
-    <tr class="frag" data-frag="d"><td>The router</td><td>Chooses between two</td><td>One target</td></tr>
+    <tr><td>Cache and time per token?</td><td class="frag" data-frag="a">Less cache, slower tokens</td><td class="frag" data-frag="a">More cache, faster tokens</td></tr>
+    <tr><td>Does it depend on the link?</td><td class="frag" data-frag="b">No</td><td class="frag" data-frag="b">Yes: measure the all-reduce</td></tr>
+    <tr><td>What is left if one card fails?</td><td class="frag" data-frag="c">Half the capacity remains</td><td class="frag" data-frag="c">Both stop</td></tr>
+    <tr><td>What does the router do?</td><td class="frag" data-frag="d">Chooses between two</td><td class="frag" data-frag="d">One target</td></tr>
   </table>
-  <aside class="notes"><p>This slide gathers the session; have the room fill each row from memory before its press.</p>
+  <p class="mt frag" data-frag="e"><b>Split the model only when you have measured the link and accepted one failure domain.</b></p>
+  <aside class="notes"><p>This slide gathers the session. The four questions show: have the room answer each one for both designs, from memory, before its press. Presses 1 to 4: one row each. Then ask for the rule in one sentence: when would you split? Press 5.</p>
     <p>The lab's DECISION has three parts: the design, the measured condition it rests on, and what it costs in failure. A design document that says "tensor parallel, because it was faster" without the link time and the failure domain gets half marks in the capstone rubric.</p></aside>
 </section>
 

@@ -151,13 +151,13 @@ uv run jupyter lab</code></pre>
   <div class="kicker">Two limits on every step</div>
   <h2>What sets how long a step takes?</h2>
   <ul class="bullets">
-    <li class="frag" data-frag="a">A step computes and reads at the same time: the slower of the two sets its time. This model is the <dfn>roofline</dfn>.</li>
+    <li class="frag" data-frag="a">A step computes and reads at the same time: the slower sets its time. This model is the <dfn>roofline</dfn>.</li>
     <li class="frag" data-frag="b"><dfn>Arithmetic intensity</dfn> = operations ÷ bytes moved.</li>
-    <li class="frag" data-frag="c">The <dfn data-term="ridge point|ridge">ridge point</dfn> is the intensity that keeps both busy. On the L4: 121 TFLOPS at 45% over 300 GB/s at 80%, <b>227 operations per byte</b>.</li>
+    <li class="frag" data-frag="c">The <dfn data-term="ridge point|ridge">ridge point</dfn> is the intensity that keeps both busy. On the L4: 121 TFLOPS (trillion operations a second) at 45% over 300 GB/s at 80%, <b>227 operations per byte</b>.</li>
     <li class="frag" data-frag="d">Below the ridge a step is <dfn>memory-bound</dfn>; above it, <dfn>compute-bound</dfn>.</li>
   </ul>
   <div class="callout warn mt frag" data-frag="e"><b>What goes wrong.</b> The sheet prints 242 TFLOPS <em>with sparsity</em>; a dense model gets half.</div>
-  <aside class="notes"><p>Say: the chip computes while it reads. Ask: if reading takes 68 ms and computing 1 ms, how long is the step? Press 1: the slower one decides.</p>
+  <aside class="notes"><p>Say: the chip computes while it reads. Ask: if one takes 50 ms and the other 20 ms, how long is the step? Press 1: the slower one decides.</p>
     <p>Press 2: the ratio from the last slide gets its name. Say: this card can do 54 trillion operations and read 240 billion bytes a second. Ask: how many operations per byte keep both busy? Press 3: 227.</p>
     <p>Press 4: the names of the two sides. Press 5: the trap in the sheet, which returns in Lab 1.1, task 1.</p>
     <p>The 45% and 80% are the node's measured shares of peak, given in the lab. A real engine never reaches the sheet's peak: kernel launch, small matrices, attention and sampling all take time. Source: NVIDIA L4 specifications page. Depth on the roofline of a layer is in AE-206.</p></aside>
@@ -291,7 +291,7 @@ uv run jupyter lab</code></pre>
   </table>
   <p class="small mt frag" data-frag="b">All within 25%. The engine lets a conversation in at its prompt's length, then preempts as answers grow.</p>
   <aside class="notes"><p>Ask: where will the prediction miss, and in which direction? Press 1: the engine held more than predicted in two rows.</p>
-    <p>Ask: how can it hold 14 when 12.2 fit? Press 2: it did not hold them for long; look at the preemptions.</p>
+    <p>Say: it did not hold 14 for long, and the last column counts what that cost. Ask for a guess at each length. Press 2: 14, 13 and none.</p>
     <p>From Lab 1.2's saturation run (tasks 3 to 5): 40 users, fixed lengths, a sequence cap of 64 so that the cache is the limit. The 8,000-token row is the long-document visitor: three at once on the whole card.</p></aside>
 </section>
 
@@ -526,7 +526,7 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre></div>
   </div>
   <div class="callout warn mt frag" data-frag="c"><b>What goes wrong.</b> A closed loop never shows a queue that grows without bound.</div>
   <aside class="notes"><p>Press 1: the other way to generate load. Ask: the closed loop gave a p90 TTFT of 21 seconds. What will the open loop give after two minutes? Press 2: six minutes, and growing. Press 3: why the two differ.</p>
-    <p>Open-loop numbers come from the quick run of Lab 1.4's stretch: 120 seconds of the busiest hour replayed. Arrivals of 2.13 per second against a best goodput of 0.16: the baseline is short by a factor of about thirteen. That number is the capstone's starting gap.</p></aside>
+    <p>Open-loop numbers come from the quick run of Lab 1.4's stretch: 120 seconds of the busiest hour replayed. Do not compare the 2.13 arrivals with the best goodput yet: the next slide asks for that factor.</p></aside>
 </section>
 
 <section class="slide" id="capacity-claim" data-lo="LO2" data-label="The claim">
@@ -535,7 +535,7 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre></div>
   <div class="callout note frag" data-frag="a"><b>Claim.</b> The baseline serves at most 0.16 ± 0.02 good requests per second (mean ± sd of 3 runs) at 6 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising.</div>
   <p class="small mt frag" data-frag="b">The evening peak brings 2.13 a second: thirteen times this.</p>
   <aside class="notes"><p>Give everyone two minutes to write the claim for the baseline, then have two participants read theirs aloud. The room checks each against the validity checklist. Press 1: one version.</p>
-    <p>Ask: how many times short of the peak is that? Press 2.</p>
+    <p>Ask: the peak brings 2.13 a second. How many times short is the baseline? Press 2. That number is the capstone's starting gap.</p>
     <p>The claim goes into the capstone report as the "before". Lab 1.4, task 5.</p></aside>
 </section>
 

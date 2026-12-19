@@ -392,7 +392,7 @@
             ],
             "stretch": "Two slots for three tenants"
           },
-          "summary": "One base model can serve every tenant's adapter, if the slots fit the tenants and the ranks."
+          "summary": "What it costs the engine to serve each tenant's own adapter from one base model."
         },
         {
           "title": "Structured output in the decoder",

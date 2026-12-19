@@ -207,11 +207,11 @@
     <tr><th>Items</th><th class="num">16-bit cache</th><th class="num">8-bit cache</th><th class="num">Change</th></tr>
     <tr><td>English, short</td><td class="num">0.848</td><td class="num frag" data-frag="a">0.848</td><td class="num frag" data-frag="a">0.0</td></tr>
     <tr><td>Arabic, short</td><td class="num">0.777</td><td class="num frag" data-frag="a">0.777</td><td class="num frag" data-frag="a">0.0</td></tr>
-    <tr><td>English, long (109 items)</td><td class="num">0.817</td><td class="num frag" data-frag="b">0.807</td><td class="num frag" data-frag="b">−0.9 points</td></tr>
-    <tr><td>Arabic, long (103 items)</td><td class="num">0.718</td><td class="num frag" data-frag="b">0.670</td><td class="num frag" data-frag="b">−4.8 points</td></tr>
+    <tr><td>English, long (109 items)</td><td class="num">0.817</td><td class="num frag" data-frag="b">0.807</td><td class="num frag" data-frag="b">−0.92 points</td></tr>
+    <tr><td>Arabic, long (103 items)</td><td class="num">0.718</td><td class="num frag" data-frag="b">0.670</td><td class="num frag" data-frag="b">−4.85 points</td></tr>
   </table>
   <p class="small mt">Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 10,000 tokens.</p>
-  <aside class="notes"><p>Press 1: the short items do not move at all. Ask: for the long ones, how many points, and is it the same in both languages? Press 2.</p>
+  <aside class="notes"><p>Press 1: the short items do not move at all. Ask: for the long ones, how many points, and is it the same in both languages? Press 2. The changes are 1 item in 109 and 5 in 103, computed before rounding the scores.</p>
     <p>The cache holds every earlier token; a coarser cache blurs what the model reads back from far away, so the loss grows with the context. The language gap is the planted part of the case; on a real model it must be measured, not assumed. Lab 3.2, task 3.</p></aside>
 </section>
 
@@ -220,7 +220,7 @@
   <h2>The Arabic score fell from 0.718 to 0.670. Could that be chance?</h2>
   <div class="cols cols-2 gap-s">
     <div class="card c-navy"><h4>Two separate intervals</h4><p class="small mb0">0.625 to 0.796 and 0.574 to 0.753. They overlap.</p></div>
-    <div class="card c-coral frag" data-frag="a"><h4>The same items, one by one</h4><p class="small mb0">A <dfn>paired difference</dfn> compares the two answers to each item: −4.8 points, interval −9.7 to −1.0. The loss is real.</p></div>
+    <div class="card c-coral frag" data-frag="a"><h4>The same items, one by one</h4><p class="small mb0">A <dfn>paired difference</dfn> compares the two answers to each item: −4.85 points, interval −9.7 to −1.0. The loss is real.</p></div>
   </div>
   <pre class="frag" data-frag="b"><code class="language-python">d = items[(items.lang == "ar") &amp; (items.context == "long")]
 S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</code></pre>
@@ -234,7 +234,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
   <div class="callout tip"><b>Decision.</b> Arabic 0.740 and English 0.833 overall, both above the floors, and one card meets the objective at the peak.</div>
   <p class="mt frag" data-frag="a">Long Arabic documents lose about five points. The head of visitor digital services accepts that loss, or long documents keep a 16-bit cache on a card of their own.</p>
   <p class="small frag" data-frag="b">That second option keeps Arabic at 0.757, and costs a card.</p>
-  <aside class="notes"><p>Read the decision. Ask: what does this paragraph hide? Press 1: the loss behind the average, and who may accept it. Press 2: the price of avoiding it.</p>
+  <aside class="notes"><p>Read the decision. This is recall: which loss from the last two slides is missing from the paragraph? Then the open question: who may accept it, and what else could you offer? Press 1: the loss by name, and the two choices. Press 2: the price of avoiding it.</p>
     <p>The engineer's job is to make the trade visible with its interval. A decision that names what the head of visitor digital services accepts is what the capstone panel looks for. Lab 3.2, task 5 and stretch.</p></aside>
 </section>
 
@@ -267,12 +267,12 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
   <h2>In <dfn>speculative decoding</dfn> a small model guesses, the base model checks</h2>
   <div class="flow">
     <div class="step"><b>Draft</b><span>the <dfn>draft model</dfn>, Qwen3-0.6B, proposes k tokens</span></div>
-    <div class="step"><b>Verify</b><span>the base scores all k in one step</span></div>
+    <div class="step"><b>Verify</b><span>the base model checks all k</span></div>
     <div class="step"><b>Keep</b><span>the correct run, plus one token of its own</span></div>
   </div>
   <p class="mt frag" data-frag="a">One read of the base model's weights can now yield several tokens.</p>
   <p class="small frag" data-frag="b">If each step takes the most likely token (greedy decoding), the answer is exactly the base model's own.</p>
-  <aside class="notes"><p>Walk through the flow with k = 3. Ask: why is checking three tokens almost as cheap as writing one? Day 1 gave the reason. Press 1: one read of the weights serves them all.</p>
+  <aside class="notes"><p>Walk through the flow with k = 3. Ask: why is checking three tokens almost as cheap as writing one? Day 1 gave the reason. Press 1: the base scores all three in one step, and one read of the weights serves them all.</p>
     <p>Press 2: the worry most people bring, a worse answer, does not arise: a wrong guess is thrown away.</p>
     <p>The sampling version keeps the base model's distribution exactly. Sources: Leviathan et al., 2023 (arXiv 2211.17192); Chen et al., 2023 (arXiv 2302.01318); vLLM speculative decoding page.</p></aside>
 </section>
@@ -356,8 +356,8 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <p>Today's busiest hour brings 7,656 requests, about 2.1 per second; next season's plan is 6.4 per second. The T4 is the card the authority already owns in a back office. The L40S has no NVLink, which matters on Day 4. Depth on sizing a fleet from a load test is in AE-205, and on devices in a cluster in AE-307. Sources: NVIDIA's L4, T4 and L40S pages.</p></aside>
 </section>
 
-<section class="slide" id="fit-first" data-lo="LO5" data-label="First filter">
-  <div class="kicker">Step one: fit</div>
+<section class="slide" id="fit-first" data-lo="LO5" data-label="Four options">
+  <div class="kicker">Cards and formats</div>
   <h2>Which of these can serve the assistant at all?</h2>
   <table class="t">
     <tr><th>Card, weights</th><th class="num">Weights</th><th class="num">Cache blocks</th><th>Servable</th></tr>
@@ -372,7 +372,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
 </section>
 
 <section class="slide" id="decode-capacity" data-lo="LO5" data-label="Largest batch">
-  <div class="kicker">Step two: decode</div>
+  <div class="kicker">Writing answers</div>
   <h2>How many answers can a card write at once, with a step under 100 ms?</h2>
   <table class="t">
     <tr><th>Card, weights</th><th class="num">Batch</th><th class="num">Step</th><th class="num">Output tokens/s</th><th class="num">Per SAR-hour</th></tr>
@@ -387,7 +387,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
 </section>
 
 <section class="slide" id="prefill-capacity" data-lo="LO5" data-label="Reading prompts">
-  <div class="kicker">Step two: prefill</div>
+  <div class="kicker">The other phase</div>
   <h2>The L4 reads 6,836 prompt tokens per second. And the L40S?</h2>
   <div class="cols cols-2 gap-m">
     <div class="stat center"><div class="big">6,836</div><div class="lbl">prompt tokens per second, L4 in 8 bits</div></div>
@@ -399,7 +399,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
 </section>
 
 <section class="slide" id="by-workload" data-lo="LO5" data-label="Two services">
-  <div class="kicker">Step three: price</div>
+  <div class="kicker">Riyals per request</div>
   <h2>What does a thousand requests cost on a full card?</h2>
   <table class="t">
     <tr><th>Card, weights</th><th class="num">Chat (req/s)</th><th class="num">SAR per 1,000 chat</th><th class="num">Summaries (req/s)</th><th class="num">SAR per 1,000 summaries</th></tr>
@@ -409,7 +409,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <tr><td>L40S, 8-bit</td><td class="num frag" data-frag="a">10.82</td><td class="num frag" data-frag="a">0.24</td><td class="num frag" data-frag="b">2.58</td><td class="num frag" data-frag="b">1.02</td></tr>
   </table>
   <p class="small mt">Chat: 680 prompt tokens computed after reuse, 163 output. Summaries: 6,000 prompt tokens never reused, 250 output.</p>
-  <aside class="notes"><p>Ask: which row is cheapest for chat? Press 1: the L40S in 8 bits. Ask: summaries are mostly prefill. Does its lead grow or shrink? Press 2: it shrinks, from 29% cheaper to 24%.</p>
+  <aside class="notes"><p>Ask: the L40S in 8 bits gave the most output tokens per riyal. Does it still lead over a whole chat request, and by how much? Press 1: yes, 0.24 against 0.34. Ask: summaries are mostly prefill. Does its lead grow or shrink? Press 2: it shrinks, from 29% cheaper to 24%.</p>
     <p>One request is its prefill time plus its decode time. The summaries service is planned, not running; its profile is the case's assumption. The model is simple on purpose: prefill and decode share each step in a real engine, which is why the next slide checks the prediction with the simulator. The heading says "on a full card": keep the room's attention on those words for the checkpoint. Lab 3.4, task 3.</p></aside>
 </section>
 
@@ -427,7 +427,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
 </section>
 
 <section class="slide" id="spare-card" data-lo="LO5" data-label="How many?">
-  <div class="kicker">Step four: cards for the peak</div>
+  <div class="kicker">The order for next season</div>
   <h2>Next season's peak is 6.4 requests per second. Which order would you sign?</h2>
   <table class="t">
     <tr><th>Card, 8-bit</th><th class="num">Cards at 80%</th><th class="num">SAR per hour</th><th class="num">With one spare</th><th class="num">SAR per hour</th></tr>
@@ -448,7 +448,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <div class="step"><b>Capacity</b><span>prefill and decode at the objective</span></div>
     <div class="step"><b>Price</b><span>per request, then cards for the peak with a spare</span></div>
   </div>
-  <aside class="notes"><p>Ask the room to name the four steps from the last six slides before press 1.</p>
+  <aside class="notes"><p>Ask the room to name the four steps, from the slides since the table of three cards, before press 1. Two of them were on one slide: the T4 in 4 bits passed the first and failed the second.</p>
     <p>The same four steps work for a card that is not on the list: read its sheet, compute the cache and the two rates, price it. The capstone asks for this table for the card you choose and one you reject. Depth on turning a capacity into a cost over a whole day, and comparing it with a hosted quote, is in AE-312.</p></aside>
 </section>
 

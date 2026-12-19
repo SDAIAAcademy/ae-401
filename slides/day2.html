@@ -149,7 +149,7 @@
     <li class="frag" data-frag="a">It does not reserve the answer's growth, so the cache can run out mid-answer.</li>
     <li class="frag" data-frag="b">A cap sized from Lab 1.2's arithmetic keeps answers from outgrowing the cache.</li>
   </ul>
-  <aside class="notes"><p>Ask: what does that check leave out? Press 1. Ask: which setting can protect the answers? Press 2.</p>
+  <aside class="notes"><p>Ask: what does that check leave out? Press 1. Ask: which of the fixes on the last slide protects the answers here? Recall. Press 2.</p>
     <p>This is why the cap matters even when the cache is handed out in blocks: the engine is optimistic at admission. The stretch of Lab 2.1 keeps the cap at 48 and limits each step to 512 tokens with 90% of the memory: at 6 users it meets the objective too (96%, no preemptions), because 6 conversations fit. Ask what happens at 20 users: nothing then stops admissions before the cache fills.</p></aside>
 </section>
 
@@ -277,9 +277,9 @@
 
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" id="three-organisers-one-card" data-lo="LO4" data-label="One card">
+<section class="slide" id="three-organisers-one-card" data-lo="LO4" data-label="Three designs">
   <div class="kicker">The request of the morning</div>
-  <h2>Three organisers each want their own model behaviour, on one card</h2>
+  <h2>Three organisers each want their own model behaviour</h2>
   <table class="t">
     <tr><th>Design</th><th>What runs</th><th class="num">Cards</th></tr>
     <tr><td>Rules in the prompt (today)</td><td>One model; 448 to 576 tokens of tenant rules per prompt</td><td class="num frag" data-frag="a">1</td></tr>
@@ -408,7 +408,7 @@
   </table>
   <p class="small mt frag" data-frag="b">None: the prefix cache already reused the rules. Adapters buy behaviour per tenant on one card, not prefill time.</p>
   <aside class="notes"><p>Ask for the missing number. Press 1. Ask why it did not fall. Press 2.</p>
-    <p>This slide stops a common argument: "adapters make prompts shorter, so they make serving cheaper". The rules still take cache blocks while a request runs, but those blocks are shared by the tenant's requests. The prompt puts its shared text first, and about 55% of its blocks are reused. Ask what would change the answer: a cache too small to keep the rules, or no prefix caching. Lab 2.3, task 4.</p></aside>
+    <p>This slide stops a common argument: "adapters make prompts shorter, so they make serving cheaper". The rules still take cache blocks while a request runs, but those blocks are shared by the tenant's requests. The prompt puts its shared text first, and about 59% of its tokens are reused (834 of 2,032 are computed). Ask what would change the answer: a cache too small to keep the rules, or no prefix caching. Lab 2.3, task 4.</p></aside>
 </section>
 
 <section class="slide" id="adapters-or-merged" data-lo="LO4" data-label="Two designs">
@@ -462,7 +462,7 @@
 
 <section class="slide" id="grammar-to-mask" data-lo="LO4" data-label="Valid by construction">
   <div class="kicker">From a schema to the next token</div>
-  <h2>A grammar becomes a <dfn data-term="token mask|mask">mask</dfn>: which of 151,936 tokens may come next</h2>
+  <h2>A grammar, the rules of valid text, becomes a <dfn data-term="token mask|mask">mask</dfn>: which of 151,936 tokens may come next</h2>
   <div class="flow">
     <div class="step"><b>Schema</b><span>the fields of the action</span></div>
     <div class="step"><b>Compile</b><span>into a grammar</span></div>
@@ -471,7 +471,7 @@
   </div>
   <p class="mt">This is <dfn data-term="constrained decoding">constrained decoding</dfn>: the model cannot write an invalid token.</p>
   <p class="frag" data-frag="a">Two costs on the processor: a compile before the first token, and a mask at every step.</p>
-  <aside class="notes"><p>Walk through the flow. Ask: which of these boxes costs time, and how often does each run? Press 1: the compile once per schema, the mask once per token.</p>
+  <aside class="notes"><p>Walk through the flow. Ask: how often does each box run: once per schema, per request or per token? Press 1: the compile once per schema, the mask once per token.</p>
     <p>Labs 2.4, tasks 2 to 4, price each. Sources: Willard and Louf, 2023 (Outlines), which indexes the grammar's states over the vocabulary ahead of time; Dong et al., 2024 (XGrammar), which precomputes the tokens whose validity does not depend on the stack, checks only the rest at run time, and reports mask generation up to 100 times faster than earlier systems. Depth on the mask itself is in AE-202, and on schema-valid output for applications in AE-203.</p></aside>
 </section>
 

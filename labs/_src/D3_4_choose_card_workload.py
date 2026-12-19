@@ -196,7 +196,7 @@ S.check(s["attainment"] >= 0.9, "at 80% of the predicted capacity the objective 
 
 # %% [markdown]
 # ✏️ **Exercise** · Rerun at 150% of the prediction and record whether the objective still holds. A capacity
-# prediction is useful when the knee is close above it: it holds below, it fails well above.
+# prediction is useful when the knee is close to it: the objective holds below, and fails well above.
 
 # %%
 try:
@@ -209,8 +209,9 @@ print("at 150%:", {k: over[k] for k in ("attainment", "goodput_rps", "ttft_p90",
 S.check(over["attainment"] < 0.9, "well above the prediction the objective fails")
 
 # %% [markdown]
-# 🔍 **Look at** the gap: the knee sits between the prediction and 150% of it, because the 100 ms step limit keeps a
-# margin and prefix reuse shortens some prefills. Plan from the prediction; the margin is your spare.
+# 🔍 **Look at** the gap: the knee lies between your two runs, at 80% and 150% of the prediction; they do not say
+# where. The prediction is cautious: the 100 ms step limit keeps a margin and prefix reuse shortens some prefills.
+# Plan at 80% of it; the rest is room for a bad evening.
 
 # %% [markdown]
 # ## 5 · Cards for next season (4 min)
