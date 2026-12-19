@@ -7,11 +7,12 @@
   <h2>One card in 8 bits meets the objective in the first minutes of the peak</h2>
   <div class="cols cols-3 gap-s">
     <div class="stat center"><div class="big">100%</div><div class="lbl">attainment, 8-bit weights and cache, first five minutes of the peak</div></div>
-    <div class="stat center"><div class="big">2.5</div><div class="lbl">good requests per second one replica sustains</div></div>
-    <div class="stat center"><div class="big">3 + 1</div><div class="lbl">L4 cards in 8 bits for next season's peak, with one spare</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">2.5</div><div class="lbl">good requests per second one <dfn>replica</dfn>, a full copy of the engine and model, sustains</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">3 + 1</div><div class="lbl">L4 cards in 8 bits for next season's peak, with one spare</div></div>
   </div>
-  <p class="small mt">Today: a festival's closing night, several cards, the waiting queue and the tail.</p>
-  <aside class="notes"><p>Five minutes of a usual peak is not a closing night, and one card has no spare for a failure. The capacity of 2.5 good requests per second comes from the 48-user run of Day 3's engine; Lab 4.3 finds the knee of one card in open loop, and Lab 3.4's plan is the starting point for Session 4.</p></aside>
+  <p class="small mt frag" data-frag="c">Today: a festival's closing night, several cards and the waiting queue.</p>
+  <aside class="notes"><p>Press 1: what one copy can do. Press 2: yesterday's plan; ask someone to say why the spare is there. Press 3: today.</p>
+    <p>Five minutes of a usual peak is not a closing night, and one card has no spare for a failure. The capacity of 2.5 good requests per second comes from the 48-user run of Day 3's engine; Lab 4.3 finds the knee of one card in open loop, and Lab 3.4's plan is the starting point for Session 4.</p></aside>
 </section>
 
 <section class="slide" id="review-checkpoint" data-lo="LO5">
@@ -37,54 +38,60 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" id="split-the-phases" data-lo="LO6">
-  <div class="kicker">Disaggregation</div>
-  <h2>Prefill on one pool, decode on another, the cache moved between them</h2>
+  <div class="kicker">Two phases, two cards</div>
+  <h2><dfn data-term="disaggregation|disaggregate|disaggregated">Disaggregation</dfn> runs prefill on one pool of cards and decode on another</h2>
   <div class="flow">
     <div class="step"><b>Prefill pool</b><span>computes the prompt</span></div>
     <div class="step"><b>Transfer</b><span>the prompt's cache, over the link</span></div>
     <div class="step"><b>Decode pool</b><span>steps never carry a prompt</span></div>
   </div>
   <ul class="bullets mt">
-    <li>Each pool can be sized and configured for its phase.</li>
-    <li>The price: the transfer, and two pools to keep busy.</li>
+    <li class="frag" data-frag="a">Each pool can be sized and configured for its phase.</li>
+    <li class="frag" data-frag="b">The price: the transfer, and two pools to keep busy.</li>
   </ul>
-  <aside class="notes"><p>DistServe (Zhong et al., 2024, arXiv 2401.09670) and Splitwise (Patel et al., 2024, arXiv 2311.18677) both separate the phases onto different machines; vLLM has an experimental disaggregated prefill feature with connectors that move the cache. Day 2's chunked prefill is the other answer to the same interference, inside one engine.</p></aside>
+  <aside class="notes"><p>Walk through the flow. Press 1: what it buys. Press 2: what it costs. Ask: which other fix for long prompts do you already have, and how many cards did it need? Day 2's chunked prefill, inside one engine.</p>
+    <p>DistServe (Zhong et al., 2024, arXiv 2401.09670) and Splitwise (Patel et al., 2024, arXiv 2311.18677) both separate the phases onto different machines; vLLM has an experimental disaggregated prefill feature with connectors that move the cache.</p></aside>
 </section>
 
-<section class="slide" id="predict-pools" data-lo="LO6">
-  <div class="kicker">Lab 4.1 · tasks 1 and 2</div>
-  <h2>One prefill card would be busy 38% of the time; the transfer costs 12 ms</h2>
+<section class="slide" id="predict-pools" data-lo="LO6" data-label="On paper first">
+  <div class="kicker">Sizing two pools</div>
+  <h2>Two cards, one for each phase. How busy is each, and what does the move cost?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">38%</div><div class="lbl">busy share of one prefill card, 2.7 requests a second, half with documents</div></div>
-    <div class="stat center"><div class="big">34</div><div class="lbl">sequences decoding at once, by Little's law</div></div>
-    <div class="stat center"><div class="big">12 ms</div><div class="lbl">cache transfer for the mean prompt; 37 ms for 10,000 tokens</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">38%</div><div class="lbl">of the time the prefill card is busy</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">34</div><div class="lbl">answers decoding at once on the other card</div></div>
+    <div class="stat center frag" data-frag="c"><div class="big">12 ms</div><div class="lbl">cache transfer for the mean prompt; 37 ms for 10,000 tokens</div></div>
   </div>
-  <aside class="notes"><p>The arithmetic is Day 1's: operations per prompt token over the card's rate, and bytes per token of cache over the link. 20 GB/s is the simulator's effective link inside one node; between nodes it would be slower. Little's law: sequences in the pool = arrival rate × answer tokens × TPOT.</p></aside>
+  <p class="small mt">2.7 requests per second, half of them with documents.</p>
+  <aside class="notes"><p>One press per number; ask for a guess before each. Is the prefill card nearly full or mostly idle? Is the transfer milliseconds or seconds? Then ask what the first two numbers say together: one card idles most of the time while the other carries every answer.</p>
+    <p>The arithmetic is Day 1's: operations per prompt token over the card's rate, and bytes per token of cache over the link. 20 GB/s is the simulator's effective link inside one node; between nodes it would be slower. Answers decoding at once = arrival rate × answer tokens × TPOT; Session 3 gives the rule behind it. Lab 4.1, tasks 1 and 2.</p></aside>
 </section>
 
-<section class="slide" id="predict-steps" data-lo="LO6">
-  <div class="kicker">Lab 4.1 · tasks 3 and 4</div>
-  <h2>The prediction matches the supplied runs: shorter stalls when split, but no gain</h2>
+<section class="slide" id="predict-steps" data-lo="LO6" data-label="Two layouts">
+  <div class="kicker">Prediction and run</div>
+  <h2>Split the cards or keep both phases together?</h2>
   <table class="t">
     <tr><th>Two cards</th><th class="num">Predicted longest step</th><th class="num">Stall p90</th><th class="num">TPOT p50</th><th class="num">Document TTFT p90</th><th class="num">Attainment</th></tr>
-    <tr class="hl"><td>Together, chunked at 1,024</td><td class="num">0.168 s</td><td class="num">0.18 s</td><td class="num">63 ms</td><td class="num">0.88 s</td><td class="num">96.5%</td></tr>
-    <tr><td>Split, one prefill and one decode</td><td class="num">0.074 s</td><td class="num">0.13 s</td><td class="num">74 ms</td><td class="num">1.14 s</td><td class="num">93.9%</td></tr>
+    <tr><td>Together, chunked at 1,024</td><td class="num">0.168 s</td><td class="num frag" data-frag="a">0.18 s</td><td class="num frag" data-frag="b">63 ms</td><td class="num frag" data-frag="b">0.88 s</td><td class="num frag" data-frag="b">96.5%</td></tr>
+    <tr><td>Split, one prefill and one decode</td><td class="num">0.074 s</td><td class="num frag" data-frag="a">0.13 s</td><td class="num frag" data-frag="b">74 ms</td><td class="num frag" data-frag="b">1.14 s</td><td class="num frag" data-frag="b">93.9%</td></tr>
   </table>
   <p class="small mt">32 users, 50% documents, 8-bit weights and cache. Supplied runs of the course simulator.</p>
-  <aside class="notes"><p>The split decode card holds all 34 sequences, so its steps are slower than each of the two cards together (74 against 56 ms), and all prefills queue on one card. The split's shorter stall buys nothing when the objective allows 1.0 s.</p></aside>
+  <p class="frag" data-frag="c">The split shortens the stall, as predicted, but the objective allows 1.0 s: nothing is gained.</p>
+  <aside class="notes"><p>Give the room the predicted steps and take a vote on the heading. Press 1: the stalls follow the prediction. Ask: so does the split win? Press 2: no. Press 3: why.</p>
+    <p>The split decode card holds all 34 sequences, so its steps are slower than each of the two cards together (74 against 56 ms), and all prefills queue on one card. Lab 4.1, tasks 3 and 4.</p></aside>
 </section>
 
-<section class="slide" id="when-it-pays" data-lo="LO6">
-  <div class="kicker">Lab 4.1 · task 5</div>
-  <h2>With a 150 ms stall limit, only the split meets the objective</h2>
+<section class="slide" id="when-it-pays" data-lo="LO6" data-label="A stricter clock">
+  <div class="kicker">Another channel</div>
+  <h2>A voice channel would allow a pause of only 0.15 s. Who meets it?</h2>
   <div class="bars">
     <div class="row"><span>Together, stall limit 1.0 s</span><div class="bar c-teal" style="--w:96%"></div><span class="val">96.5%</span></div>
     <div class="row"><span>Split, stall limit 1.0 s</span><div class="bar c-cyan" style="--w:94%"></div><span class="val">93.9%</span></div>
-    <div class="row"><span>Together, stall limit 0.15 s</span><div class="bar c-coral" style="--w:13%"></div><span class="val">13.0%</span></div>
-    <div class="row"><span>Split, stall limit 0.15 s</span><div class="bar c-teal" style="--w:92%"></div><span class="val">92.2%</span></div>
+    <div class="row"><span>Together, stall limit 0.15 s</span><div class="bar c-teal frag" data-frag="a" style="--w:13%"></div><span class="val frag" data-frag="a">13.0%</span></div>
+    <div class="row"><span>Split, stall limit 0.15 s</span><div class="bar c-cyan frag" data-frag="b" style="--w:92%"></div><span class="val frag" data-frag="b">92.2%</span></div>
   </div>
-  <div class="callout tip mt"><b>Condition.</b> Disaggregation pays when the pause limit is shorter than a step that carries a prompt chunk.</div>
-  <aside class="notes"><p>The 150 ms limit is the hypothetical voice channel of the head of visitor digital services. The general rule: disaggregate when the decode objective is tighter than chunked prefill can hold, with long prompts and enough cards to size each pool. Under the chat objective of the visitor assistant of a national events authority (the case organisation), keep both phases on every card.</p></aside>
+  <div class="callout tip mt frag" data-frag="c"><b>Condition.</b> Disaggregation pays when the pause limit is shorter than a step that carries a prompt chunk.</div>
+  <aside class="notes"><p>The voice channel is a hypothetical idea of the head of visitor digital services. Ask for both numbers before each press: the p90 stalls on the last slide were 0.18 and 0.13 s. Press 1, press 2. Ask the room to state the condition. Press 3.</p>
+    <p>The general rule: disaggregate when the decode objective is tighter than chunked prefill can hold, with long prompts and enough cards to size each pool. Under the chat objective, keep both phases on every card. Lab 4.1, task 5.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO6">
@@ -112,63 +119,67 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" id="block-hash-recall" data-lo="LO6">
-  <div class="kicker">Recall: the engine's prefix cache</div>
-  <h2>A replica reuses a block only if every token before it, and its salt or adapter, match</h2>
+  <div class="kicker">What a copy remembers</div>
+  <h2>A replica reuses a block only if every token before it matches</h2>
   <ul class="bullets">
-    <li>Each full block of 16 tokens is hashed with the hash of the block before it and extra keys: the cache salt, the adapter.</li>
-    <li>The stable-first layout (AE-312) puts the shared instructions in the first blocks; a conversation's history follows.</li>
-    <li>Each replica holds its own blocks: a history computed on one is a miss on another.</li>
+    <li>Each block's hash includes the block before it, and the tenant's salt or adapter.</li>
+    <li class="frag" data-frag="a">The shared instructions come first in the prompt, then the conversation's history.</li>
+    <li class="frag" data-frag="b">Each replica holds only the blocks it computed itself.</li>
   </ul>
-  <aside class="notes"><p>One slide, no more: the layout was AE-312's work and the adapter keys were Lab 2.3's. What matters for routing is the last bullet. Source: vLLM design page on prefix caching.</p></aside>
+  <aside class="notes"><p>Press 1: why the order of the prompt matters. Press 2: the line that matters for routing. Ask: what is the consequence for a visitor who asks a second question? Let the next slide settle it.</p>
+    <p>Source: vLLM design page on prefix caching. Depth on the layout of a prompt for reuse is in AE-312.</p></aside>
 </section>
 
-<section class="slide" id="where-it-lands" data-lo="LO6">
-  <div class="kicker">Routing</div>
-  <h2>Round robin sends a conversation's next turn to a replica that has not seen it</h2>
+<section class="slide" id="where-it-lands" data-lo="LO6" data-label="The next turn">
+  <div class="kicker">Three replicas, one conversation</div>
+  <h2>The visitor asks a second question. Which replica should answer?</h2>
   <ul class="bullets">
-    <li>Each replica has its own cache: history computed on one is not on another.</li>
-    <li>A prefix-aware router sends each turn where its prefix is cached.</li>
-    <li>Affinity piles bursts on one replica unless the router also watches load.</li>
+    <li><dfn data-term="round robin|round-robin">Round robin</dfn> takes the replicas in turn, so the next turn usually lands where its history is not cached.</li>
+    <li class="frag" data-frag="a">A <dfn data-term="prefix-aware">prefix-aware</dfn> router sends it where its history is.</li>
+    <li class="frag" data-frag="b">The risk: one replica collects a burst, unless the router also watches load.</li>
   </ul>
-  <p class="small mt">Recap from AE-307: inference-aware gateways. Here the question is narrower: what affinity does to one tenant's night and to the tail of the objective.</p>
-  <aside class="notes"><p>Participants compared round robin with queue- and prefix-aware pickers at the gateway in AE-307; do not teach the gateway again. Production routers that are prefix-aware exist in several open-source serving stacks; the design is always a cache score traded against a load score. The lab writes the simplest version: a hash of the conversation, and a load limit, and adds what AE-307 did not: the hot spot of routing by tenant and the per-request objective as the judge.</p></aside>
+  <aside class="notes"><p>Ask the heading. Press 1. Ask: what can go wrong if every conversation stays where it started? Press 2.</p>
+    <p>Production routers that are prefix-aware exist in several open-source serving stacks; the design is always a cache score traded against a load score. The lab writes the simplest version: a hash of the conversation and a load limit. Depth on routing at a cluster's gateway is in AE-307.</p></aside>
 </section>
 
-<section class="slide" id="closing-night" data-lo="LO6">
-  <div class="kicker">Lab 4.2 · tasks 1 to 3</div>
-  <h2>Affinity with a load limit serves 99% on the closing night; round robin 94%</h2>
+<section class="slide" id="closing-night" data-lo="LO6" data-label="Three routers">
+  <div class="kicker">The closing night</div>
+  <h2>Which router serves the closing night best?</h2>
   <table class="t">
     <tr><th>Router, 3 replicas</th><th class="num">Hit rate</th><th class="num">p90 TTFT</th><th class="num">Attainment</th></tr>
     <tr><td>Round robin</td><td class="num">77.3%</td><td class="num">1.55 s</td><td class="num">93.5%</td></tr>
-    <tr><td>By conversation, no limit</td><td class="num">80.8%</td><td class="num">3.77 s</td><td class="num">78.7%</td></tr>
-    <tr class="hl"><td>By conversation, limit 24</td><td class="num">77.9%</td><td class="num">0.78 s</td><td class="num">99.4%</td></tr>
+    <tr><td>By conversation, no limit</td><td class="num frag" data-frag="a">80.8%</td><td class="num frag" data-frag="a">3.77 s</td><td class="num frag" data-frag="a">78.7%</td></tr>
+    <tr><td>By conversation, at most 24 requests</td><td class="num frag" data-frag="b">77.9%</td><td class="num frag" data-frag="b">0.78 s</td><td class="num frag" data-frag="b">99.4%</td></tr>
   </table>
-  <p class="small mt">The evening peak played four times faster: about 8 requests per second. Synthetic: the course simulator.</p>
-  <aside class="notes"><p>The hit rate barely moves: every replica caches each tenant's shared instructions anyway. The gain is in the tail: with the limit, long histories are not recomputed at the worst moments and bursts are spread. Without the limit, affinity is worse than round robin.</p></aside>
+  <p class="small mt"><dfn>Hit rate</dfn>: the share of prompt tokens found in the cache. The evening peak played four times faster, about 8 requests per second. Synthetic.</p>
+  <aside class="notes"><p>Ask: keep each conversation on its replica. Better or worse than round robin? Press 1: more hits, and worse for visitors. Ask why, then: what would a limit of 24 requests per replica do? Press 2.</p>
+    <p>The hit rate barely moves: every replica caches each tenant's shared instructions anyway. The gain is in the slowest requests: with the limit, long histories are not recomputed at the worst moments and bursts are spread. Lab 4.2, tasks 1 to 3.</p></aside>
 </section>
 
-<section class="slide" id="hot-spot" data-lo="LO6">
-  <div class="kicker">Lab 4.2 · task 4</div>
-  <h2>Routing by tenant puts half the night on one replica</h2>
+<section class="slide" id="hot-spot" data-lo="LO6" data-label="One replica per tenant">
+  <div class="kicker">A tempting design</div>
+  <h2>Give each tenant its own replica, with its rules always cached. Attainment?</h2>
   <div class="bars">
     <div class="row"><span>Replica 1, arts festival</span><div class="bar c-coral" style="--w:100%"></div><span class="val">49% of requests</span></div>
     <div class="row"><span>Replica 2, concert series</span><div class="bar c-teal" style="--w:66%"></div><span class="val">33%</span></div>
     <div class="row"><span>Replica 0, heritage week</span><div class="bar c-cyan" style="--w:36%"></div><span class="val">18%</span></div>
   </div>
-  <p class="small mt">Attainment 52%: the arts festival's replica drowns while the heritage week's replica idles. Highest hit rate of all routers.</p>
-  <aside class="notes"><p>The tempting design: keep each tenant's rules cached on one replica. It wins on hit rate and loses on everything visitors feel, on the night of the tenant that matters most. A hot spot is the first thing to look for in per-replica metrics.</p></aside>
+  <p class="mt frag" data-frag="a"><b>52%.</b> The arts festival's replica is a <dfn>hot spot</dfn>: it drowns while another idles. The hit rate is the highest of all routers.</p>
+  <aside class="notes"><p>The bars show the share of requests each replica receives. Ask for an attainment figure: round robin gave 93.5%. Press 1.</p>
+    <p>It wins on hit rate and loses on everything visitors feel, on the night of the tenant that matters most. A hot spot is the first thing to look for in per-replica metrics. Lab 4.2, task 4.</p></aside>
 </section>
 
 <section class="slide" id="router-rule" data-lo="LO6">
-  <div class="kicker">Lab 4.2 · task 5</div>
+  <div class="kicker">The rule in code</div>
   <h2>Route by conversation, fall back to the least-loaded replica</h2>
   <pre><code class="language-python">def by_session(engines, r, state, limit=24):
     i = zlib.crc32(r.session.encode()) % len(engines)
     if load(engines[i]) > limit:
         i = min(range(len(engines)), key=lambda j: load(engines[j]))
     return engines[i]</code></pre>
-  <p class="small mt">A stable hash, so a turn finds its history; a limit, so no replica takes a burst alone.</p>
-  <aside class="notes"><p>The stretch sweeps the limit; values from 8 to 32 all meet the objective on this night. Ask what changes when a replica fails: the hash moves a third of the conversations, which lose their cached history once.</p></aside>
+  <p class="small mt frag" data-frag="a">A stable hash, so a turn finds its history; a limit, so no replica takes a burst alone.</p>
+  <aside class="notes"><p>Have the room say what each line is for, then press 1. Ask: one of three replicas fails. What happens to the conversations? Taking the remainder by two instead of three moves most of them, and each loses its cached history once.</p>
+    <p>The stretch sweeps the limit; values from 8 to 32 all meet the objective on this night. Lab 4.2, task 5.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO6">
@@ -196,101 +207,112 @@
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" id="littles-law" data-lo="LO6">
-  <div class="kicker">Queueing</div>
-  <h2>Little's law: requests inside equal arrival rate times time inside</h2>
+  <div class="kicker">Checking the instruments</div>
+  <h2><dfn>Little's law</dfn>: requests inside = arrival rate × time inside</h2>
   <div class="cols cols-2 gap-m">
     <div>
       <ul class="bullets">
-        <li>L = λW holds for any stable system, whatever the order of service. AE-307 used it to size replicas; here it checks the instruments.</li>
-        <li>The engine log gives L: running plus waiting, averaged over time.</li>
-        <li>The client table gives λ and W: arrivals per second, and each request's end-to-end time.</li>
+        <li>L = λW holds for any stable system, whatever the order of service.</li>
+        <li class="frag" data-frag="a">The engine log gives L: running plus waiting, averaged over time.</li>
+        <li class="frag" data-frag="b">The client gives λ and W: arrivals per second, and end-to-end time.</li>
       </ul>
     </div>
-    <div class="callout tip"><b>Lab 4.3 · task 1:</b> L = 21.2 from the engine log; λW = 20.4 from the client. One L4 in 8 bits, cap 32, the peak at 1.15 times its speed.</div>
+    <div class="callout tip frag" data-frag="c"><b>They agree:</b> L = 21.2 from the engine log, λW = 20.4 from the client. One L4 in 8 bits, cap 32, the peak at 1.15 times its speed.</div>
   </div>
-  <aside class="notes"><p>Little (1961). The law is a check on your instruments: if the engine's L is much smaller than the client's λW, requests spend time somewhere the engine cannot see, such as a gateway queue or a load generator that cannot keep up. The two must agree for the same boundary. With the log sampled at each step, the mean must be weighted by the time between samples; an unweighted mean over-counts busy moments.</p></aside>
+  <aside class="notes"><p>Start from last night's question: two requests a second, nine seconds each. About eighteen are inside. That is the law.</p>
+    <p>Presses 1 and 2: where each side of it can be measured. Press 3: the two agree here. Ask: what would it mean if they did not? Take answers and leave it open; the checkpoint returns to it.</p>
+    <p>Little (1961). With the log sampled at each step, the mean must be weighted by the time between samples; an unweighted mean over-counts busy moments. Lab 4.3, task 1.</p></aside>
 </section>
 
-<section class="slide" id="the-knee" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · task 2</div>
-  <h2>Waiting stays near zero, then 13% more load multiplies it by ten</h2>
-  <img src="../assets/d4-queue-knee.svg" alt="Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective.">
-  <p class="small mt">The knee of AE-205's load test, on one card: two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic: the course simulator.</p>
-  <aside class="notes"><p>At 1.15 times the speed the 90th percentile of waiting is 0.21 s; at 1.3 it is 2.16 s, past the objective on its own. A team that sizes for the average load and plans to "add a card when it gets slow" adds it after the visitors have waited. This is why the card plan of Lab 3.4 used 80% of capacity, not 100%.</p></aside>
+<section class="slide" id="the-knee" data-lo="LO6" data-label="More and more visitors">
+  <div class="kicker">One card, rising load</div>
+  <h2>Raise the arrival rate step by step. What does the wait do?</h2>
+  <figure class="figure frag" data-frag="a"><img src="../assets/d4-queue-knee.svg" alt="Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective."></figure>
+  <p class="frag" data-frag="b">From 1.15 to 1.3 times the peak, 13% more load multiplies the wait by ten.</p>
+  <p class="small mt">Two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic.</p>
+  <aside class="notes"><p>Ask everyone to draw the line: straight, or bent? Press 1. Press 2: the size of the bend.</p>
+    <p>At 1.15 times the speed the 90th percentile of waiting is 0.21 s; at 1.3 it is 2.16 s, past the objective on its own. A team that sizes for the average load and plans to "add a card when it gets slow" adds it after the visitors have waited. This is why the card plan of Lab 3.4 used 80% of capacity, not 100%. Lab 4.3, task 2. Depth on load tests is in AE-205.</p></aside>
 </section>
 
-<section class="slide" id="why-the-knee" data-lo="LO6">
-  <div class="kicker">Why the curve bends</div>
-  <h2>Waiting grows with utilisation over its remainder, and with the spread of service times</h2>
-  <div class="callout tip"><b>Kingman's approximation, one server:</b> wait ≈ ρ / (1 − ρ) × (c<sub>a</sub>² + c<sub>s</sub>²) / 2 × mean service time</div>
+<section class="slide" id="why-the-knee" data-lo="LO6" data-label="Why it bends">
+  <div class="kicker">The shape of a queue</div>
+  <h2>Why does a little more load cost so much waiting?</h2>
+  <div class="callout tip"><b>One server, approximately:</b> wait ≈ ρ / (1 − ρ) × (c<sub>a</sub>² + c<sub>s</sub>²) / 2 × mean service time</div>
   <ul class="bullets mt">
-    <li>At ρ = 0.8 the first factor is 4; at 0.9 it is 9; at 0.95 it is 19.</li>
-    <li>The assistant's answers run from 19 to 520 tokens: the service times vary widely, so c<sub>s</sub> is large.</li>
-    <li>A batching engine is many servers sharing one step, so the formula gives the shape, not the number.</li>
+    <li>ρ is the <dfn>utilisation</dfn>, the share of time the server is busy. c<sub>a</sub> and c<sub>s</sub> measure how much arrivals and service times vary.</li>
+    <li class="frag" data-frag="a">The first factor is 4 at ρ = 0.8, 9 at 0.9 and 19 at 0.95.</li>
+    <li class="frag" data-frag="b">Answers run from 19 to 520 tokens, so c<sub>s</sub> is large.</li>
+    <li class="frag" data-frag="c">A batching engine is many servers sharing one step: use the formula for the shape, not the number.</li>
   </ul>
-  <aside class="notes"><p>Kingman (1961) for a single server under heavy traffic. The engine is closer to a many-server queue whose servers slow each other down, so do not fit the formula to the measured curve; use it to explain the two levers. Utilisation: more capacity or less load. Variability: requests of more similar lengths, or an order of service that stops short requests waiting behind long ones, which is the rest of the session.</p></aside>
+  <aside class="notes"><p>Ask the room to compute ρ / (1 − ρ) at 0.8, 0.9 and 0.95. Press 1. Ask: what makes the second factor large for this assistant? Press 2. Press 3: the limit of the formula.</p>
+    <p>Kingman (1961) for a single server under heavy traffic. Two levers follow. Utilisation: more capacity or less load. Variability: requests of more similar lengths, or an order of service that stops short requests waiting behind long ones, which is the rest of the session.</p></aside>
 </section>
 
 <section class="slide" id="head-of-line" data-lo="LO6">
   <div class="kicker">First come, first served</div>
-  <h2>A 500-token answer admitted first makes the short ones behind it wait</h2>
+  <h2>A long answer admitted first makes the short ones behind it wait</h2>
   <ul class="bullets">
-    <li>With the cap reached, a new request waits until a running one finishes.</li>
-    <li>First come, first served admits the next arrival, however long its answer will be.</li>
-    <li>Serving the shortest job first minimises the mean wait of jobs whose lengths are known (a classic scheduling result); answer lengths are not known in advance.</li>
+    <li>This is <dfn data-term="head-of-line blocking">head-of-line blocking</dfn>: at the cap, a new request waits until a running one finishes.</li>
+    <li class="frag" data-frag="a"><dfn data-term="shortest first|shortest-first">Shortest first</dfn> admits the request with the shortest answer. It gives the lowest mean wait.</li>
+    <li class="frag" data-frag="b">The catch: nobody knows an answer's length in advance. It must be predicted.</li>
   </ul>
-  <div class="callout tip mt"><b>In vLLM:</b> <code>--scheduling-policy priority</code> orders the waiting queue by a <code>priority</code> sent with each request, lower first, then by arrival.</div>
-  <aside class="notes"><p>Head-of-line blocking is the term. The engine cannot know the answer length; a gateway can predict it and set the priority. Fu et al. (2024) train a model to rank requests by predicted length and report up to 2.8 times lower latency in chatbot serving than first come, first served. Source for the engine setting: vLLM engine arguments.</p></aside>
+  <p class="small mt frag" data-frag="c">In vLLM, <code>--scheduling-policy priority</code> orders the queue by a <code>priority</code> sent with each request, lower first.</p>
+  <aside class="notes"><p>Ask: ten people queue at one counter, one with a full trolley in front. What would you change? Press 1. Ask: what must you know to do that? Press 2. Press 3: where the prediction goes in a real engine.</p>
+    <p>A gateway can predict the length and set the priority. Fu et al. (2024) train a model to rank requests by predicted length and report up to 2.8 times lower latency in chatbot serving than first come, first served. Source for the engine setting: vLLM engine arguments.</p></aside>
 </section>
 
-<section class="slide" id="shortest-first" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · task 3</div>
-  <h2>Shortest answer first lifts attainment from 84% to 94%, and long answers pay</h2>
+<section class="slide" id="shortest-first" data-lo="LO6" data-label="Two orders">
+  <div class="kicker">The same queue, reordered</div>
+  <h2>Serve the shortest answer first. What happens to the waits?</h2>
   <table class="t">
     <tr><th>Order of the queue</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TTFT p99</th><th class="num">Worst wait</th></tr>
     <tr><td>First come, first served</td><td class="num">84.0%</td><td class="num">2.23 s</td><td class="num">2.64 s</td><td class="num">2.73 s</td></tr>
-    <tr class="hl"><td>Shortest first, exact lengths</td><td class="num">93.6%</td><td class="num">1.30 s</td><td class="num">5.63 s</td><td class="num">8.94 s</td></tr>
+    <tr><td>Shortest first, exact lengths</td><td class="num frag" data-frag="a">93.6%</td><td class="num frag" data-frag="a">1.30 s</td><td class="num frag" data-frag="b">5.63 s</td><td class="num frag" data-frag="b">8.94 s</td></tr>
   </table>
-  <p class="small mt">The peak at 1.3 times its speed on one L4, cap 32. Synthetic: the course simulator.</p>
-  <aside class="notes"><p>Two percentiles move in opposite directions: p90 improves because most requests are short, p99 worsens because the long ones now wait behind every short arrival. Which one the objective cares about decides whether this is a gain. Here the objective is per request at the 90% level, so attainment rises.</p></aside>
+  <p class="small mt">The peak at 1.3 times its speed on one L4, cap 32. Synthetic.</p>
+  <aside class="notes"><p>Press 1: attainment up ten points, p90 down by almost a second. Ask: did everyone gain? Guess the p99. Press 2: it doubled, and the worst wait tripled.</p>
+    <p>p90 improves because most requests are short; p99 worsens because the long ones now wait behind every short arrival. Which one the objective cares about decides whether this is a gain. Here the objective is per request at the 90% level, so attainment rises. Lab 4.3, task 3.</p></aside>
 </section>
 
-<section class="slide" id="who-pays" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · task 3</div>
-  <h2>Short answers wait a quarter as long; long answers wait twice as long</h2>
+<section class="slide" id="who-pays" data-lo="LO6" data-label="By answer length">
+  <div class="kicker">Fairness</div>
+  <h2>How much longer do the long answers wait?</h2>
   <table class="t">
     <tr><th>Answer length</th><th class="num">Mean wait, first come</th><th class="num">Mean wait, shortest first</th></tr>
-    <tr><td>Under 100 tokens</td><td class="num">0.80 s</td><td class="num">0.18 s</td></tr>
-    <tr><td>100 to 299 tokens</td><td class="num">0.61 s</td><td class="num">0.48 s</td></tr>
-    <tr class="hl"><td>300 tokens and over</td><td class="num">0.83 s</td><td class="num">1.69 s</td></tr>
+    <tr><td>Under 100 tokens</td><td class="num">0.80 s</td><td class="num frag" data-frag="a">0.18 s</td></tr>
+    <tr><td>100 to 299 tokens</td><td class="num">0.61 s</td><td class="num frag" data-frag="a">0.48 s</td></tr>
+    <tr><td>300 tokens and over</td><td class="num">0.83 s</td><td class="num frag" data-frag="b">1.69 s</td></tr>
   </table>
-  <p class="small mt">Long answers are event terms and access rules: often the visitors with the hardest questions.</p>
-  <aside class="notes"><p>Ask the room who the long-answer visitors are. In the assistant's trace they are mostly document questions and accessibility rules. A policy that makes them wait longest needs the head of visitor digital services to agree, or a bound on their wait: task 5.</p></aside>
+  <p class="small mt frag" data-frag="c">Long answers are event terms and access rules: often the visitors with the hardest questions.</p>
+  <aside class="notes"><p>Press 1: the two groups that gain. Ask for the third number. Press 2: twice as long. Ask: who are these visitors? Press 3.</p>
+    <p>In the assistant's trace they are mostly document questions and accessibility rules. A policy that makes them wait longest needs the head of visitor digital services to agree, or a bound on their wait. Lab 4.3, task 3.</p></aside>
 </section>
 
-<section class="slide" id="noisy-predictions" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · task 4</div>
-  <h2>With real predictions most of the gain remains</h2>
+<section class="slide" id="noisy-predictions" data-lo="LO6" data-label="Wrong guesses">
+  <div class="kicker">Predicted, not known</div>
+  <h2>The predicted lengths are often wrong. How much of the gain is left?</h2>
   <table class="t">
     <tr><th>Predicted length</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TTFT p99</th></tr>
     <tr><td>Exact</td><td class="num">93.6%</td><td class="num">1.30 s</td><td class="num">5.63 s</td></tr>
-    <tr class="hl"><td>Error spread 0.5 (within about 1.6 times)</td><td class="num">92.0%</td><td class="num">1.46 s</td><td class="num">7.67 s</td></tr>
-    <tr><td>Error spread 1.0 (within about 2.7 times)</td><td class="num">90.4%</td><td class="num">1.86 s</td><td class="num">7.64 s</td></tr>
+    <tr><td>Mostly within 1.6 times (error spread 0.5)</td><td class="num frag" data-frag="a">92.0%</td><td class="num frag" data-frag="a">1.46 s</td><td class="num frag" data-frag="a">7.67 s</td></tr>
+    <tr><td>Mostly within 2.7 times (error spread 1.0)</td><td class="num frag" data-frag="b">90.4%</td><td class="num frag" data-frag="b">1.86 s</td><td class="num frag" data-frag="b">7.64 s</td></tr>
   </table>
-  <p class="small mt">First come, first served: 84.0%. The error is log-normal on the true length.</p>
-  <aside class="notes"><p>Ranking needs only the order to be right more often than not, which is why a rough predictor keeps most of the gain: Fu et al. make the same point. The predictor is itself a model to run, monitor and keep current; if its error drifts, the gain shrinks quietly. Put its error on the dashboard.</p></aside>
+  <p class="small mt">First come, first served: 84.0%.</p>
+  <aside class="notes"><p>Ask for an attainment figure before each press. Press 1. Press 2: even with guesses off by almost three times, the order still beats first come, first served.</p>
+    <p>Ranking needs only the order to be right more often than not: Fu et al. make the same point. The error is log-normal on the true length. The predictor is itself a model to run, monitor and keep current; if its error drifts, the gain shrinks quietly. Put its error on the dashboard. Lab 4.3, task 4.</p></aside>
 </section>
 
-<section class="slide" id="aging" data-lo="LO6">
-  <div class="kicker">Lab 4.3 · task 5</div>
-  <h2>Aging bounds the worst wait at 4.4 s for two points of attainment</h2>
+<section class="slide" id="aging" data-lo="LO6" data-label="A limit on waiting">
+  <div class="kicker">Bounding the worst wait</div>
+  <h2><dfn data-term="aging">Aging</dfn> moves a request to the front once it has waited too long</h2>
   <table class="t">
     <tr><th>Policy (error spread 0.5)</th><th class="num">Attainment</th><th class="num">TTFT p99</th><th class="num">Worst wait</th></tr>
     <tr><td>Shortest first</td><td class="num">92.0%</td><td class="num">7.67 s</td><td class="num">8.61 s</td></tr>
-    <tr class="hl"><td>Shortest first, aging at 4 s</td><td class="num">89.6%</td><td class="num">4.21 s</td><td class="num">4.36 s</td></tr>
+    <tr><td>Shortest first, aging at 4 s</td><td class="num frag" data-frag="a">89.6%</td><td class="num frag" data-frag="b">4.21 s</td><td class="num frag" data-frag="b">4.36 s</td></tr>
   </table>
-  <p class="small mt">Aging: a request that has waited more than 4 s goes to the front. In the simulator the engine applies it; vLLM's priority is fixed at arrival, so a gateway must apply it.</p>
-  <aside class="notes"><p>89.6% is just under the 90% objective at 1.3 times the peak, where first come, first served gives 84%. At the usual peak speed every policy meets the objective, because the queue is empty and order does not matter. That is the condition to state: the policy pays only near the knee. The stretch sweeps the aging limit from 2 to 8 s.</p></aside>
+  <p class="small mt frag" data-frag="c">vLLM's priority is fixed at arrival, so the gateway must apply the aging.</p>
+  <aside class="notes"><p>Ask: what will this cost in attainment? Press 1: two points, and the 90% is missed by a hair. Ask: the limit is 4 seconds. What is the worst wait now? Press 2: just above 4.</p>
+    <p>89.6% is at 1.3 times the peak, where first come, first served gives 84%. At the usual peak speed every policy meets the objective, because the queue is empty and order does not matter. That is the condition to state: the policy pays only near the knee. The stretch sweeps the aging limit from 2 to 8 s. Press 3: in the simulator the engine applies it. Lab 4.3, task 5.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO6">
@@ -321,70 +343,80 @@
   <div class="kicker">A second L4 in the node</div>
   <h2>Two cards can be two replicas, or one engine that splits every layer</h2>
   <div class="cols cols-2 gap-m">
-    <div class="card c-teal"><h4>Two replicas</h4><p class="small mb0">Each card holds the whole model and its own cache; a router chooses (Session 2). A failure stops half.</p></div>
-    <div class="card c-coral"><h4>Tensor parallel over two cards</h4><p class="small mb0">Each card holds half of every weight matrix and half of the cache; the halves are added after each block. A failure stops both.</p></div>
+    <div class="card c-teal"><h4>Two replicas</h4><p class="small mb0">Each card holds the whole model and its own cache; a router chooses.</p></div>
+    <div class="card c-coral"><h4><dfn data-term="tensor parallelism|tensor parallel">Tensor parallelism</dfn></h4><p class="small mb0">Each card holds half of every weight matrix and half of the cache; their partial results are added in every layer.</p></div>
   </div>
+  <p class="mt frag" data-frag="a">What fails together is a <dfn data-term="failure domain">failure domain</dfn>: one card each on the left, both cards on the right.</p>
   <p class="small mt">The two L4s talk over PCIe, with no NVLink between them.</p>
-  <aside class="notes"><p>Tensor parallelism splits each layer's matrices across cards (Shoeybi et al., 2019, Megatron-LM). vLLM's guidance: if the model fits on one card, distributed inference is probably unnecessary; use tensor parallelism when the model is too large for one card. The assistant's model fits; the question is whether splitting it still pays. Sources: vLLM parallelism and scaling page.</p></aside>
+  <aside class="notes"><p>Ask: one card fails in each design. What is left? Press 1: half the capacity on the left, nothing on the right.</p>
+    <p>Tensor parallelism splits each layer's matrices across cards (Shoeybi et al., 2019, Megatron-LM). vLLM's guidance: if the model fits on one card, distributed inference is probably unnecessary; use tensor parallelism when the model is too large for one card. The assistant's model fits; the question is whether splitting it still pays. Source: vLLM parallelism and scaling page.</p></aside>
 </section>
 
-<section class="slide" id="tp-cache" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · task 1</div>
-  <h2>Stored once over two cards, the weights leave a third more cache</h2>
+<section class="slide" id="tp-cache" data-lo="LO6" data-label="Room for conversations">
+  <div class="kicker">The cache of two cards</div>
+  <h2>Two replicas hold 20,004 blocks. How many does the split engine hold?</h2>
   <div class="cols cols-2 gap-m">
     <div class="stat center"><div class="big">20,004</div><div class="lbl">blocks: two replicas of 10,002</div></div>
-    <div class="stat center"><div class="big">26,957</div><div class="lbl">blocks: one engine over two cards</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">26,957</div><div class="lbl">blocks: one engine over two cards</div></div>
   </div>
-  <p class="small mt">8-bit weights (8.2 GB) and cache, memory use 0.90, a runtime reserve of 1.6 GB per card.</p>
-  <aside class="notes"><p>Two replicas store the 8.2 GB of weights twice; tensor parallelism stores them once, split. Only the reserve is paid twice. In 16 bits the difference is larger: two replicas have 1,525 blocks each, the split engine 10,002. The stretch of the lab shows it.</p></aside>
+  <p class="small mt frag" data-frag="b">A third more: the 8.2 GB of weights is stored once, not twice.</p>
+  <aside class="notes"><p>Ask: the same two cards, the same memory. More, fewer or the same? Press 1. Press 2: the reason.</p>
+    <p>Each card gives the engine 90% of its memory and keeps a runtime reserve of 1.6 GB, which is still paid twice. In 16 bits the difference is larger: two replicas have 1,525 blocks each, the split engine 10,002. The stretch of the lab shows it. Lab 4.4, task 1.</p></aside>
 </section>
 
-<section class="slide" id="allreduce-bill" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · task 2</div>
-  <h2>Each step pays 72 all-reduces, and reads half the weights per card</h2>
+<section class="slide" id="allreduce-bill" data-lo="LO6" data-label="One decode step">
+  <div class="kicker">What the split costs</div>
+  <h2>The cards must add their partial results in every layer. Is a step still shorter?</h2>
+  <p>Each addition is an <dfn data-term="all-reduce">all-reduce</dfn>, over the link: two per layer, 72 per step.</p>
   <table class="t">
-    <tr><th>Decode step</th><th class="num">Sequences</th><th class="num">Step</th><th class="num">All-reduce</th><th class="num">Tokens/s on two cards</th></tr>
-    <tr><td>Two replicas</td><td class="num">32 each</td><td class="num">61.2 ms</td><td class="num">0</td><td class="num">1,046</td></tr>
-    <tr class="hl"><td>Tensor parallel</td><td class="num">64</td><td class="num">49.8 ms</td><td class="num">4.0 ms</td><td class="num">1,286</td></tr>
+    <tr><th>Decode step</th><th class="num">Sequences</th><th class="num">All-reduce</th><th class="num">Whole step</th><th class="num">Tokens/s on two cards</th></tr>
+    <tr><td>Two replicas</td><td class="num">32 each</td><td class="num">0</td><td class="num">61.2 ms</td><td class="num">1,046</td></tr>
+    <tr><td>Tensor parallel</td><td class="num">64</td><td class="num frag" data-frag="a">4.0 ms</td><td class="num frag" data-frag="b">49.8 ms</td><td class="num frag" data-frag="b">1,286</td></tr>
   </table>
-  <p class="small mt">Two all-reduces per layer (after attention and after the feed-forward block), 36 layers. Simulator's link: about 30 µs per all-reduce plus 20 GB/s.</p>
-  <aside class="notes"><p>Why tensor parallelism is faster here: each card reads half the weights for 64 sequences, instead of all the weights for 32. The 72 fixed latencies are its price. The 30 µs figure is the simulator's assumption for two cards over PCIe; task 4 tests how much the decision depends on it.</p></aside>
+  <p class="small mt frag" data-frag="c">Each card reads half the weights for 64 sequences, instead of all of them for 32.</p>
+  <aside class="notes"><p>Say: one all-reduce takes about 30 microseconds plus the transfer. Ask: 72 of them, how many milliseconds? Press 1: 4.0 with the transfers. Ask: then is the whole step longer or shorter than 61.2 ms? Press 2: shorter. Press 3: why.</p>
+    <p>The all-reduces come after attention and after the feed-forward block, in 36 layers. The 30 µs figure and the 20 GB/s link are the simulator's assumption for two cards over PCIe; task 4 tests how much the decision depends on it. Lab 4.4, task 2.</p></aside>
 </section>
 
-<section class="slide" id="replay-busy" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · task 3</div>
-  <h2>At three times the peak, the split engine meets the objective and the replicas do not</h2>
+<section class="slide" id="replay-busy" data-lo="LO6" data-label="Three times the peak">
+  <div class="kicker">Both designs under load</div>
+  <h2>Two replicas reach 81.1% at three times the peak. And the split engine?</h2>
   <table class="t">
     <tr><th>Two L4s, 8-bit</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TPOT p50</th></tr>
     <tr><td>Two replicas, round robin, cap 32 each</td><td class="num">81.1%</td><td class="num">2.72 s</td><td class="num">67 ms</td></tr>
-    <tr class="hl"><td>Tensor parallel, cap 64</td><td class="num">100%</td><td class="num">0.54 s</td><td class="num">51 ms</td></tr>
+    <tr><td>Tensor parallel, cap 64</td><td class="num frag" data-frag="a">100%</td><td class="num frag" data-frag="a">0.54 s</td><td class="num frag" data-frag="a">51 ms</td></tr>
   </table>
-  <p class="small mt">90 s of the evening peak at three times its speed: 6.8 requests per second. Synthetic: the course simulator.</p>
-  <aside class="notes"><p>Connect it to Session 3: a shorter time per token means a shorter time inside (W), so fewer requests inside (L) at the same arrival rate, and fewer reach the cap. The replicas run near their cap of 32 and queue. A fair question from the room: why not cap 64 on each replica? Their caches would hold it; try it in the stretch time if there is any.</p></aside>
+  <p class="small mt">90 s of the evening peak at three times its speed: 6.8 requests per second. Synthetic.</p>
+  <p class="small frag" data-frag="b">Shorter steps, shorter stays, fewer requests inside, so fewer wait at the cap.</p>
+  <aside class="notes"><p>Ask for a number. Press 1. Ask someone to explain it with Little's law: what happens to L when W falls? Press 2.</p>
+    <p>The replicas run near their cap of 32 and queue. A fair question from the room: why not cap 64 on each replica? Their caches would hold it; try it in the stretch time if there is any. Lab 4.4, task 3.</p></aside>
 </section>
 
-<section class="slide" id="link-sensitivity" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · task 4</div>
-  <h2>At 300 µs per all-reduce, the split engine falls to half</h2>
+<section class="slide" id="link-sensitivity" data-lo="LO6" data-label="A slower link">
+  <div class="kicker">The number nobody measured</div>
+  <h2>The 30 µs per all-reduce is an assumption. What if the link is slower?</h2>
   <table class="t">
     <tr><th>All-reduce time</th><th class="num">Attainment</th><th class="num">TTFT p90</th><th class="num">TPOT p50</th></tr>
-    <tr class="hl"><td>30 µs (simulator's assumption)</td><td class="num">100%</td><td class="num">0.54 s</td><td class="num">51 ms</td></tr>
-    <tr><td>100 µs</td><td class="num">100%</td><td class="num">1.26 s</td><td class="num">59 ms</td></tr>
-    <tr><td>300 µs</td><td class="num">49.7%</td><td class="num">5.63 s</td><td class="num">75 ms</td></tr>
+    <tr><td>30 µs (simulator's assumption)</td><td class="num">100%</td><td class="num">0.54 s</td><td class="num">51 ms</td></tr>
+    <tr><td>100 µs</td><td class="num frag" data-frag="a">100%</td><td class="num frag" data-frag="a">1.26 s</td><td class="num frag" data-frag="a">59 ms</td></tr>
+    <tr><td>300 µs</td><td class="num frag" data-frag="b">49.7%</td><td class="num frag" data-frag="b">5.63 s</td><td class="num frag" data-frag="b">75 ms</td></tr>
   </table>
-  <p class="small mt">Two replicas: 81.1% at any link speed. Measure the node's all-reduce time before choosing, for example with the NCCL tests.</p>
-  <aside class="notes"><p>72 all-reduces of 0.3 ms add about 22 ms to every step, prefill chunks included, and the knee moves below the load. The decision rests on one number you did not measure; a sensitivity run says how much it matters. vLLM's documentation recommends pipeline parallelism over tensor parallelism on nodes without NVLink, such as L40S cards.</p></aside>
+  <p class="small mt">Two replicas: 81.1% at any link speed.</p>
+  <p class="small frag" data-frag="c">Measure the node's all-reduce time before choosing, for example with the NCCL tests.</p>
+  <aside class="notes"><p>Ask: at which of these speeds would you go back to two replicas? Press 1: still fine at 100. Press 2: at 300 it falls to half. Press 3: what to do about it.</p>
+    <p>72 all-reduces of 0.3 ms add about 22 ms to every step, prefill chunks included, and the knee moves below the load. The decision rests on one number you did not measure; a sensitivity run says how much it matters. Lab 4.4, task 4.</p></aside>
 </section>
 
-<section class="slide" id="pipeline-stages" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · task 5</div>
-  <h2>Pipeline stages send one small transfer per step, and do not shorten a token</h2>
+<section class="slide" id="pipeline-stages" data-lo="LO6" data-label="Half the layers each">
+  <div class="kicker">A third way to split</div>
+  <h2>In <dfn data-term="pipeline parallelism|pipeline stages|pipeline">pipeline parallelism</dfn> each card holds half of the layers</h2>
   <div class="cols cols-2 gap-m">
-    <div class="stat center"><div class="big">524 kB</div><div class="lbl">activations between two stages, 64 sequences, about 56 µs</div></div>
-    <div class="stat center"><div class="big">4.0 ms</div><div class="lbl">of all-reduce per step with tensor parallelism</div></div>
+    <div class="stat center"><div class="big">4.0 ms</div><div class="lbl">on the link per step, tensor parallelism</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">0.056 ms</div><div class="lbl">on the link per step, two pipeline stages: 524 kB for 64 sequences</div></div>
   </div>
-  <p class="small mt">Each card holds 18 of the 36 layers. A token passes both stages one after the other; throughput comes from a different batch in each stage.</p>
-  <aside class="notes"><p>Pipeline parallelism needs far less from the link, which is why it suits nodes without NVLink. It does not lower the time per output token, and with too few batches in flight one stage idles while the other works (the pipeline bubble). The simulator does not model it; the arithmetic on this slide is enough to place it in the decision.</p></aside>
+  <p class="mt frag" data-frag="b">A token still passes all 36 layers, one card after the other: no token comes sooner. The gain is a second batch in flight.</p>
+  <aside class="notes"><p>Ask: how often do the cards talk in this design? Once per step, between layer 18 and layer 19. How long is that? Press 1. Ask: it needs far less from the link. Does a token arrive sooner? Press 2.</p>
+    <p>This is why pipeline parallelism suits nodes without NVLink; vLLM's documentation recommends it there over tensor parallelism, for example with L40S cards. With too few batches in flight one stage idles while the other works (the pipeline bubble). The simulator does not model it; the arithmetic on this slide is enough to place it in the decision. Lab 4.4, task 5.</p></aside>
 </section>
 
 <section class="slide" id="topology-decision" data-lo="LO6">
@@ -392,23 +424,26 @@
   <h2>Split the model only when you have measured the link and accepted one failure domain</h2>
   <table class="t">
     <tr><th>Question</th><th>Two replicas</th><th>Tensor parallel</th></tr>
-    <tr><td>Cache and time per token</td><td>Less cache, slower tokens</td><td>More cache, faster tokens</td></tr>
-    <tr><td>Depends on the link</td><td>No</td><td>Yes: measure the all-reduce</td></tr>
-    <tr><td>One card fails</td><td>Half the capacity remains</td><td>Both stop</td></tr>
-    <tr><td>Router of Session 2</td><td>Chooses between two</td><td>One target</td></tr>
+    <tr class="frag" data-frag="a"><td>Cache and time per token</td><td>Less cache, slower tokens</td><td>More cache, faster tokens</td></tr>
+    <tr class="frag" data-frag="b"><td>Depends on the link</td><td>No</td><td>Yes: measure the all-reduce</td></tr>
+    <tr class="frag" data-frag="c"><td>One card fails</td><td>Half the capacity remains</td><td>Both stop</td></tr>
+    <tr class="frag" data-frag="d"><td>The router</td><td>Chooses between two</td><td>One target</td></tr>
   </table>
-  <aside class="notes"><p>The lab's DECISION has three parts: the design, the measured condition it rests on, and what it costs in failure. A design document that says "tensor parallel, because it was faster" without the link time and the failure domain gets half marks in the capstone rubric.</p></aside>
+  <aside class="notes"><p>This slide gathers the session; have the room fill each row from memory before its press.</p>
+    <p>The lab's DECISION has three parts: the design, the measured condition it rests on, and what it costs in failure. A design document that says "tensor parallel, because it was faster" without the link time and the failure domain gets half marks in the capstone rubric.</p></aside>
 </section>
 
 <section class="slide" id="capstone-plan" data-lo="LO6">
   <div class="kicker">The capstone</div>
-  <h2>The capstone starts from the deployment of Monday morning</h2>
+  <h2>The capstone starts from the deployment of Day 1</h2>
   <div class="cols cols-2 gap-s">
     <div class="card c-teal"><h4>You get</h4><p class="small mb0">The baseline configuration, the trace, the evaluation outcomes, the prices, the simulator and the stand-in endpoint.</p></div>
-    <div class="card c-cyan"><h4>You submit</h4><p class="small mb0">A public repository: raw benchmark files, engine logs, quality by language, a design document and the commit history.</p></div>
+    <div class="card c-cyan frag" data-frag="a"><h4>You submit</h4><p class="small mb0">A public repository: raw benchmark files, engine logs, quality by language, a design document and the commit history.</p></div>
   </div>
-  <p class="small mt">Defence: 12 minutes of talk and 8 of questions, in front of a panel playing the head of visitor digital services, the data protection officer and the finance analyst.</p>
-  <aside class="notes"><p>Encourage participants to change the order of the week's changes if their measurements say so; the panel rewards a decision backed by a measurement over the course's order. The cost per successful request in the design document uses AE-312's method on the capacity measured here.</p></aside>
+  <p class="small mt frag" data-frag="b">Its price is a <dfn>cost per successful request</dfn>: the bill divided by the requests that succeeded.</p>
+  <p class="small frag" data-frag="c">Defence: 12 minutes of talk and 8 of questions, before a panel playing the head of visitor digital services, the data protection officer and the finance analyst.</p>
+  <aside class="notes"><p>Press 1: the evidence. Press 2: the cost figure; it is computed over a replayed day, on the capacity measured here. Press 3: the defence.</p>
+    <p>Encourage participants to change the order of the week's changes if their measurements say so; the panel rewards a decision backed by a measurement over the course's order. Depth on the cost of a whole day is in AE-312.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO6">
@@ -435,20 +470,21 @@
   <div class="kicker">Four days · what to keep</div>
   <h2>Predict, measure with spread, change one thing, re-evaluate in both languages, then arrange the cards</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>From 0.16 to 2.5</h4><p class="small mb0">Good requests per second on one L4: scheduling, the prompt, 8-bit weights and cache.</p></div>
-    <div class="card c-cyan"><h4>Quality held</h4><p class="small mb0">Every change scored against the floors per language, with intervals and paired differences.</p></div>
-    <div class="card c-coral"><h4>The topology from measurements</h4><p class="small mb0">The card and its spare, replicas or a split model, the router's limit and the queue's order: each with the run that supports it.</p></div>
+    <div class="card c-teal frag" data-frag="a"><h4>From 0.16 to 2.5</h4><p class="small mb0">Good requests per second on one L4: scheduling, the prompt, 8-bit weights and cache.</p></div>
+    <div class="card c-cyan frag" data-frag="b"><h4>Quality held</h4><p class="small mb0">Every change scored against the floors per language, with intervals and paired differences.</p></div>
+    <div class="card c-coral frag" data-frag="c"><h4>The topology from measurements</h4><p class="small mb0">The card and its spare, replicas or a split model, the router's limit and the queue's order: each with the run that supports it.</p></div>
   </div>
-  <aside class="notes"><p>The factor of about seventeen came from configuration and number formats on the same card, none of it from buying hardware. The capstone adds the bill: AE-312's cost per successful request over a replayed day, computed on the capacity measured here.</p></aside>
+  <aside class="notes"><p>One press per card. Ask before press 1: we began at 0.16 good requests per second. Where did one L4 end?</p>
+    <p>The factor of about sixteen came from configuration and number formats on the same card, none of it from buying hardware. The capstone adds the bill: the cost per successful request over a replayed day.</p></aside>
 </section>
 
 <section class="slide dark" id="next-capstone" data-lo="LO6">
   <div class="kicker">Next</div>
-  <h2>Capstone: tune Monday's deployment and defend it</h2>
+  <h2>Capstone: tune the Day 1 deployment and defend it</h2>
   <ul class="bullets">
     <li>Start from <code>labs/capstone/</code>, your serving table and your card plan.</li>
     <li>Commit as you go: the history is part of the evidence.</li>
-    <li>Bring the one decision you want the Director to take.</li>
+    <li>Bring the one decision you want the head of visitor digital services to take.</li>
   </ul>
   <aside class="notes"><p>Remind the room of the rubric weights on the capstone deck. The repository must be public and submitted before the defence.</p></aside>
 </section>
