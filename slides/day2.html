@@ -1,17 +1,19 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome back. Yesterday ended with a factor of thirteen between the baseline's best goodput and the evening peak. Today does not close that gap with hardware: it fixes three broken deployments inside the same engine on the same card, then prices two things the organisers ask for: an adapter per tenant and JSON actions. Ask who read the vLLM page on chunked prefill; those people will recognise the third fault.</p></aside>
+  <aside class="notes"><p>Welcome back. Yesterday ended with a factor of thirteen between the baseline's best goodput and the evening peak. Today does not close that gap with hardware: it repairs three broken deployments inside the same engine on the same card, then prices two things the organisers ask for: their own model behaviour each, and booking actions as JSON.</p>
+    <p>Ask who read the vLLM tuning page last night; those people will recognise some of today's faults. Ask them to let the others look first.</p></aside>
 </section>
 
 <section class="slide" id="yesterday-in-one-slide" data-lo="LO1 LO2">
   <div class="kicker">Where Day 1 left us</div>
-  <h2>The baseline serves 0.16 good requests per second; the peak brings 2.13</h2>
+  <h2>The baseline, in three numbers</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">0.16</div><div class="lbl">good requests per second at the knee, 6 users</div></div>
-    <div class="stat center"><div class="big">~12</div><div class="lbl">conversations of 2,000 tokens the cache holds</div></div>
-    <div class="stat center"><div class="big">18%</div><div class="lbl">of requests freeze over 1 s already at 2 users</div></div>
+    <div class="stat center"><div class="big frag" data-frag="a">0.16</div><div class="lbl">good requests per second at the knee, 6 users; the peak brings 2.13</div></div>
+    <div class="stat center"><div class="big frag" data-frag="b">~12</div><div class="lbl">conversations of 2,000 tokens the cache holds</div></div>
+    <div class="stat center"><div class="big frag" data-frag="c">18%</div><div class="lbl">of requests freeze over 1 s already at 2 users</div></div>
   </div>
-  <p class="small mt">Today: the scheduler and the cache, setting by setting, each change judged by a rerun against the objective.</p>
-  <aside class="notes"><p>Three numbers from yesterday's labs. The third one is the clue for Session 2: the baseline processes each prompt whole, so a long prompt freezes every answer in the batch. Do not explain it yet; ask the room to guess where the freezes come from.</p></aside>
+  <p class="small mt">Today: the scheduler and the cache, one setting at a time, each change judged by a rerun.</p>
+  <aside class="notes"><p>Ask for each number before its press; these are yesterday's, so this is recall.</p>
+    <p>After press 3, ask the room to guess where the freezes come from. Write the guesses down and do not judge them: Session 2 answers.</p></aside>
 </section>
 
 <section class="slide" id="review-checkpoint" data-lo="LO2">
@@ -34,13 +36,15 @@
   <div class="kicker">The day's case</div>
   <h2>The platform engineer hands over three deployments, each broken in one setting</h2>
   <table class="t">
-    <tr><th>Deployment</th><th>What the visitors see</th><th>Lab</th></tr>
-    <tr><td>Fault 1</td><td>Long waits before the first word, even at 6 visitors</td><td>2.1</td></tr>
-    <tr><td>Fault 2</td><td>Waits and answers that restart, the card's memory full</td><td>2.1</td></tr>
-    <tr><td>Fault 3</td><td>Answers that freeze mid-sentence on document evenings</td><td>2.2</td></tr>
+    <tr><th>Deployment</th><th>What the visitors see</th></tr>
+    <tr><td>Fault 1</td><td>Long waits before the first word, even at 6 visitors</td></tr>
+    <tr><td>Fault 2</td><td>Long waits, and answers that stop and start again</td></tr>
+    <tr><td>Fault 3</td><td>Answers that freeze mid-sentence on document evenings</td></tr>
   </table>
-  <p class="small mt">The outcome asks for three diagnoses, each with its evidence and a rerun that meets the objective.</p>
-  <aside class="notes"><p>Each fault is seeded in one setting of data/deployments: the participants do not know which. Insist on the form of a diagnosis: the symptom, the metric that names the cause, the change, the rerun. A guess that happens to fix it is not a diagnosis.</p></aside>
+  <p class="small mt frag" data-frag="a">A diagnosis has four parts: the symptom, the metric that names the cause, the change, and a rerun that meets the objective.</p>
+  <aside class="notes"><p>Ask: what would you measure first for each one? Keep the answers; the labs settle them (2.1 for Faults 1 and 2, 2.2 for Fault 3).</p>
+    <p>Press 1: the form of a diagnosis. Insist on it. A guess that happens to fix a fault is not a diagnosis.</p>
+    <p>Each fault is seeded in one setting of data/deployments; the participants do not know which.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -49,21 +53,23 @@
 
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" id="iteration-level-scheduling" data-lo="LO3">
-  <div class="kicker">Continuous batching</div>
-  <h2>The engine rebuilds the batch at every step, not every request</h2>
-  <div class="flow">
+<section class="slide" id="iteration-level-scheduling" data-lo="LO3" data-label="Sharing a batch">
+  <div class="kicker">Who is in the batch?</div>
+  <h2>A short answer shares a batch with a long one. When can it leave?</h2>
+  <div class="flow frag" data-frag="a">
     <div class="step"><b>Step</b><span>one forward pass</span></div>
     <div class="step"><b>Finished?</b><span>leave the batch at once</span></div>
     <div class="step"><b>Room?</b><span>waiting requests join</span></div>
     <div class="step"><b>Next step</b><span>a new batch</span></div>
   </div>
   <ul class="bullets mt">
-    <li>A short answer does not wait for the longest answer in its batch to finish.</li>
-    <li>Two limits decide who joins: the <b>sequence cap</b> (<code>max_num_seqs</code>) and the <b>token budget</b> per step (<code>max_num_batched_tokens</code>).</li>
-    <li>A third limit is not a setting: free cache blocks.</li>
+    <li class="frag" data-frag="a">The engine rebuilds the batch at every step, not every request: <dfn data-term="continuous batching|iteration-level scheduling">continuous batching</dfn>.</li>
+    <li class="frag" data-frag="b">Two settings decide who joins: the <dfn data-term="sequence cap">sequence cap</dfn> (<code>max_num_seqs</code>) and the <dfn data-term="token budget">token budget</dfn> per step (<code>max_num_batched_tokens</code>).</li>
+    <li class="frag" data-frag="c">A third limit is not a setting: free cache blocks.</li>
   </ul>
-  <aside class="notes"><p>AE-206 built a dynamic batcher for a classifier, where every request in a batch ends together; a language model's answers end at different steps, which is why the engine batches per step. Orca (Yu et al., OSDI 2022) introduced iteration-level scheduling; every current engine does it. Before it, a batch of requests ran until its longest member ended. Sources: Orca paper; vLLM engine arguments page.</p></aside>
+  <aside class="notes"><p>Ask the heading. Press 1: as soon as its last token is out. Before engines did this, a batch ran until its longest answer ended.</p>
+    <p>Press 2: the two settings. Ask: what can still keep a request out when both settings allow it? Press 3; it is yesterday's lesson.</p>
+    <p>Orca (Yu et al., OSDI 2022) introduced the idea as iteration-level scheduling; every current engine does it. Sources: Orca paper; vLLM engine arguments page. Depth on batching a classifier, where every request ends together, is in AE-206.</p></aside>
 </section>
 
 <section class="slide" id="engine-gauges" data-lo="LO3">
@@ -71,73 +77,80 @@
   <h2>Four gauges tell you what the scheduler is doing</h2>
   <table class="t">
     <tr><th>Gauge</th><th>vLLM metric</th><th>Reads as</th></tr>
-    <tr><td>Running</td><td><code>vllm:num_requests_running</code></td><td>Sequences in the batch now</td></tr>
-    <tr><td>Waiting</td><td><code>vllm:num_requests_waiting</code></td><td>Requests not yet admitted</td></tr>
-    <tr><td>Cache usage</td><td><code>vllm:kv_cache_usage_perc</code></td><td>Share of blocks in use</td></tr>
-    <tr><td>Preemptions</td><td><code>vllm:num_preemptions_total</code></td><td>Sequences evicted and recomputed so far</td></tr>
+    <tr><td>Running</td><td><code>vllm:num_requests_running</code></td><td class="frag" data-frag="a">Sequences in the batch now</td></tr>
+    <tr><td>Waiting</td><td><code>vllm:num_requests_waiting</code></td><td class="frag" data-frag="a">Requests not yet admitted</td></tr>
+    <tr><td>Cache usage</td><td><code>vllm:kv_cache_usage_perc</code></td><td class="frag" data-frag="b">Share of blocks in use</td></tr>
+    <tr><td>Preemptions</td><td><code>vllm:num_preemptions_total</code></td><td class="frag" data-frag="b">Sequences evicted and recomputed so far</td></tr>
   </table>
-  <aside class="notes"><p>The simulator keeps the same four in run.engine_log(). On a real engine, scrape /metrics every few seconds during a load test and keep the series with the run's raw rows. Source: vLLM metrics documentation.</p></aside>
+  <aside class="notes"><p>Press 1: the two counts of requests. Press 2: the two about the cache. The last one only ever rises, so watch how fast.</p>
+    <p>The simulator keeps the same four in run.engine_log(). On a real engine, read /metrics every few seconds during a load test and keep the series with the run's raw rows. Source: vLLM metrics documentation.</p></aside>
 </section>
 
-<section class="slide" id="queueing-signature" data-lo="LO3">
-  <div class="kicker">Lab 2.1 · task 1</div>
-  <h2>Fault 1 runs at its cap with a queue and an empty cache</h2>
+<section class="slide" id="queueing-signature" data-lo="LO3" data-label="Fault 1">
+  <div class="kicker">Fault 1, three gauges</div>
+  <h2>Six visitors, and long waits. What limits this engine?</h2>
   <div class="cols cols-3 gap-s">
     <div class="stat center"><div class="big">1.93</div><div class="lbl">running, mean (cap 2)</div></div>
     <div class="stat center"><div class="big">3.83</div><div class="lbl">waiting, mean</div></div>
     <div class="stat center"><div class="big">19%</div><div class="lbl">cache in use</div></div>
   </div>
-  <div class="callout tip mt"><b>Queueing.</b> The engine refuses work it has room for: the cap is the limit, not the card.</div>
-  <aside class="notes"><p>Six users, a sequence cap of 2. The cache is four-fifths empty while four requests wait. This is the cheapest fault to fix and the most common one in configurations copied from a smaller test.</p></aside>
+  <div class="callout tip mt frag" data-frag="a"><b>Queueing.</b> The engine refuses work it has room for: the cap is the limit, not the card.</div>
+  <aside class="notes"><p>Ask the room to read the three gauges and say what holds requests back. Press 1.</p>
+    <p>The cache is four-fifths empty while four requests wait. This is the cheapest fault to fix and the most common one in configurations copied from a smaller test. Lab 2.1, task 1.</p></aside>
 </section>
 
-<section class="slide" id="cap-sweep" data-lo="LO3 LO4">
-  <div class="kicker">Lab 2.1 · tasks 2 and 3</div>
-  <h2>Raising the cap from 2 to 6 takes the TTFT tail from 35 s to 1.5 s</h2>
+<section class="slide" id="cap-sweep" data-lo="LO3 LO4" data-label="Five caps">
+  <div class="kicker">Fault 1, five runs</div>
+  <h2>Raise the cap from 2 to 12. How far does the wait fall?</h2>
   <table class="t">
     <tr><th class="num">Cap</th><th class="num">Throughput (req/s)</th><th class="num">p90 TTFT (s)</th><th class="num">Attainment</th></tr>
     <tr><td class="num">2</td><td class="num">0.15</td><td class="num">35.2</td><td class="num">0%</td></tr>
-    <tr><td class="num">4</td><td class="num">0.26</td><td class="num">11.7</td><td class="num">0%</td></tr>
-    <tr class="hl"><td class="num">6</td><td class="num">0.35</td><td class="num">1.5</td><td class="num">96%</td></tr>
-    <tr><td class="num">8</td><td class="num">0.35</td><td class="num">1.5</td><td class="num">96%</td></tr>
-    <tr><td class="num">12</td><td class="num">0.35</td><td class="num">1.5</td><td class="num">96%</td></tr>
+    <tr><td class="num">4</td><td class="num frag" data-frag="a">0.26</td><td class="num frag" data-frag="a">11.7</td><td class="num frag" data-frag="a">0%</td></tr>
+    <tr><td class="num">6</td><td class="num frag" data-frag="a">0.35</td><td class="num frag" data-frag="a">1.5</td><td class="num frag" data-frag="a">96%</td></tr>
+    <tr><td class="num">8</td><td class="num frag" data-frag="b">0.35</td><td class="num frag" data-frag="b">1.5</td><td class="num frag" data-frag="b">96%</td></tr>
+    <tr><td class="num">12</td><td class="num frag" data-frag="b">0.35</td><td class="num frag" data-frag="b">1.5</td><td class="num frag" data-frag="b">96%</td></tr>
   </table>
-  <p class="small mt">Past the number of users, a closed loop never fills a larger cap. Synthetic: the course simulator.</p>
-  <aside class="notes"><p>Ask why caps 6, 8 and 12 give identical rows: a closed loop of 6 users never has more than 6 requests in the engine. A real open-arrival peak would. The participants' plot has throughput on x and p90 TTFT on a log scale on y: the point moves down and right, then stops.</p></aside>
+  <p class="small mt frag" data-frag="c">A closed loop of six users never fills a larger cap.</p>
+  <aside class="notes"><p>Ask for a guess at caps 4 and 6. Press 1. Ask: what do 8 and 12 add? Press 2: nothing at all. Ask why. Press 3.</p>
+    <p>With real arrivals the peak would fill a larger cap. The participants' plot has throughput on x and p90 TTFT on a log scale on y: the point moves down and right, then stops. Lab 2.1, tasks 2 and 3. Synthetic.</p></aside>
 </section>
 
-<section class="slide" id="preemption-signature" data-lo="LO3">
-  <div class="kicker">Lab 2.1 · task 4</div>
-  <h2>Fault 2 admits everyone, fills the cache and throws work away</h2>
+<section class="slide" id="preemption-signature" data-lo="LO3" data-label="Fault 2">
+  <div class="kicker">Fault 2, three gauges</div>
+  <h2>Long waits again, and answers that stop. What limits this engine?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">712</div><div class="lbl">cache blocks at 82% utilisation</div></div>
-    <div class="stat center"><div class="big">87%</div><div class="lbl">cache in use, mean</div></div>
-    <div class="stat center"><div class="big">10.7</div><div class="lbl">preemptions per 100 requests</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">712</div><div class="lbl">cache blocks, with 82% of the card's memory</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">87%</div><div class="lbl">cache in use, mean</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">10.7</div><div class="lbl">preemptions per 100 requests</div></div>
   </div>
-  <p class="small mt">A preempted sequence loses its cache and is recomputed from the start when room returns.</p>
-  <aside class="notes"><p>Cap 48, and the engine given 82% of the card instead of 90%: less than half the blocks of the baseline. Answers grow, blocks run out, the newest sequence is evicted. vLLM's default since V1 is recompute rather than swap. Source: vLLM optimization page, preemption section.</p></aside>
+  <p class="mt frag" data-frag="b">The engine admits everyone, fills the cache and throws work away.</p>
+  <aside class="notes"><p>Ask: which gauge do you want to see before you answer? Press 1: three of them. The baseline had 1,525 blocks with 90% of the memory.</p>
+    <p>Let the room say what is happening to the work. Press 2.</p>
+    <p>Cap 48, and the engine given 82% of the card instead of 90%: less than half the blocks of the baseline. Answers grow, blocks run out, the newest sequence is evicted. vLLM's default since V1 is recompute rather than swap. Source: vLLM optimisation page, preemption section. Lab 2.1, task 4.</p></aside>
 </section>
 
-<section class="slide" id="two-faults-opposite-fixes" data-lo="LO3 LO4">
-  <div class="kicker">Lab 2.1 · task 5</div>
-  <h2>Same symptom, opposite fixes: read the cache before you touch the cap</h2>
+<section class="slide" id="two-faults-opposite-fixes" data-lo="LO3 LO4" data-label="Side by side">
+  <div class="kicker">One symptom, two causes</div>
+  <h2>Which way do you move the cap?</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>Queueing</h4><p class="small mb0">Running at the cap, a queue, cache with room. <b>Raise the cap.</b></p></div>
-    <div class="card c-coral"><h4>Preemption</h4><p class="small mb0">Cache nearly full, preemptions rising. <b>Lower the cap or give the cache more memory.</b></p></div>
+    <div class="card c-teal"><h4>Queueing</h4><p class="small">Running at the cap, a queue, cache with room.</p><p class="small mb0 frag" data-frag="a"><b>Raise the cap.</b></p></div>
+    <div class="card c-coral"><h4>Preemption</h4><p class="small">Cache nearly full, preemptions rising.</p><p class="small mb0 frag" data-frag="b"><b>Lower the cap, or give the cache more memory.</b></p></div>
   </div>
-  <div class="callout tip mt"><b>The rerun.</b> Cap 8 and 90% utilisation: 96% of requests meet the objective at 6 users.</div>
-  <aside class="notes"><p>Both faults show a long TTFT tail. A participant who raises the cap on Fault 2 makes it worse. Ask the room for the evidence line of each diagnosis: it is the three gauges, not the latency.</p></aside>
+  <div class="callout tip mt frag" data-frag="c"><b>The rerun of Fault 2.</b> Cap 8 and 90% of the memory: 96% of requests meet the objective at 6 users.</div>
+  <aside class="notes"><p>Press 1: the fix they have just seen. Ask: and on the right, what happens if you raise the cap there too? It gets worse: more answers compete for the same blocks. Ask for a fix. Press 2. Press 3: the rerun.</p>
+    <p>Both faults show a long TTFT tail. The evidence line of each diagnosis is the gauges, not the latency. Lab 2.1, task 5.</p></aside>
 </section>
 
 <section class="slide" id="admission-by-tokens" data-lo="LO3">
-  <div class="kicker">Admission</div>
-  <h2>The engine admits a request when its next chunk fits, not its whole answer</h2>
+  <div class="kicker">Letting a request in</div>
+  <h2>The engine admits a request as soon as its prompt fits</h2>
   <ul class="bullets">
-    <li>Admission checks the blocks for the prompt, or the next chunk of it, plus a small reserve.</li>
-    <li>The answer's growth is not reserved: that is why the cache can run out mid-answer.</li>
-    <li>A cap sized from Lab 1.2's arithmetic keeps answers from outgrowing the cache.</li>
+    <li>It checks for the prompt's blocks, plus a small reserve.</li>
+    <li class="frag" data-frag="a">It does not reserve the answer's growth, so the cache can run out mid-answer.</li>
+    <li class="frag" data-frag="b">A cap sized from Lab 1.2's arithmetic keeps answers from outgrowing the cache.</li>
   </ul>
-  <aside class="notes"><p>This is why the cap matters even with paged memory: the engine is optimistic at admission. The stretch of Lab 2.1 keeps the cap at 48 and limits each step to 512 tokens with 90% utilisation: at 6 users it meets the objective too (96%, no preemptions), because 6 conversations fit. Ask what happens at 20 users: nothing then stops admissions before the cache fills.</p></aside>
+  <aside class="notes"><p>Ask: what does that check leave out? Press 1. Ask: which setting can protect the answers? Press 2.</p>
+    <p>This is why the cap matters even when the cache is handed out in blocks: the engine is optimistic at admission. The stretch of Lab 2.1 keeps the cap at 48 and limits each step to 512 tokens with 90% of the memory: at 6 users it meets the objective too (96%, no preemptions), because 6 conversations fit. Ask what happens at 20 users: nothing then stops admissions before the cache fills.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO3">
@@ -164,72 +177,80 @@
 
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" id="one-step-many-requests" data-lo="LO3">
-  <div class="kicker">Interference</div>
+<section class="slide" id="one-step-many-requests" data-lo="LO3" data-label="One step, shared">
+  <div class="kicker">One long prompt, many answers</div>
   <h2>A long prompt processed whole stops every answer in the batch</h2>
   <ul class="bullets">
     <li>Prefill and decode share each step. A 5,000-token prefill makes one step last over a second.</li>
-    <li>Every running answer waits for that step before its next token: a <b>stall</b>.</li>
-    <li>Averaged over 150 tokens, a one-second stall barely moves TPOT. The visitor sees the whole second.</li>
+    <li class="frag" data-frag="a">Every running answer waits for that step: a stall. This is <dfn data-term="prefill interference|interference">prefill interference</dfn>.</li>
+    <li class="frag" data-frag="b">Averaged over 150 tokens, a one-second stall barely moves TPOT. The visitor sees the whole second.</li>
   </ul>
-  <aside class="notes"><p>This is why the objective of the visitor assistant of a national events authority (the case organisation) has a third clock. DistServe and Sarathi-Serve both describe prefill-decode interference; Sarathi-Serve's answer is the chunked prefill of this session. Sources: arXiv 2401.09670; arXiv 2403.02310.</p></aside>
+  <aside class="notes"><p>Go back to the guesses of this morning about the freezes. Press 1: the cause.</p>
+    <p>Ask: an answer has 150 tokens and one gap of a full second. How much does that add to its TPOT? Let them compute: about 7 ms. Press 2.</p>
+    <p>This is why the objective has a third clock. DistServe and Sarathi-Serve both describe the effect. Sources: arXiv 2401.09670; arXiv 2403.02310.</p></aside>
 </section>
 
 <section class="slide" id="chunked-prefill" data-lo="LO3 LO4">
-  <div class="kicker">Chunked prefill</div>
+  <div class="kicker">Sharing the step fairly</div>
   <h2>Decode first, then fill the step's token budget with pieces of prompts</h2>
   <div class="flow">
     <div class="step"><b>Decodes</b><span>one token per running answer</span></div>
     <div class="step"><b>Budget left?</b><span>max_num_batched_tokens</span></div>
     <div class="step"><b>Prompt chunk</b><span>the next piece that fits</span></div>
   </div>
-  <p class="small mt">Every step stays short, so no answer stalls. The price: a long prompt needs several steps to its first token.</p>
-  <aside class="notes"><p>vLLM's guidance: a smaller budget favours inter-token latency, a larger one favours time to first token and throughput. In vLLM V1 chunked prefill is on by default when the model supports it; Fault 3 switched it off. Source: vLLM optimization page.</p></aside>
+  <p class="mt frag" data-frag="a">This is <dfn>chunked prefill</dfn>. Every step stays short, so no answer stalls.</p>
+  <p class="frag" data-frag="b">The price: a long prompt needs several steps to its first token.</p>
+  <aside class="notes"><p>Walk through the flow. Press 1: its name and what it buys.</p>
+    <p>Ask: somebody pays for this. Who, and on which clock? Press 2: the document visitor, on the time to first token.</p>
+    <p>vLLM's guidance: a smaller budget favours inter-token latency, a larger one favours time to first token and throughput. In vLLM V1 chunked prefill is on by default when the model supports it; Fault 3 switched it off. Source: vLLM optimisation page.</p></aside>
 </section>
 
-<section class="slide" id="interference-measured" data-lo="LO3">
-  <div class="kicker">Lab 2.2 · task 2</div>
-  <h2>With chunking off, a quarter of requests meet the objective</h2>
+<section class="slide" id="interference-measured" data-lo="LO3" data-label="Fault 3">
+  <div class="kicker">Fault 3: chunked prefill off</div>
+  <h2>TPOT is inside its limit. How many requests meet the objective?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">27%</div><div class="lbl">attainment, 5 users, 35% documents</div></div>
-    <div class="stat center"><div class="big">2.2 s</div><div class="lbl">p90 of the chat answers' longest stall</div></div>
-    <div class="stat center"><div class="big">114 ms</div><div class="lbl">p90 chat TPOT: within its objective</div></div>
+    <div class="stat center"><div class="big">114 ms</div><div class="lbl">p90 chat TPOT, limit 150 ms</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">27%</div><div class="lbl">attainment, 5 users, 35% documents</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">2.2 s</div><div class="lbl">p90 of the chat answers' longest stall</div></div>
   </div>
-  <p class="small mt">TPOT alone says nothing is wrong. The stall says every chat answer froze.</p>
-  <aside class="notes"><p>This is the slide that justifies the stall clock. Ask who would have caught the fault from TPOT alone. The document visitors' own TTFT p90 is 2.1 s: they are slow too, but they are not the ones complaining.</p></aside>
+  <p class="small mt frag" data-frag="b">TPOT alone says nothing is wrong. The stall names the fault.</p>
+  <aside class="notes"><p>Ask for a guess at the share that meets the objective. Press 1. Ask: how long is the freeze when a whole document is prefilled in one step? Press 2.</p>
+    <p>This is the slide that justifies the stall clock. The document visitors' own TTFT p90 is 2.1 s: they are slow too, but they are not the ones complaining. Lab 2.2, task 2.</p></aside>
 </section>
 
-<section class="slide" id="budget-trade-off" data-lo="LO3 LO4">
-  <div class="kicker">Lab 2.2 · tasks 3 and 4</div>
-  <h2>A smaller budget protects chat and makes documents wait</h2>
+<section class="slide" id="budget-trade-off" data-lo="LO3 LO4" data-label="Three budgets">
+  <div class="kicker">Choosing the budget</div>
+  <h2>Which token budget would you run?</h2>
   <table class="t">
-    <tr><th>Token budget</th><th class="num">Attainment</th><th class="num">Chat stall p90 (s)</th><th class="num">Document TTFT p90 (s)</th></tr>
-    <tr><td>Off, 8,192</td><td class="num">27%</td><td class="num">2.21</td><td class="num">2.12</td></tr>
-    <tr><td>512</td><td class="num">93%</td><td class="num">0.18</td><td class="num">2.47</td></tr>
-    <tr class="hl"><td>1,024</td><td class="num">96%</td><td class="num">0.35</td><td class="num">2.20</td></tr>
-    <tr><td>2,048</td><td class="num">96%</td><td class="num">0.68</td><td class="num">2.09</td></tr>
+    <tr><th>Token budget</th><th class="num">Chat stall p90 (s)</th><th class="num">Document TTFT p90 (s)</th><th class="num">Attainment</th></tr>
+    <tr><td>Off, 8,192</td><td class="num">2.21</td><td class="num">2.12</td><td class="num">27%</td></tr>
+    <tr><td>512</td><td class="num frag" data-frag="a">0.18</td><td class="num frag" data-frag="b">2.47</td><td class="num frag" data-frag="c">93%</td></tr>
+    <tr><td>1,024</td><td class="num frag" data-frag="a">0.35</td><td class="num frag" data-frag="b">2.20</td><td class="num frag" data-frag="c">96%</td></tr>
+    <tr><td>2,048</td><td class="num frag" data-frag="a">0.68</td><td class="num frag" data-frag="b">2.09</td><td class="num frag" data-frag="c">96%</td></tr>
   </table>
-  <p class="small mt">Synthetic: the course simulator, one run per budget. The rerun at 1,024 meets the objective.</p>
-  <aside class="notes"><p>The two columns move in opposite directions: that is the trade-off. 1,024 and 2,048 both meet the objective; 1,024 keeps the stall with more margin under 1 s. A real engine would need three runs per budget before choosing between 96.0% and 96.3%.</p></aside>
+  <p class="small mt frag" data-frag="d">1,024: it meets the objective with a wide margin on the stall.</p>
+  <aside class="notes"><p>Press 1: what chat gains from each budget. Ask: how much later will documents start at 512? Press 2: the two columns move in opposite directions.</p>
+    <p>Vote for a budget. Press 3: attainment. Press 4: the choice, and the reason.</p>
+    <p>1,024 and 2,048 both meet the objective; a real engine would need three runs per budget before choosing between 96.0% and 96.3%. One run per budget here, synthetic. Lab 2.2, tasks 3 and 4.</p></aside>
 </section>
 
 <section class="slide" id="third-diagnosis" data-lo="LO3">
-  <div class="kicker">Lab 2.2 · task 5</div>
+  <div class="kicker">Writing it down</div>
   <h2>A diagnosis is a symptom, a metric, a change and a rerun</h2>
-  <div class="callout tip"><b>Fault 3.</b> Chat answers froze for 2.2 s at p90 while documents were prefilled whole (chunked prefill off). With chunked prefill and a budget of 1,024 tokens, the stall p90 is 0.35 s and 96% of requests meet the objective.</div>
-  <p class="small mt">The same four parts for Faults 1 and 2 make the three diagnoses of the outcome.</p>
-  <aside class="notes"><p>Read the sentence aloud and point to each of its four parts. Ask a participant to read theirs; correct the form, not the wording.</p></aside>
+  <div class="callout tip"><b>Fault 3.</b> Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.35 s, and 96% of requests meet the objective.</div>
+  <p class="small mt">The same four parts for Faults 1 and 2 make your three diagnoses.</p>
+  <aside class="notes"><p>Read the callout aloud and have the room point to each of its four parts. Then ask a participant to read their own from Lab 2.1; correct the form, not the wording. Lab 2.2, task 5, asks for this one.</p></aside>
 </section>
 
 <section class="slide" id="chat-first" data-lo="LO3 LO4">
-  <div class="kicker">Stretch</div>
-  <h2>A priority for chat moves the wait, it does not remove it</h2>
+  <div class="kicker">Priority</div>
+  <h2>What if chat always went first?</h2>
   <ul class="bullets">
-    <li>A chat-first policy lets waiting chat requests go ahead of waiting documents.</li>
-    <li>Chat TTFT falls; document TTFT rises. The sum of the work is the same.</li>
-    <li>vLLM exposes a priority policy (<code>--scheduling-policy priority</code>) with a priority per request.</li>
+    <li>vLLM can order the waiting queue: <code>--scheduling-policy priority</code>, with a priority per request.</li>
+    <li class="frag" data-frag="a">Chat TTFT falls and document TTFT rises. The wait moves; the work is the same.</li>
   </ul>
-  <aside class="notes"><p>Use this if the room is ahead. The design question for the capstone: is a document visitor's 2.5 s first token acceptable? The objective of the head of visitor digital services says 2.0 s for everyone; a separate objective per kind of request is a choice she must make, not the engineer. Source: vLLM engine arguments.</p></aside>
+  <aside class="notes"><p>Ask: does anyone wait less in total? Press 1.</p>
+    <p>Use this if the room is ahead; it is the stretch of Lab 2.2. Then ask the design question for the capstone: is a first token after 2.5 s acceptable for a document visitor? The objective says 2.0 s for everyone; a separate objective per kind of request is a choice for the head of visitor digital services, not for the engineer. Source: vLLM engine arguments.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO3">
@@ -256,46 +277,51 @@
 
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" id="three-organisers-one-card" data-lo="LO4">
+<section class="slide" id="three-organisers-one-card" data-lo="LO4" data-label="One card">
   <div class="kicker">The request of the morning</div>
-  <h2>Three organisers want their own model behaviour; the node has one card for the assistant</h2>
+  <h2>Three organisers each want their own model behaviour, on one card</h2>
   <table class="t">
-    <tr><th>Design</th><th>What runs on the card</th><th class="num">Cards</th></tr>
-    <tr><td>Rules in the prompt (today)</td><td>One model; 448 to 576 tokens of tenant rules per prompt</td><td class="num">1</td></tr>
-    <tr><td>Three merged models</td><td>Each adapter merged into its own 16 GB copy</td><td class="num">3</td></tr>
-    <tr class="hl"><td>One base, three adapters</td><td>One model, a low-rank adapter per request</td><td class="num">1</td></tr>
+    <tr><th>Design</th><th>What runs</th><th class="num">Cards</th></tr>
+    <tr><td>Rules in the prompt (today)</td><td>One model; 448 to 576 tokens of tenant rules per prompt</td><td class="num frag" data-frag="a">1</td></tr>
+    <tr><td>Three models</td><td>A full copy per tenant, 16 GB each</td><td class="num frag" data-frag="a">3</td></tr>
+    <tr><td>One model, three small additions</td><td>The tenant's own extra weights, chosen per request</td><td class="num frag" data-frag="a">1</td></tr>
   </table>
-  <p class="small mt">The prompt already uses AE-312's stable-first layout and a salt per tenant: about 55% of blocks are reused.</p>
-  <aside class="notes"><p>The organisers trained a low-rank adapter each on their rules and tone; the evaluation of each adapter is their business and is done. Today's question is the engine's: what serving three adapters on one card costs in memory, in step time and in isolation. A merged copy of a 16-bit 8B model is about 16.4 GB, so two do not fit on one 24 GB L4. Remind the room that the stable-first layout and the salt came from AE-312; this course only uses the engine's block hashing.</p></aside>
+  <aside class="notes"><p>Ask: how many 24 GB cards does each design need? Press 1. Two copies of 16.4 GB do not fit on one L4.</p>
+    <p>The third row is today's subject. Ask what could go wrong with it; take two answers and keep them.</p>
+    <p>The organisers trained their additions on their own rules and tone, and evaluated them. Today's question is the engine's: what serving three of them on one card costs in memory, in step time and in isolation.</p></aside>
 </section>
 
 <section class="slide" id="lora-in-one-slide" data-lo="LO4">
-  <div class="kicker">Recap: low-rank adapters (taught in full in the elective AE-310)</div>
-  <h2>An adapter adds two thin matrices beside a frozen projection</h2>
+  <div class="kicker">Small additions to a large model</div>
+  <h2>A <dfn data-term="low-rank adapter|adapter|LoRA">low-rank adapter</dfn> adds two thin matrices beside a frozen one</h2>
   <div class="cols cols-2 gap-m">
     <div>
       <ul class="bullets">
-        <li>A projection d<sub>in</sub> → d<sub>out</sub> gains A (d<sub>in</sub> × r) and B (r × d<sub>out</sub>); the output adds x·A·B.</li>
-        <li>The base weights never change and are read once per step for every tenant.</li>
+        <li>A projection d<sub>in</sub> → d<sub>out</sub> gains A (d<sub>in</sub> × r) and B (r × d<sub>out</sub>); the output adds x·A·B. The width r is the <dfn data-term="rank">rank</dfn>.</li>
+        <li class="frag" data-frag="a">The base weights never change and are read once per step for every tenant.</li>
       </ul>
     </div>
-    <div class="callout tip"><b>Per layer of Qwen3-8B:</b> query, key, value, output, gate, up and down projections give r × 75,776 parameters; over 36 layers, r × 2,727,936.</div>
+    <div class="callout tip frag" data-frag="b"><b>In Qwen3-8B:</b> seven projections per layer give r × 75,776 parameters; 36 layers give r × 2,727,936.</div>
   </div>
-  <aside class="notes"><p>Training adapters and serving one base with several of them by name are AE-310's subject; this slide recalls only the shape, because every engine cost of the session follows from it. LoRA is Hu et al., 2021. Work the per-layer sum on the board with the model card: hidden 4,096, 32 query heads and 8 key-value heads of 128, intermediate 12,288. Query (4,096 + 4,096), key and value (4,096 + 1,024 each), output (4,096 + 4,096), gate and up (4,096 + 12,288 each), down (12,288 + 4,096). The sum is 75,776. Participants redo it in task 1.</p></aside>
+  <aside class="notes"><p>Press 1: why one base can serve everyone. Press 2: the size. Ask: how many parameters is that at rank 16, next to the model's 8.2 billion? About 44 million, half a percent.</p>
+    <p>The slide recalls only the shape, because every engine cost of the session follows from it; depth on training adapters is in the elective AE-310. LoRA is Hu et al., 2021.</p>
+    <p>Work the per-layer sum on the board with the model card: hidden 4,096, 32 query heads and 8 key-value heads of 128, intermediate 12,288. Query (4,096 + 4,096), key and value (4,096 + 1,024 each), output (4,096 + 4,096), gate and up (4,096 + 12,288 each), down (12,288 + 4,096). The sum is 75,776. Participants redo it in Lab 2.3, task 1.</p></aside>
 </section>
 
-<section class="slide" id="slots-before-cache" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · task 1</div>
-  <h2>Adapter slots are reserved before the cache, each at the largest rank allowed</h2>
+<section class="slide" id="slots-before-cache" data-lo="LO4" data-label="Slots">
+  <div class="kicker">Memory for adapters</div>
+  <h2>Room for adapters is reserved before the cache is sized</h2>
+  <p>An <dfn>adapter slot</dfn> holds one loaded adapter; every slot is sized for the largest rank allowed.</p>
   <table class="t">
     <tr><th>Slots × rank</th><th class="num">Adapter memory</th><th class="num">Cache blocks</th><th class="num">Blocks lost</th></tr>
     <tr><td>None</td><td class="num">0</td><td class="num">1,525</td><td class="num">0</td></tr>
-    <tr><td>1 × 64</td><td class="num">349 MB</td><td class="num">1,377</td><td class="num">148</td></tr>
-    <tr class="hl"><td>3 × 16</td><td class="num">262 MB</td><td class="num">1,414</td><td class="num">111</td></tr>
-    <tr><td>3 × 64</td><td class="num">1,048 MB</td><td class="num">1,081</td><td class="num">444</td></tr>
+    <tr><td>1 × 64</td><td class="num">349 MB</td><td class="num frag" data-frag="a">1,377</td><td class="num frag" data-frag="a">148</td></tr>
+    <tr><td>3 × 16</td><td class="num">262 MB</td><td class="num frag" data-frag="b">1,414</td><td class="num frag" data-frag="b">111</td></tr>
+    <tr><td>3 × 64</td><td class="num">1,048 MB</td><td class="num frag" data-frag="b">1,081</td><td class="num frag" data-frag="b">444</td></tr>
   </table>
-  <p class="small mt">16-bit adapters; a 16-token block is 2.36 MB; rank 16 is 87 MB per adapter.</p>
-  <aside class="notes"><p>In 16 bits on one L4 the cache is the scarce resource (Day 1). The 444 blocks of the last row are about 7,100 tokens: three long conversations. The prediction from the formula matches the engine's count within one block; participants check it in task 1. vLLM documents that a max-lora-rank set higher than needed wastes memory.</p></aside>
+  <p class="small mt">16-bit adapters; a block of 16 tokens is 2.36 MB.</p>
+  <aside class="notes"><p>Ask: 349 MB for one slot at rank 64. How many blocks does that cost? Press 1. Have the room do the other two rows. Press 2.</p>
+    <p>In 16 bits on one L4 the cache is the scarce resource (Day 1). 444 blocks are about 7,100 tokens: three long conversations. The formula matches the engine's count within one block; participants check it in Lab 2.3, task 1. Rank 16 is 87 MB per adapter. vLLM documents that a max-lora-rank set higher than needed wastes memory.</p></aside>
 </section>
 
 <section class="slide" id="lora-engine-settings" data-lo="LO4">
@@ -306,84 +332,96 @@
     concerts=./adapters/concerts heritage_week=./adapters/heritage_week \
   --max-loras 3 --max-lora-rank 16 --max-cpu-loras 3</code></pre>
   <ul class="bullets">
-    <li><code>--max-loras</code>: distinct adapters in one batch (default 1).</li>
-    <li><code>--max-lora-rank</code>: every slot is sized for it; an adapter above it cannot be loaded.</li>
-    <li>A request names its adapter as the model: <code>"model": "concerts"</code>.</li>
+    <li class="frag" data-frag="a"><code>--max-loras</code>: distinct adapters in one batch (default 1).</li>
+    <li class="frag" data-frag="b"><code>--max-lora-rank</code>: the size of every slot; a larger adapter cannot be loaded.</li>
+    <li class="frag" data-frag="c">A request names its adapter as the model: <code>"model": "concerts"</code>.</li>
   </ul>
-  <aside class="notes"><p>Source: vLLM LoRA adapters page and engine arguments. max-cpu-loras keeps adapters in host memory so that swapping one into a slot does not read the disk; it must be at least max-loras. The allowed ranks are listed in the engine arguments; 16 is the default. Ask the room what the default of one adapter per batch will do with three tenants; that is task 2.</p></aside>
+  <aside class="notes"><p>Have the room find the two settings in the command. Presses 1 and 2: what they do. Press 3: how a request chooses.</p>
+    <p>Ask: someone switches adapters on and leaves the default of one per batch. What happens with three tenants? Take guesses and do not answer; the next slide measures it.</p>
+    <p>Source: vLLM LoRA adapters page and engine arguments. max-cpu-loras keeps adapters in host memory so that swapping one into a slot does not read the disk; it must be at least max-loras. The allowed ranks are listed in the engine arguments; 16 is the default.</p></aside>
 </section>
 
-<section class="slide" id="one-slot-serialises" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · task 2</div>
-  <h2>With one slot, the engine serves one tenant at a time</h2>
+<section class="slide" id="one-slot-serialises" data-lo="LO4" data-label="The default">
+  <div class="kicker">Three tenants, one slot</div>
+  <h2>The default allows one adapter per batch. What do visitors see?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">33%</div><div class="lbl">of requests meet the objective, 8 users</div></div>
-    <div class="stat center"><div class="big">59.5 s</div><div class="lbl">time to first token, p90</div></div>
-    <div class="stat center"><div class="big">79 ms</div><div class="lbl">time per output token, p50: the steps are fast</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">79 ms</div><div class="lbl">time per output token, p50</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">59.5 s</div><div class="lbl">time to first token, p90</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">33%</div><div class="lbl">of requests meet the objective, 8 users</div></div>
   </div>
-  <p class="small mt">A request whose adapter is not in the batch waits until the running tenant's requests finish.</p>
-  <aside class="notes"><p>The symptom is queueing (Lab 2.1's signature: waiting grows, running stays low) with a twist: the queue is sorted by tenant, not by arrival. vLLM's scheduler skips a request whose adapter would exceed max-loras and keeps its place. The fix is not a larger cap; it is a slot per tenant that is active at the same time.</p></aside>
+  <p class="small mt frag" data-frag="c">The engine serves one tenant at a time: a request waits until the running tenant's requests finish.</p>
+  <aside class="notes"><p>Ask for a guess: which clock suffers? Press 1: not this one, the steps are fast. Press 2: the first token. Ask why. Press 3.</p>
+    <p>The symptom is queueing with a twist: the queue is sorted by tenant, not by arrival. vLLM's scheduler skips a request whose adapter would exceed max-loras and keeps its place. The fix is not a larger cap; it is a slot for every tenant active at the same time. Lab 2.3, task 2.</p></aside>
 </section>
 
-<section class="slide" id="largest-rank-sets-slots" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · tasks 3 and 4</div>
-  <h2>One rank-64 adapter makes every slot rank 64; at rank 16, all three tenants meet the objective</h2>
+<section class="slide" id="largest-rank-sets-slots" data-lo="LO4" data-label="Three slots">
+  <div class="kicker">A slot for every tenant</div>
+  <h2>Give each tenant a slot. Does the objective hold again?</h2>
   <table class="t">
     <tr><th>Setting</th><th class="num">Attainment</th><th class="num">Heritage week</th><th class="num">TTFT p90</th><th class="num">Cache blocks</th></tr>
     <tr><td>No adapters</td><td class="num">98.9%</td><td class="num">100%</td><td class="num">1.12 s</td><td class="num">1,525</td></tr>
     <tr><td>1 slot, rank 64</td><td class="num">33.3%</td><td class="num">12.5%</td><td class="num">59.5 s</td><td class="num">1,377</td></tr>
-    <tr><td>3 slots, rank 64</td><td class="num">91.5%</td><td class="num">83.3%</td><td class="num">1.44 s</td><td class="num">1,081</td></tr>
-    <tr class="hl"><td>3 slots, rank 16</td><td class="num">98.9%</td><td class="num">100%</td><td class="num">1.10 s</td><td class="num">1,414</td></tr>
+    <tr><td>3 slots, rank 64</td><td class="num frag" data-frag="a">91.5%</td><td class="num frag" data-frag="a">83.3%</td><td class="num frag" data-frag="a">1.44 s</td><td class="num frag" data-frag="a">1,081</td></tr>
+    <tr class="frag" data-frag="b"><td>3 slots, rank 16</td><td class="num">98.9%</td><td class="num">100%</td><td class="num">1.10 s</td><td class="num">1,414</td></tr>
   </table>
-  <p class="small mt">Synthetic: course simulator, 8 users, 300 requests. The heritage-week adapter, retrained at rank 16, passed its organiser's evaluation.</p>
-  <aside class="notes"><p>Two costs of the rank-64 adapter: every slot is reserved at 64, so the cache shrinks by 444 blocks, and the larger adapter is read at every step its tenant is in the batch. The heritage-week visitors pay most. Retraining at rank 16 is the organiser's work and needs its own evaluation; the engine side only needs the rank. Ask: if retraining were not possible, what would you try? A separate slot size is not available in the engine; a separate replica for that tenant is.</p></aside>
+  <p class="small mt">Only the heritage week's adapter has rank 64; the other two have 16.</p>
+  <p class="small frag" data-frag="b">Retrained at rank 16, it passed its organiser's evaluation.</p>
+  <aside class="notes"><p>Ask: how close to the first row does the third one come? Press 1: for everyone yes, for the heritage week no.</p>
+    <p>Ask: one adapter makes every slot large. What would you ask its organiser? Press 2.</p>
+    <p>Two costs of the rank-64 adapter: the cache shrinks by 444 blocks, and the larger adapter is read at every step its tenant is in the batch. Ask: if retraining were not possible, what would you try? A separate slot size is not available in the engine; a separate engine for that tenant is.</p>
+    <p>Course simulator, 8 users, 300 requests. Lab 2.3, tasks 3 and 4.</p></aside>
 </section>
 
 <section class="slide" id="adapter-step-cost" data-lo="LO4">
   <div class="kicker">What a mixed batch costs</div>
   <h2>Each distinct adapter in a step adds a small product per projection</h2>
   <ul class="bullets">
-    <li>The base multiply runs once per batch; each request adds x·A·B with its own adapter.</li>
-    <li>Punica: one kernel for mixed adapters, about 2 ms more per token.</li>
-    <li>S-LoRA: adapters paged from host memory, up to 4 times naive throughput.</li>
+    <li>The base multiply runs once per batch; each request adds its own x·A·B.</li>
+    <li class="frag" data-frag="a">Research systems keep this cheap: Punica runs mixed adapters in one kernel, about 2 ms more per token; S-LoRA pages adapters in from host memory.</li>
+    <li class="frag" data-frag="b">In the simulator: 0.8 ms per step with any adapter, 0.6 ms per distinct one, plus the adapter's bytes.</li>
   </ul>
-  <div class="callout tip mt"><b>Simulator (synthetic):</b> 0.8 ms per step with any adapter, 0.6 ms per distinct adapter, plus the adapter's bytes.</div>
-  <aside class="notes"><p>Sources: Chen et al., 2023 (Punica); Sheng et al., 2023 (S-LoRA). Both are research systems; vLLM's own adapter path uses batched kernels of the same idea. The simulator's costs are a teaching assumption: the shape (a fixed cost, a cost per adapter, the bytes) is what matters; measure your own engine before quoting a number.</p></aside>
+  <aside class="notes"><p>Ask: how many milliseconds do three adapters add to a step of about 80? Press 1: two or so for each token. Press 2: the simulator's figures.</p>
+    <p>Sources: Chen et al., 2023 (Punica); Sheng et al., 2023 (S-LoRA, up to 4 times the throughput of naive serving). vLLM's own adapter path uses batched kernels of the same idea. The simulator's costs are a teaching assumption: the shape (a fixed cost, a cost per adapter, the bytes) is what matters; measure your own engine before quoting a number.</p></aside>
 </section>
 
-<section class="slide" id="adapter-in-hash" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · task 4</div>
-  <h2>The adapter is part of every block's hash, so tenants never share a block</h2>
-  <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">8,880</div><div class="lbl">blocks reused across tenants, no adapters, no salt</div></div>
-    <div class="stat center"><div class="big">0</div><div class="lbl">across tenants, adapters, no salt</div></div>
-    <div class="stat center"><div class="big">pass</div><div class="lbl">isolation test on every request</div></div>
+<section class="slide" id="adapter-in-hash" data-lo="LO4" data-label="Sharing blocks">
+  <div class="kicker">Isolation between tenants</div>
+  <h2>Two tenants' prompts start with the same words. Do they share cache blocks?</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn>prefix cache</dfn> reuses the blocks of prompts that start alike, found by a hash of their tokens. A <dfn>cache salt</dfn>, added to the hash, keeps reuse inside one tenant.</div>
+  <div class="cols cols-2 mt">
+    <div class="stat center frag" data-frag="a"><div class="big">8,880</div><div class="lbl">blocks reused across tenants, no adapters, no salt</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">0</div><div class="lbl">across tenants, adapters, no salt</div></div>
   </div>
-  <p class="small mt">vLLM adds the adapter's identity, like a cache salt, to the extra keys of each block's hash.</p>
-  <aside class="notes"><p>Source: vLLM design page on prefix caching (extra hashes: adapter identity, multimodal inputs, cache salt). The isolation test is the same code with or without a salt; keep it on every benchmark. A consequence to point out: two tenants with the same base text no longer share those blocks, which costs a little reuse, and that is the point.</p></aside>
+  <p class="small mt frag" data-frag="c">The adapter's identity is part of every block's hash, as a salt is. The isolation test passes on every request.</p>
+  <aside class="notes"><p>Read the recap. Say: here the salt is switched off. Press 1: without adapters they do share, and that is a leak between tenants.</p>
+    <p>Ask: now each tenant has its adapter, and still no salt. More, fewer or none? Press 2. Press 3: why.</p>
+    <p>Source: vLLM design page on prefix caching (extra hashes: adapter identity, multimodal inputs, cache salt). The isolation test is the same code with or without a salt; keep it on every benchmark. Two tenants with the same base text no longer share those blocks, which costs a little reuse, and that is the point. Lab 2.3, task 4. Depth on prefix caching is in AE-312.</p></aside>
 </section>
 
-<section class="slide" id="shorter-not-cheaper" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · task 4</div>
-  <h2>Adapters remove 500 prompt tokens, and prefill hardly changes</h2>
+<section class="slide" id="shorter-not-cheaper" data-lo="LO4" data-label="Shorter prompts">
+  <div class="kicker">The rules leave the prompt</div>
+  <h2>The adapters remove 500 prompt tokens. How much prefill do they save?</h2>
   <table class="t">
     <tr><th>Setting</th><th class="num">Prompt tokens</th><th class="num">Computed after reuse</th></tr>
     <tr><td>Rules in the prompt</td><td class="num">2,032</td><td class="num">834</td></tr>
-    <tr class="hl"><td>Rules in the adapters</td><td class="num">1,530</td><td class="num">839</td></tr>
+    <tr><td>Rules in the adapters</td><td class="num">1,530</td><td class="num frag" data-frag="a">839</td></tr>
   </table>
-  <p class="small mt">The tenant rules were already reused from the prefix cache: adapters buy behaviour per tenant on one card, not prefill time.</p>
-  <aside class="notes"><p>This is the slide that stops a common argument: "adapters make prompts shorter, so they make serving cheaper". With a working prefix cache the rules cost almost nothing to prefill. They still take cache blocks while a request runs, but those blocks are shared by the tenant's requests. Ask what would change the answer: a cache too small to keep the rules, or no prefix caching.</p></aside>
+  <p class="small mt frag" data-frag="b">None: the prefix cache already reused the rules. Adapters buy behaviour per tenant on one card, not prefill time.</p>
+  <aside class="notes"><p>Ask for the missing number. Press 1. Ask why it did not fall. Press 2.</p>
+    <p>This slide stops a common argument: "adapters make prompts shorter, so they make serving cheaper". The rules still take cache blocks while a request runs, but those blocks are shared by the tenant's requests. The prompt puts its shared text first, and about 55% of its blocks are reused. Ask what would change the answer: a cache too small to keep the rules, or no prefix caching. Lab 2.3, task 4.</p></aside>
 </section>
 
-<section class="slide" id="adapters-or-merged" data-lo="LO4">
-  <div class="kicker">Lab 2.3 · task 5</div>
-  <h2>One card with three adapters costs a third of three merged models</h2>
+<section class="slide" id="adapters-or-merged" data-lo="LO4" data-label="Two designs">
+  <div class="kicker">The decision</div>
+  <h2>One card with adapters, or three merged models?</h2>
+  <p class="small">Merged: the adapter is added into its own full copy of the model. An L4 costs 4.10 SAR per hour with its share of the node (fictional).</p>
   <div class="cols cols-2 gap-m">
-    <div class="card c-teal"><h4>One base, three adapters: 4.10 SAR per hour</h4><p class="small mb0">Rank-16 slots, three per batch. Revisit for a fourth tenant or a larger rank.</p></div>
-    <div class="card c-coral"><h4>Three merged models: 12.30 SAR per hour</h4><p class="small mb0">No adapter cost per step; a failure stops one tenant only.</p></div>
+    <div class="card c-teal"><h4>One base, three adapters</h4><p class="small frag" data-frag="a">4.10 SAR per hour</p><p class="small mb0 frag" data-frag="b">Revisit for a fourth tenant or a larger rank.</p></div>
+    <div class="card c-coral"><h4>Three merged models</h4><p class="small frag" data-frag="a">12.30 SAR per hour</p><p class="small mb0 frag" data-frag="b">No adapter cost per step; a failure stops one tenant only.</p></div>
   </div>
-  <p class="small mt">Fictional leases: 3.20 SAR per L4 hour plus 0.90 for the node's share (data/prices.json).</p>
-  <aside class="notes"><p>The decision is not only price. Merged models scale per tenant: a tenant whose traffic doubles gets its own second card. Adapters share capacity: a busy tenant slows the others. Ask the room which matters more to the head of visitor digital services; there is no single right answer, but there must be a stated condition to revisit.</p></aside>
+  <aside class="notes"><p>Press 1: the bill. Ask: what does the second design buy for 8.20 riyals more per hour? Press 2.</p>
+    <p>The decision is not only price. Merged models scale per tenant: a tenant whose traffic doubles gets its own second card. Adapters share capacity: a busy tenant slows the others. Ask the room which matters more to the head of visitor digital services; there is no single right answer, but there must be a stated condition to revisit.</p>
+    <p>Leases: 3.20 SAR per L4 hour plus 0.90 for the node's share (data/prices.json). Lab 2.3, task 5.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO4">
@@ -410,31 +448,31 @@
 
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" id="json-actions" data-lo="LO4">
+<section class="slide" id="json-actions" data-lo="LO4" data-label="Booking actions">
   <div class="kicker">A rescheduled evening</div>
   <h2>When a concert moves, eight in ten chat requests end in a JSON action</h2>
   <pre><code class="language-json">{"action":"change_booking","booking":"B-20417","to_day":"2027-03-12","seats":2}</code></pre>
   <ul class="bullets">
-    <li>The booking system reads the object as it is: an answer that does not parse is a change the visitor must ask for again.</li>
-    <li>With the format asked for in the prompt only, <b>8.2%</b> of actions failed to parse or were cut.</li>
+    <li>The booking system reads the object as it is: if it does not parse, the visitor must ask again.</li>
+    <li class="frag" data-frag="a">With the format asked for in the prompt only, <b>8.2%</b> of actions failed to parse or were cut.</li>
   </ul>
-  <aside class="notes"><p>Synthetic: the simulator gives 6% of free-form actions a parse failure, plus the ones cut at the answer cap. The booking number above is a coded label, not a real booking. The question of the session is the engine's: what constrained decoding costs per step and per request, and which settings make it cheap.</p></aside>
+  <aside class="notes"><p>Ask: the prompt says "answer in JSON like this". How many of a hundred actions fail? Press 1.</p>
+    <p>Synthetic: the simulator gives 6% of free-form actions a parse failure, plus the ones cut at the answer cap. The booking number above is a coded label, not a real booking. The question of the session is the engine's: what it costs per step and per request to make the output valid, and which settings make it cheap.</p></aside>
 </section>
 
-<section class="slide" id="grammar-to-mask" data-lo="LO4">
-  <div class="kicker">Recap from AE-202 and AE-203: constrained decoding</div>
-  <h2>A grammar becomes a mask over 151,936 tokens before every token</h2>
+<section class="slide" id="grammar-to-mask" data-lo="LO4" data-label="Valid by construction">
+  <div class="kicker">From a schema to the next token</div>
+  <h2>A grammar becomes a <dfn data-term="token mask|mask">mask</dfn>: which of 151,936 tokens may come next</h2>
   <div class="flow">
-    <div class="step"><b>Schema</b><span>JSON schema of the action</span></div>
-    <div class="step"><b>Compile</b><span>a grammar, once per schema</span></div>
-    <div class="step"><b>Mask</b><span>valid next tokens, every step</span></div>
-    <div class="step"><b>Sample</b><span>only among valid tokens</span></div>
+    <div class="step"><b>Schema</b><span>the fields of the action</span></div>
+    <div class="step"><b>Compile</b><span>into a grammar</span></div>
+    <div class="step"><b>Mask</b><span>the valid next tokens</span></div>
+    <div class="step"><b>Sample</b><span>only among those</span></div>
   </div>
-  <ul class="bullets mt">
-    <li>Outlines indexes the grammar's states over the vocabulary ahead of time.</li>
-    <li>XGrammar precomputes the tokens whose validity does not depend on the stack and checks only the rest at run time.</li>
-  </ul>
-  <aside class="notes"><p>AE-202 put the mask at the decoder and AE-203 asked for schema-valid output; this session prices both inside the engine. Sources: Willard and Louf, 2023 (Outlines); Dong et al., 2024 (XGrammar), which reports mask generation up to 100 times faster than earlier systems and near-zero overhead end to end when the mask overlaps the accelerator. Two costs follow from the flow: a compile before the first token, and a mask at every step on the processor. Tasks 2 to 4 price each.</p></aside>
+  <p class="mt">This is <dfn data-term="constrained decoding">constrained decoding</dfn>: the model cannot write an invalid token.</p>
+  <p class="frag" data-frag="a">Two costs on the processor: a compile before the first token, and a mask at every step.</p>
+  <aside class="notes"><p>Walk through the flow. Ask: which of these boxes costs time, and how often does each run? Press 1: the compile once per schema, the mask once per token.</p>
+    <p>Labs 2.4, tasks 2 to 4, price each. Sources: Willard and Louf, 2023 (Outlines), which indexes the grammar's states over the vocabulary ahead of time; Dong et al., 2024 (XGrammar), which precomputes the tokens whose validity does not depend on the stack, checks only the rest at run time, and reports mask generation up to 100 times faster than earlier systems. Depth on the mask itself is in AE-202, and on schema-valid output for applications in AE-203.</p></aside>
 </section>
 
 <section class="slide" id="structured-request" data-lo="LO4">
@@ -444,73 +482,83 @@
     model="Qwen/Qwen3-8B", messages=messages, max_tokens=96,
     extra_body={"structured_outputs": {"json": BOOKING_ACTION_SCHEMA}})</code></pre>
   <ul class="bullets">
-    <li>vLLM accepts a choice list, a regular expression, a JSON schema or a grammar; backends include XGrammar and guidance.</li>
-    <li>The same request with the OpenAI-compatible <code>response_format</code> and a <code>json_schema</code> works too.</li>
+    <li>vLLM accepts a choice list, a regular expression, a JSON schema or a grammar.</li>
+    <li>The backend, such as XGrammar or guidance, compiles it and builds the masks.</li>
   </ul>
-  <aside class="notes"><p>Source: vLLM structured outputs page. The page documents what can be constrained and how; it does not give compile or mask costs, which is why this session measures them. Note max_tokens: it comes back in task 5.</p></aside>
+  <aside class="notes"><p>Point at the last line of the call: that is all a client adds. The OpenAI-compatible response_format with a json_schema works too.</p>
+    <p>Source: vLLM structured outputs page. The page documents what can be constrained and how; it does not give compile or mask costs, which is why this session measures them. Note max_tokens: it comes back in task 5.</p></aside>
 </section>
 
-<section class="slide" id="serial-mask" data-lo="LO4">
-  <div class="kicker">Lab 2.4 · task 2</div>
-  <h2>A mask walked on the critical path adds a third to every step</h2>
+<section class="slide" id="serial-mask" data-lo="LO4" data-label="12 ms per mask">
+  <div class="kicker">Where the mask runs</div>
+  <h2>The step waits for the mask. What does each token now cost?</h2>
   <table class="t">
     <tr><th>Setting</th><th class="num">TPOT p50</th><th class="num">Attainment</th><th class="num">Actions valid</th></tr>
     <tr><td>Format in the prompt only</td><td class="num">98 ms</td><td class="num">93.5%</td><td class="num">91.8%</td></tr>
-    <tr class="hl"><td>Grammar, mask walked after each step</td><td class="num">131 ms</td><td class="num">82.9%</td><td class="num">98.5%</td></tr>
+    <tr><td>Grammar, mask built after each step</td><td class="num frag" data-frag="a">131 ms</td><td class="num frag" data-frag="b">82.9%</td><td class="num frag" data-frag="b">98.5%</td></tr>
   </table>
-  <p class="small mt">12 ms of processor time per constrained sequence per step (synthetic); about 2.7 constrained sequences per step at a cap of 8.</p>
-  <aside class="notes"><p>The step waits for the mask: every request in the batch, constrained or not, pays it. That is why attainment falls for everyone, not only for the actions. The remaining invalid actions are the ones cut at max_tokens; task 5. Ask the room to predict what happens at a cap of 32 before showing the next slide.</p></aside>
+  <p class="small mt">A mask takes 12 ms of processor time; about 2.7 sequences in a step need one.</p>
+  <p class="small frag" data-frag="c">The mask is on the <dfn>critical path</dfn>: every request in the batch waits for it.</p>
+  <aside class="notes"><p>Ask the room to compute the new TPOT from the line under the table: 98 plus 2.7 times 12. Press 1. Ask: and attainment? Press 2: valid actions rise, and everyone's attainment falls. Press 3: why everyone's.</p>
+    <p>The actions still invalid are the ones cut at max_tokens; task 5 deals with them. Before the next slide ask: what would happen at a cap of 32? Let them find the trend: four times the masks in every step.</p>
+    <p>The 12 ms is synthetic, at a cap of 8. Lab 2.4, task 2.</p></aside>
 </section>
 
-<section class="slide" id="overlap-or-precompute" data-lo="LO4">
-  <div class="kicker">Lab 2.4 · task 3</div>
-  <h2>Overlap hides the mask while it is shorter than the step; precomputing removes it</h2>
+<section class="slide" id="overlap-or-precompute" data-lo="LO4" data-label="Two ways out">
+  <div class="kicker">Off the critical path</div>
+  <h2>Can the engine keep the mask and lose the wait?</h2>
   <table class="t">
     <tr><th>Mask</th><th class="num">TPOT p50</th><th class="num">Attainment</th></tr>
-    <tr><td>Walked, after the step</td><td class="num">131 ms</td><td class="num">82.9%</td></tr>
-    <tr><td>Walked, during the step</td><td class="num">98 ms</td><td class="num">93.5%</td></tr>
-    <tr class="hl"><td>Precomputed index, during the step</td><td class="num">98 ms</td><td class="num">93.5%</td></tr>
+    <tr><td>Built after the step</td><td class="num">131 ms</td><td class="num">82.9%</td></tr>
+    <tr class="frag" data-frag="a"><td>Built during the step (overlap)</td><td class="num">98 ms</td><td class="num">93.5%</td></tr>
+    <tr class="frag" data-frag="b"><td>Worked out ahead of time, read during the step</td><td class="num">98 ms</td><td class="num">93.5%</td></tr>
   </table>
-  <div class="callout tip mt"><b>The limit:</b> a 95 ms step hides at most 7 walked masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.</div>
-  <aside class="notes"><p>Overlap computes the next step's mask on the processor while the accelerator runs this step. It works until the mask is longer than the step. The precomputed index makes each mask tens of microseconds in the simulator. In a real engine, choose the backend and check the per-step time in a profile at the cap you will run, not at a small one.</p></aside>
+  <div class="callout tip mt frag" data-frag="c"><b>The limit.</b> A 95 ms step hides at most 7 masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.</div>
+  <aside class="notes"><p>Ask: the processor builds the mask and the accelerator runs the step. How could you save the wait? Press 1: do both at once. Press 2: prepare the mask before the request arrives.</p>
+    <p>Ask: the two rows are equal. Why bother with the second? Press 3.</p>
+    <p>In the simulator the precomputed index makes each mask tens of microseconds. In a real engine, choose the backend and check the time per step in a profile at the cap you will run, not at a small one. Lab 2.4, task 3.</p></aside>
 </section>
 
-<section class="slide" id="compile-queue" data-lo="LO4">
-  <div class="kicker">Lab 2.4 · task 4</div>
-  <h2>A schema built per request compiles every time, and actions queue for the compiler</h2>
+<section class="slide" id="compile-queue" data-lo="LO4" data-label="Whose schema?">
+  <div class="kicker">The other cost</div>
+  <h2>The schema lists each visitor's own booking numbers. What does that cost?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">150</div><div class="lbl">grammars compiled, against 3 with one schema per tenant</div></div>
-    <div class="stat center"><div class="big">5.0 s</div><div class="lbl">time to first token of actions, p90</div></div>
-    <div class="stat center"><div class="big">57.9%</div><div class="lbl">attainment, from 93.5%</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">150</div><div class="lbl">grammars compiled, against 3 with one schema per tenant</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">5.0 s</div><div class="lbl">time to first token of actions, p90</div></div>
+    <div class="stat center frag" data-frag="b"><div class="big">57.9%</div><div class="lbl">attainment, from 93.5%</div></div>
   </div>
-  <p class="small mt">The integration listed each visitor's booking numbers in an <code>enum</code>, so no two schemas matched and the grammar cache never hit.</p>
-  <aside class="notes"><p>At 1.6 s per compile, one compiler serves at most 0.63 actions per second; this wave brings more. The fix is a design change, not an engine setting: one schema per tenant, the booking number as a string pattern, and the booking system checks that it belongs to the visitor. The compile cost of 1.6 s is a synthetic value; real compile times depend on the schema and the backend, so measure them.</p></aside>
+  <p class="small mt frag" data-frag="c">No two schemas match, so no compiled grammar is reused and actions queue for the compiler.</p>
+  <aside class="notes"><p>Ask: how often must the engine compile? Press 1: once for every action. Ask: what does the visitor feel? Press 2. Press 3: the reason in one line.</p>
+    <p>At 1.6 s per compile, one compiler serves at most 0.63 actions per second; this wave brings more. The fix is a design change, not an engine setting: one schema per tenant, the booking number as a string pattern, and the booking system checks that it belongs to the visitor. The 1.6 s is synthetic; real compile times depend on the schema and the backend, so measure them. Lab 2.4, task 4.</p></aside>
 </section>
 
-<section class="slide" id="format-tokens" data-lo="LO4">
-  <div class="kicker">Lab 2.4 · task 5</div>
-  <h2>Indented JSON spends a third more tokens and is cut at the answer cap</h2>
+<section class="slide" id="format-tokens" data-lo="LO4" data-label="Same object">
+  <div class="kicker">The output style</div>
+  <h2>The same action, compact or indented: does the engine care?</h2>
   <table class="t">
     <tr><th>Output style</th><th class="num">Tokens per action</th><th class="num">Actions valid</th></tr>
-    <tr class="hl"><td>Compact</td><td class="num">47</td><td class="num">98.5%</td></tr>
-    <tr><td>Indented</td><td class="num">62</td><td class="num">37.8%</td></tr>
+    <tr><td>Compact</td><td class="num frag" data-frag="a">47</td><td class="num frag" data-frag="b">98.5%</td></tr>
+    <tr><td>Indented</td><td class="num frag" data-frag="a">62</td><td class="num frag" data-frag="b">37.8%</td></tr>
   </table>
-  <p class="small mt">Answer cap of 64 tokens. A grammar decides which tokens come next, not how many the request allows.</p>
-  <aside class="notes"><p>The booking system's examples were indented, so the integration asked for indented output. White space and new lines are tokens: decode time and money for nothing a machine reads. The cut actions never close their braces, with or without a grammar. Size the cap from the compact action's length distribution, with room above its longest values: 96 here.</p></aside>
+  <p class="small mt">Answer cap: 64 tokens.</p>
+  <p class="small frag" data-frag="c">A grammar decides which tokens come next, not how many the request allows.</p>
+  <aside class="notes"><p>Ask: how many more tokens do spaces and new lines cost? Press 1: a third more. Ask: the mean is 62 and the cap is 64. What happens? Press 2. Press 3: the grammar does not protect you here.</p>
+    <p>The booking system's examples were indented, so the integration asked for indented output: decode time and money for nothing a machine reads. The cut actions never close their braces, with or without a grammar. Size the cap from the compact action's length distribution, with room above its longest values: 96 here. Lab 2.4, task 5.</p></aside>
 </section>
 
-<section class="slide" id="good-actions" data-lo="LO4">
-  <div class="kicker">Lab 2.4 · the settings</div>
+<section class="slide" id="good-actions" data-lo="LO4" data-label="Four settings">
+  <div class="kicker">The measure for actions</div>
   <h2>Count good actions: parsed, complete and on time</h2>
   <table class="t">
-    <tr><th>Setting</th><th class="num">Good actions</th><th class="num">Attainment</th></tr>
-    <tr><td>Format in the prompt only</td><td class="num">88.1%</td><td class="num">93.5%</td></tr>
-    <tr><td>Grammar, mask after the step</td><td class="num">78.4%</td><td class="num">82.9%</td></tr>
-    <tr><td>Schema per request</td><td class="num">37.0%</td><td class="num">57.9%</td></tr>
-    <tr class="hl"><td>Precomputed mask in overlap, schema per tenant, compact</td><td class="num">94.0%</td><td class="num">93.5%</td></tr>
+    <tr><th>Setting</th><th class="num">Attainment</th><th class="num">Good actions</th></tr>
+    <tr><td>Format in the prompt only</td><td class="num">93.5%</td><td class="num frag" data-frag="a">88.1%</td></tr>
+    <tr><td>Grammar, mask after the step</td><td class="num">82.9%</td><td class="num frag" data-frag="a">78.4%</td></tr>
+    <tr><td>Schema per request</td><td class="num">57.9%</td><td class="num frag" data-frag="a">37.0%</td></tr>
+    <tr><td>Precomputed mask, schema per tenant, compact</td><td class="num">93.5%</td><td class="num frag" data-frag="b">94.0%</td></tr>
   </table>
-  <p class="small mt">Synthetic: the course simulator, 8 users, 240 requests on a rescheduled evening.</p>
-  <aside class="notes"><p>Goodput counts requests that met the latency objective; for actions, a fast answer that does not parse is not a success. Put the share of good actions next to goodput in the capstone whenever the service returns structured output. Of the 6% that are not good, 1.5% were cut at the cap of 64 tokens (the cap of 96 removes them) and the rest were valid but late on a busy evening.</p></aside>
+  <aside class="notes"><p>Cover the attainment column in words: it counts speed only. Ask: 93.5% of the first row is on time and 8% of its actions are invalid. How many actions are good? Press 1.</p>
+    <p>Ask: the last row has the same attainment. Is it only as good? Press 2: six points better.</p>
+    <p>A fast answer that does not parse is not a success. Put the share of good actions next to goodput in the capstone whenever the service returns structured output. Of the 6% that are not good, 1.5% were cut at the cap of 64 tokens (the cap of 96 removes them) and the rest were valid but late on a busy evening. Simulator, 8 users, 240 requests. Lab 2.4.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO4">
@@ -537,20 +585,21 @@
   <div class="kicker">Day 2 · three things to keep</div>
   <h2>Read the gauges, keep steps short, price what each request adds to a step</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Gauges before settings</h4><p class="small mb0">Queueing and preemption look alike in latency and need opposite fixes.</p></div>
-    <div class="card c-cyan"><h4>Short steps</h4><p class="small mb0">Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.</p></div>
-    <div class="card c-coral"><h4>Slots and masks</h4><p class="small mb0">Three rank-16 adapter slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.</p></div>
+    <div class="card c-teal frag" data-frag="a"><h4>Gauges before settings</h4><p class="small mb0">Queueing and preemption look alike in latency and need opposite fixes.</p></div>
+    <div class="card c-cyan frag" data-frag="b"><h4>Short steps</h4><p class="small mb0">Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.</p></div>
+    <div class="card c-coral frag" data-frag="c"><h4>Slots and masks</h4><p class="small mb0">Three rank-16 slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.</p></div>
   </div>
-  <aside class="notes"><p>Ask each table which of today's four changes they would ship first. Chunked prefill is the largest; the adapter slots are the one most often set wrong, because the defaults (one slot) look harmless until three tenants share a card.</p></aside>
+  <aside class="notes"><p>One press per card. Then ask each table which of today's changes they would ship first.</p>
+    <p>Chunked prefill is the largest; the adapter slots are the one most often set wrong, because the default of one looks harmless until three tenants share a card.</p></aside>
 </section>
 
 <section class="slide dark" id="tomorrow-precision-and-models" data-lo="LO5">
   <div class="kicker">Next</div>
-  <h2>Tomorrow: fewer bits, a draft model and the card itself, each against a quality floor</h2>
+  <h2>Tomorrow: fewer bits per number, guessed tokens, and the choice of card</h2>
   <ul class="bullets">
     <li>Keep the three diagnoses and the isolation test: the capstone report starts from them.</li>
     <li>Read the abstract of AWQ or LLM.int8() (in the sources).</li>
-    <li>Compare the L40S and the L4 in data/accelerators.json: memory, bandwidth and operations per second.</li>
+    <li>Compare the L40S and the L4 in <code>data/accelerators.json</code>: memory, bandwidth, operations per second.</li>
   </ul>
-  <aside class="notes"><p>Day 3 trades quality for capacity and measures it with intervals, then asks which card to lease for next season. The last bullet prepares Session 4: most participants guess that the larger card is cheaper per request, and the answer depends on the spare card.</p></aside>
+  <aside class="notes"><p>Day 3 trades quality for capacity and measures it with intervals, then asks which card to lease for next season. The last bullet prepares Session 4. Ask them to write down tonight which card they think is cheaper per request; do not comment on the guesses.</p></aside>
 </section>

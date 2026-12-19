@@ -248,7 +248,7 @@ uv run jupyter lab</code></pre>
   <p class="mt frag" data-frag="a">Only the 8 key-value heads are stored, so the cache is a quarter of what 32 would need.</p>
   <div class="callout warn mt frag" data-frag="b"><b>What goes wrong.</b> Sizing with <code>num_attention_heads</code> makes the cache four times too large.</div>
   <aside class="notes"><p>Point back to the 8 in the formula. Ask: what did the model's designers save by sharing? Press 1: three quarters of the cache.</p>
-    <p>Ask: a colleague copies num_attention_heads, 32, into the formula. What does the sizing sheet then say? Press 2: four times the cache, so a quarter of the conversations that really fit.</p>
+    <p>Press 2: the common mistake. Ask: what does it do to the number of conversations you promise? It promises a quarter of what really fits.</p>
     <p>Show the configuration file of Qwen3-8B on Hugging Face: num_attention_heads 32, num_key_value_heads 8, head_dim 128. For Qwen3-0.6B they are 16, 8 and 128; its cache per token is 78% of the 8B's, because it keeps 8 key-value heads over 28 layers. That returns on Day 3.</p></aside>
 </section>
 
@@ -354,7 +354,7 @@ uv run jupyter lab</code></pre>
     <div class="card c-coral"><h4>Longest stall</h4><p class="small mb0 frag" data-frag="c">The largest single gap: the freeze that an average hides.</p></div>
     <div class="card c-purple"><h4>End to end</h4><p class="small mb0 frag" data-frag="d">The whole answer. Long answers rightly take longer.</p></div>
   </div>
-  <aside class="notes"><p>Ask before press 1: the first token came late. What could have happened before it? Press 1: three stages, and only one of them is the model.</p>
+  <aside class="notes"><p>Press 1: what the first clock contains. Only the last of the three stages is the model's work.</p>
     <p>Press 2: the pace. Ask: if the average pace is fine, why time the longest gap as well? Press 3. Ask: why is end to end not in the objective? Press 4.</p>
     <p>vLLM reports these as histograms: vllm:time_to_first_token_seconds, vllm:inter_token_latency_seconds and vllm:request_time_per_output_token_seconds. Inter-token latency is per gap, and its largest value in a request is the stall; TPOT is the mean over the request. Source: vLLM metrics page.</p></aside>
 </section>
@@ -473,7 +473,7 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre>
   </figure>
   <p class="small frag" data-frag="b">Goodput peaks near 6 users and collapses by 12. The peak is the <dfn>knee</dfn>: past it, more load means fewer visitors served well.</p>
   <aside class="notes"><p>Ask everyone to sketch the goodput line from 1 to 16 users. Press 1: the measured curve. Point at the gap between the two lines: it is work done for visitors who were not served well. Press 2 names the peak.</p>
-    <p>Ask: where would you run this engine if you had to? Just left of the knee, with the engine refusing more work than that (Day 2). Lab 1.4, task 4.</p></aside>
+    <p>Ask: where would you run this engine: on the knee, or to one side of it? Just left of it, with the engine refusing more work than that (Day 2). Lab 1.4, task 4.</p></aside>
 </section>
 
 <section class="slide" id="the-knee" data-lo="LO2" data-label="Seven points">
