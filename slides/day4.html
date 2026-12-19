@@ -45,10 +45,10 @@
     <div class="step"><b>Transfer</b><span>the prompt's cache, over the link</span></div>
     <div class="step"><b>Decode pool</b><span>steps never carry a prompt</span></div>
   </div>
-  <ul class="bullets mt">
+  <div class="mt"><ul class="bullets">
     <li class="frag" data-frag="a">Each pool can be sized and configured for its phase.</li>
     <li class="frag" data-frag="b">The price: the transfer, and two pools to keep busy.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>Walk through the flow. Press 1: what it buys. Press 2: what it costs. Ask: which other fix for long prompts do you already have, and how many cards did it need? Day 2's chunked prefill, inside one engine.</p>
     <p>DistServe (Zhong et al., 2024, arXiv 2401.09670) and Splitwise (Patel et al., 2024, arXiv 2311.18677) both separate the phases onto different machines; vLLM has an experimental disaggregated prefill feature with connectors that move the cache.</p></aside>
 </section>
@@ -238,12 +238,12 @@
   <div class="kicker">The shape of a queue</div>
   <h2>Why does a little more load cost so much waiting?</h2>
   <div class="callout tip"><b>One server, approximately:</b> wait ≈ ρ / (1 − ρ) × (c<sub>a</sub>² + c<sub>s</sub>²) / 2 × mean service time</div>
-  <ul class="bullets mt">
+  <div class="mt"><ul class="bullets">
     <li>ρ is the <dfn>utilisation</dfn>, the share of time the server is busy. c<sub>a</sub> and c<sub>s</sub> measure how much arrivals and service times vary.</li>
     <li class="frag" data-frag="a">The first factor is 4 at ρ = 0.8, 9 at 0.9 and 19 at 0.95.</li>
     <li class="frag" data-frag="b">Answers run from 19 to 520 tokens, so c<sub>s</sub> is large.</li>
     <li class="frag" data-frag="c">A batching engine is many servers sharing one step: use the formula for the shape, not the number.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>Ask the room to compute ρ / (1 − ρ) at 0.8, 0.9 and 0.95. Press 1. Ask: what makes the second factor large for this assistant? Press 2. Press 3: the limit of the formula.</p>
     <p>Kingman (1961) for a single server under heavy traffic. Two levers follow. Utilisation: more capacity or less load. Variability: requests of more similar lengths, or an order of service that stops short requests waiting behind long ones, which is the rest of the session.</p></aside>
 </section>

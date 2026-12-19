@@ -10,6 +10,7 @@ Revised to the pacing standard: the course stands on its own, names each term af
 - Changed: lab and task numbers moved from the kickers to the notes; other courses are named only in the notes, as places to go deeper.
 - Changed: `quality-by-language`, `tokens-per-step` and `long-context-loss` show English before Arabic; `allreduce-bill` shows the all-reduce before the step; `pipeline-stages` gives both transfers in milliseconds.
 - Changed: the day 4 notes say that one L4 went from 0.16 to 2.5 good requests a second, a factor of about sixteen (was seventeen), and that losing one of three replicas moves most conversations under the lab's hash (was a third).
+- Changed: the one-line session summaries on the agenda slides no longer state the result that the session is about to measure.
 - Changed: day 2 tightened to at most 2,600 words.
 - Changed: the capstone deck speaks of the day 1 deployment (was Monday's) and of the head of visitor digital services (was the Director).
 

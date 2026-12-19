@@ -129,7 +129,7 @@
             ],
             "stretch": "Repeat the sizing for the T4 of a free notebook GPU"
           },
-          "summary": "Why a prompt is processed at the speed of arithmetic and an answer at the speed of memory."
+          "summary": "What one token costs, in operations and in bytes, and how long that takes."
         },
         {
           "title": "Key-value cache arithmetic",
@@ -171,7 +171,7 @@
             ],
             "stretch": "Predict the limit again with 8-bit weights"
           },
-          "summary": "The cache, not the weights, decides how many visitors are served at once."
+          "summary": "How much memory each conversation holds, and how many fit on one card."
         },
         {
           "title": "Goodput against an objective",
@@ -350,7 +350,7 @@
             ],
             "stretch": "Give chat requests priority over documents"
           },
-          "summary": "A long prefill stalls every decode in the batch unless it is cut into chunks."
+          "summary": "What a long prompt does to the other answers in the batch, and how to limit it."
         },
         {
           "title": "Many adapters on one base model",
@@ -434,7 +434,7 @@
             ],
             "stretch": "The same settings on a usual evening"
           },
-          "summary": "Valid JSON is cheap only when the mask stays off the critical path and the grammar is compiled once."
+          "summary": "What it costs the engine to make every booking action valid JSON."
         }
       ],
       "subtitle": "Three seeded faults, then what tenant adapters and JSON grammars cost each step"
@@ -485,7 +485,7 @@
             ],
             "stretch": "Which formats the T4 of a notebook can run"
           },
-          "summary": "Fewer bytes per weight free memory for the cache; the kernel decides which steps get faster."
+          "summary": "What fewer bits per weight change: memory, speed, and quality in two languages."
         },
         {
           "title": "Cache precision buys concurrency",
@@ -528,7 +528,7 @@
             ],
             "stretch": "Keep the 16-bit cache only for long-context requests"
           },
-          "summary": "An 8-bit cache doubles the blocks; long contexts pay for it first."
+          "summary": "What an 8-bit cache gains, and what it loses."
         },
         {
           "title": "Speculative decoding",
@@ -570,7 +570,7 @@
             ],
             "stretch": "Find the best draft length at each load"
           },
-          "summary": "A small model guesses, the large one checks: faster when the engine is quiet, a cost when it is full."
+          "summary": "A small model guesses and the large one checks, measured at low and at high load."
         },
         {
           "title": "Choosing the accelerator for the workload",
@@ -612,7 +612,7 @@
             ],
             "stretch": "The same decision for 16-bit weights"
           },
-          "summary": "A larger card pays when traffic fills its batch; a spare card is cheaper in small cards."
+          "summary": "Which card, and how many, for next season's peak."
         }
       ],
       "subtitle": "Smaller numbers, guessed tokens and the right card: each re-evaluated in two languages"
@@ -663,7 +663,7 @@
             ],
             "stretch": "Change the share of long prompts and predict again"
           },
-          "summary": "Separate pools stop prefills from stalling decodes, at the price of moving the cache."
+          "summary": "When it pays to run the two phases on separate cards."
         },
         {
           "title": "Routing across replicas",
@@ -705,7 +705,7 @@
             ],
             "stretch": "Session affinity with a load cap"
           },
-          "summary": "Where a request lands decides whether its prefix is already cached."
+          "summary": "Which replica should get a request, and what to watch."
         },
         {
           "title": "Queueing, answer length and the tail",
@@ -747,7 +747,7 @@
             ],
             "stretch": "Aging at 2 s and at 8 s"
           },
-          "summary": "Near the knee, the order of the queue decides who waits, and aging bounds the worst wait."
+          "summary": "What waiting does near full load, and who should wait."
         },
         {
           "title": "One model on two cards",
@@ -789,7 +789,7 @@
             ],
             "stretch": "The same comparison in 16 bits"
           },
-          "summary": "Splitting a model that fits on one card pays only on a fast link, and makes one failure domain."
+          "summary": "One model split over two cards, or two copies of it."
         }
       ],
       "subtitle": "Disaggregation, routing, the waiting queue and one model on two cards"

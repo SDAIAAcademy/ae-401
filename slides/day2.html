@@ -62,11 +62,11 @@
     <div class="step"><b>Room?</b><span>waiting requests join</span></div>
     <div class="step"><b>Next step</b><span>a new batch</span></div>
   </div>
-  <ul class="bullets mt">
+  <div class="mt"><ul class="bullets">
     <li class="frag" data-frag="a">The engine rebuilds the batch at every step, not every request: <dfn data-term="continuous batching|iteration-level scheduling">continuous batching</dfn>.</li>
     <li class="frag" data-frag="b">Two settings decide who joins: the <dfn data-term="sequence cap">sequence cap</dfn> (<code>max_num_seqs</code>) and the <dfn data-term="token budget">token budget</dfn> per step (<code>max_num_batched_tokens</code>).</li>
     <li class="frag" data-frag="c">A third limit is not a setting: free cache blocks.</li>
-  </ul>
+  </ul></div>
   <aside class="notes"><p>Ask the heading. Press 1: as soon as its last token is out. Before engines did this, a batch ran until its longest answer ended.</p>
     <p>Press 2: the two settings. Ask: what can still keep a request out when both settings allow it? Press 3; it is yesterday's lesson.</p>
     <p>Orca (Yu et al., OSDI 2022) introduced the idea as iteration-level scheduling; every current engine does it. Sources: Orca paper; vLLM engine arguments page. Depth on batching a classifier, where every request ends together, is in AE-206.</p></aside>
