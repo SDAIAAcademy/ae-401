@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T13:00:14Z",
-    "version": "2027.3.0",
-    "commit": "8b90ea0"
+    "at": "2026-12-20T01:19:37Z",
+    "version": "2027.4.0",
+    "commit": "93fb9cf"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-401",
     "code": "AE-401",
-    "version": "2027.3.0",
+    "version": "2027.4.0",
     "title": "Inference Performance and Cost Engineering",
     "tagline": "Make a language model service meet its latency objectives at the lowest cost you can defend, with quality held in Arabic and English",
     "description": "Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then work inside the serving engine: batching and admission, chunked prefill, adapter slots for several tenants, the cost of constrained decoding, quantisation kernels, speculative decoding, the choice of accelerator, disaggregated serving, routing, queue order and tensor parallelism, re-running an Arabic and English task evaluation after every change.",
@@ -110,7 +110,7 @@
             "n": 1,
             "label": "Session 1",
             "title": "Prefill and decode are different problems",
-            "summary": "Why a prompt is processed at the speed of arithmetic and an answer at the speed of memory.",
+            "summary": "What one token costs, in operations and in bytes, and how long that takes.",
             "outcomes": [
               "Compute the operations and bytes of one token for a model card",
               "Place prefill and decode on the roofline of an accelerator",
@@ -155,7 +155,7 @@
             "n": 2,
             "label": "Session 2",
             "title": "Key-value cache arithmetic",
-            "summary": "The cache, not the weights, decides how many visitors are served at once.",
+            "summary": "How much memory each conversation holds, and how many fit on one card.",
             "outcomes": [
               "Compute key-value cache bytes per token from a model card",
               "Predict the concurrency limit at a given context length",
@@ -351,7 +351,7 @@
             "n": 2,
             "label": "Session 2",
             "title": "Long prompts slow short ones",
-            "summary": "A long prefill stalls every decode in the batch unless it is cut into chunks.",
+            "summary": "What a long prompt does to the other answers in the batch, and how to limit it.",
             "outcomes": [
               "Recognise prefill interference in time per output token",
               "Tune chunked prefill with a token budget",
@@ -397,7 +397,7 @@
             "n": 3,
             "label": "Session 3",
             "title": "Many adapters on one base model",
-            "summary": "One base model can serve every tenant's adapter, if the slots fit the tenants and the ranks.",
+            "summary": "What it costs the engine to serve each tenant's own adapter from one base model.",
             "outcomes": [
               "Size the memory that adapter slots take from the cache",
               "Set the adapters per batch and the slot rank for the tenants served",
@@ -442,7 +442,7 @@
             "n": 4,
             "label": "Session 4",
             "title": "Structured output in the decoder",
-            "summary": "Valid JSON is cheap only when the mask stays off the critical path and the grammar is compiled once.",
+            "summary": "What it costs the engine to make every booking action valid JSON.",
             "outcomes": [
               "Explain how a grammar becomes a token mask at every step",
               "Measure the cost of the mask, the grammar compile and the output format",
@@ -502,7 +502,7 @@
             "n": 1,
             "label": "Session 1",
             "title": "Quantised weights in the engine",
-            "summary": "Fewer bytes per weight free memory for the cache; the kernel decides which steps get faster.",
+            "summary": "What fewer bits per weight change: memory, speed, and quality in two languages.",
             "outcomes": [
               "Choose a weight format the accelerator supports",
               "Explain why weight-only 4-bit and FP8 kernels win different steps",
@@ -547,7 +547,7 @@
             "n": 2,
             "label": "Session 2",
             "title": "Cache precision buys concurrency",
-            "summary": "An 8-bit cache doubles the blocks; long contexts pay for it first.",
+            "summary": "What an 8-bit cache gains, and what it loses.",
             "outcomes": [
               "Compute the blocks gained by a lower cache precision",
               "Measure the concurrency and goodput gained",
@@ -593,7 +593,7 @@
             "n": 3,
             "label": "Session 3",
             "title": "Speculative decoding",
-            "summary": "A small model guesses, the large one checks: faster when the engine is quiet, a cost when it is full.",
+            "summary": "A small model guesses and the large one checks, measured at low and at high load.",
             "outcomes": [
               "Compute the expected tokens per step from an acceptance rate",
               "Measure acceptance and time per output token at low and high load",
@@ -638,7 +638,7 @@
             "n": 4,
             "label": "Session 4",
             "title": "Choosing the accelerator for the workload",
-            "summary": "A larger card pays when traffic fills its batch; a spare card is cheaper in small cards.",
+            "summary": "Which card, and how many, for next season's peak.",
             "outcomes": [
               "Check what fits on a card and which formats it runs",
               "Predict a card's capacity at the objective from its sheet and bracket it with a run",
@@ -698,7 +698,7 @@
             "n": 1,
             "label": "Session 1",
             "title": "Disaggregated prefill and decode",
-            "summary": "Separate pools stop prefills from stalling decodes, at the price of moving the cache.",
+            "summary": "When it pays to run the two phases on separate cards.",
             "outcomes": [
               "Predict the load on separate prefill and decode pools",
               "Compute the cost of moving the cache between them",
@@ -743,7 +743,7 @@
             "n": 2,
             "label": "Session 2",
             "title": "Routing across replicas",
-            "summary": "Where a request lands decides whether its prefix is already cached.",
+            "summary": "Which replica should get a request, and what to watch.",
             "outcomes": [
               "Compare round-robin and prefix-aware routing on cache hits and latency",
               "Write a prefix-aware router with a load limit",
@@ -788,7 +788,7 @@
             "n": 3,
             "label": "Session 3",
             "title": "Queueing, answer length and the tail",
-            "summary": "Near the knee, the order of the queue decides who waits, and aging bounds the worst wait.",
+            "summary": "What waiting does near full load, and who should wait.",
             "outcomes": [
               "Check engine logs against Little's law",
               "Find the knee where waiting leaves the objective",
@@ -833,7 +833,7 @@
             "n": 4,
             "label": "Session 4",
             "title": "One model on two cards",
-            "summary": "Splitting a model that fits on one card pays only on a fast link, and makes one failure domain.",
+            "summary": "One model split over two cards, or two copies of it.",
             "outcomes": [
               "Compute the cache and the all-reduce cost of tensor parallelism",
               "Compare tensor parallelism with two replicas on a busy evening",

@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -31,7 +31,7 @@ AI Engineering Track · 4 teaching days + capstone day · 12 min talk and demo �
 - **Presentations**: each one timed, with questions after it
 - **Review and closing**: peer feedback, the trainer's review, what next
 
-#### [capstone#the-task] Monday's deployment, tuned to the objective at the lowest cost per successful request
+#### [capstone#the-task] The Day 1 deployment, tuned to the objective at the lowest cost per successful request
 
 *Capstone*
 
@@ -58,7 +58,7 @@ AI Engineering Track · 4 teaching days + capstone day · 12 min talk and demo �
 
 - **1 · The baseline.** The curve of the provided deployment and the three diagnoses.
 - **2 · What you changed.** Each change with goodput and quality per language; the topology.
-- **3 · The decision.** Cost per successful request against the quote, and what the Director must accept.
+- **3 · The decision.** Cost per successful request against the quote, and what the head of visitor digital services must accept.
 
 > **In the questions.** The assessor changes the traffic mix; you predict the goodput effect, then rerun one point.
 

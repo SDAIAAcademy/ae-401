@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -23,27 +23,50 @@ Day 1: Prefill, decode, cache and goodput: predict before you measure
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-401
 
+#### [day1#agenda] Model the cost first
+
+*Today*
+
+- **Session 1 · Prefill and decode are different problems**: What one token costs, in operations and in bytes, and how long that takes.
+- **Session 2 · Key-value cache arithmetic**: How much memory each conversation holds, and how many fit on one card.
+- **Session 3 · Goodput against an objective**: Requests per second that meet the whole latency objective, measured from a stream.
+- **Session 4 · Curves, not single numbers**: A capacity is a point on a curve with an error bar, not a number from one run.
+
+#### [day1#course-map] The course at a glance
+
+*Inference Performance and Cost Engineering*
+
 #### [day1#four-days-one-service] Four days on one service: predict, measure, fix, then design
 
 *The course in one slide*
 
-- **Day 1 · Model the cost.** Prefill, decode, cache arithmetic, goodput curves.
-- **Day 2 · Inside the engine.** Three seeded faults, batching, chunking, adapters, constrained decoding.
-- **Day 3 · Cheaper tokens.** Precision and its kernels, speculation, the card, each re-evaluated.
-- **Day 4 · Several cards.** Disaggregation, routing, the waiting queue, one model on two cards.
+- **Day 1 · The cost model.** Predict speed and memory on paper, then measure them.
+- **Day 2 · Inside the engine.** Repair three broken deployments, then price two new features.
+- **Day 3 · Cheaper answers.** Fewer bits, guessed words, the choice of card, with quality scored each time.
+- **Day 4 · Several cards.** Divide the work, route it, order the queue.
 
-The capstone tunes the deployment you measure today until it meets its objectives at the lowest cost you can defend.
+The capstone tunes the deployment you measure today.
+
+#### [day1#course-assumes] Five ideas this course assumes
+
+*Before we start*
+
+- A token is a piece of text that the model reads or writes as one unit.
+- A model's weights are the learned numbers it multiplies by. Its precision is the number of bits that store each one.
+- An accelerator is the chip that runs the model, such as a GPU, with its own memory.
+- An inference engine, such as vLLM, runs the model on many requests in steps. The requests in one step are the batch.
+- The 90th percentile (p90) of a wait: nine requests in ten wait no longer. Likewise p50 and p99.
 
 #### [day1#case-visitor-assistant] The visitor assistant is too slow at the evening peak and too costly
 
 *The case study*
 
-- **A national events authority** (fictional; the case organisation) runs a bilingual visitor assistant.
-- Three tenants share it: an arts festival, a concert series, a heritage week.
+- **A national events authority** (fictional; the case organisation) answers visitors in Arabic and English with an assistant.
+- Three organisers, its tenants, share it: an arts festival, a concert series, a heritage week.
 - One leased L4 accelerator serves Qwen3-8B in 16 bits.
 - 40,000 synthetic requests a day; 7,656 in the busiest hour; 55% Arabic; 18% ask about long event terms.
 
-- **The complaint.** Visitors wait, answers crawl, and the lease is the largest line of the digital services budget. The head of visitor digital services wants the objective met at a cost she can defend.
+- **The complaint.** Visitors wait, answers crawl and the lease is expensive. The head of visitor digital services wants the objective met at a cost she can defend.
 
 #### [day1#people-of-the-case] Five roles own a piece of the decision
 
@@ -53,8 +76,8 @@ The capstone tunes the deployment you measure today until it meets its objective
 | --- | --- |
 | Head of visitor digital services | the service objective and the budget |
 | Platform engineer | the accelerator node and the engine settings |
-| Evaluation lead | the Arabic and English evaluation sets and their floors |
-| Data protection officer | what may be cached and shared between tenants |
+| Evaluation lead | the Arabic and English evaluation sets and their pass marks |
+| Data protection officer | what may be kept and shared between tenants |
 | Finance analyst | the node lease and the hosted-API quote |
 
 You are the inference engineer asked to fix it.
@@ -63,9 +86,9 @@ You are the inference engineer asked to fix it.
 
 *What "fixed" means*
 
-- **2.0 s** time to first token, at most
-- **150 ms** time per output token, at most
-- **1.0 s** longest pause between two tokens, at most
+- **2.0 s** time to first token (TTFT), at most
+- **150 ms** time per output token (TPOT), at most
+- **1.0 s** longest pause between two tokens, the stall, at most
 - **90%** of peak requests meet all three
 
 > **Today's question.** How far is the deployment from that, and can we say so before we measure?
@@ -74,10 +97,9 @@ You are the inference engineer asked to fix it.
 
 *Before the first lab*
 
-- Clone the course repository and open `labs/`.
-- Install `uv`, then `uv sync` in `labs/`.
-- Or open any lab in Colab from the course page: the first cell clones the repository.
-- No model is downloaded to your laptop, and no key is needed today.
+- Clone the repository, install `uv`, then run `uv sync` in `labs/`.
+- Or open any lab in Colab from the course page.
+- No model is downloaded, and no key is needed.
 
 ```bash
 # file: labs/
@@ -90,17 +112,8 @@ uv run jupyter lab
 
 *Two tiers*
 
-- **Simulator tier (default).** A course simulator of a serving engine: continuous batching, a paged cache with prefix hashing, chunked prefill, preemption. Calibrated from the real model card and spec sheet. Every supplied run comes from it and is marked synthetic.
-- **Engine tier (optional).** On a free notebook GPU, an OpenAI-compatible engine with a small open-weight model. The same load generator measures it. The model is downloaded into the notebook runtime, never to a laptop.
-
-#### [day1#agenda] Model the cost first
-
-*Today*
-
-- **Session 1 · Prefill and decode are different problems**: Why a prompt is processed at the speed of arithmetic and an answer at the speed of memory.
-- **Session 2 · Key-value cache arithmetic**: The cache, not the weights, decides how many visitors are served at once.
-- **Session 3 · Goodput against an objective**: Requests per second that meet the whole latency objective, measured from a stream.
-- **Session 4 · Curves, not single numbers**: A capacity is a point on a curve with an error bar, not a number from one run.
+- **Simulator (default).** A model of an inference engine, calibrated from the real model card and spec sheet. Its runs are marked synthetic.
+- **Real engine (optional).** A small open-weight model on a free notebook GPU, under the same load generator. Nothing is downloaded to a laptop.
 
 ### Session 1: Prefill and decode are different problems
 
@@ -114,69 +127,71 @@ uv run jupyter lab
 
 Course map: Day 1 of 4, session 1 of 4
 
-#### [day1#two-phases] The prompt is read in one pass; the answer is written one token at a time
+#### [day1#two-phases] What happens between a question and the last word of its answer?
 
-*One request, two phases*
+*One request, from start to end*
 
 1. **1 · Prompt** 2,000 tokens arrive
-2. **2 · Prefill** all 2,000 in one pass
-3. **3 · First token** the visitor sees a reply start
-4. **4 · Decode** one pass per token
+2. **2 · Prefill** all 2,000 read in one pass
+3. **3 · First token** the reply starts
+4. **4 · Decode** one pass for every further token
 
-> **Two phases, two bottlenecks.** Prefill does a lot of work per byte read; decode does almost none.
+> **Two phases, two clocks.** Prefill sets the time to first token; decode sets the time per output token.
 
-#### [day1#two-operations-per-weight] A token costs about two operations per weight, and a read of every weight
+#### [day1#two-operations-per-weight] What does the model do to produce one token?
 
-*Lab 1.1 · task 2*
+*The bill of one token*
 
 | Model | Operations per token | Bytes read per step (16-bit) | Operations per byte |
 | --- | --- | --- | --- |
 | Qwen3-8B (base) | 15.14 G | 16.40 GB | 0.92 |
 | Qwen3-1.7B (smaller model) | 3.42 G | 3.40 GB | 1.01 |
 
-Operations: 2 × (non-embedding parameters + the output head, hidden size × vocabulary). Bytes: every parameter, 2 bytes each.
+Operations: a multiply and an add per weight, without the embedding, with the output head (hidden size × vocabulary).
 
-#### [day1#roofline-for-serving] Below the ridge a step waits on memory; above it, on arithmetic
+Bytes: every weight, 2 bytes each.
 
-*The roofline*
+#### [day1#roofline-for-serving] What sets how long a step takes?
 
-- **Intensity** = operations ÷ bytes moved.
-- **Ridge point** = reachable operations per second ÷ reachable bytes per second.
-- On the L4: 121 dense BF16 TFLOPS at 45%, 300 GB/s at 80%: **227 operations per byte**.
-- The sheet prints 242 TFLOPS *with sparsity*; dense is half.
+*Two limits on every step*
 
-- **Recap from AE-206.** The roofline of a layer and the efficiencies of an accelerator are in AE-206, Day 1. Here we apply it to the two phases of a language model.
+- A step computes and reads at the same time: the slower sets its time. This model is the roofline.
+- Arithmetic intensity = operations ÷ bytes moved.
+- The ridge point is the intensity that keeps both busy. On the L4: 121 TFLOPS (trillion operations a second) at 45% over 300 GB/s at 80%, **227 operations per byte**.
+- Below the ridge a step is memory-bound; above it, compute-bound.
 
-#### [day1#prefill-is-compute-bound] A 2,000-token prefill is bound by arithmetic, eight times over
+> **What goes wrong.** The sheet prints 242 TFLOPS *with sparsity*; a dense model gets half.
 
-*Lab 1.1 · task 3*
+#### [day1#prefill-is-compute-bound] 2,000 tokens in one pass: is the time arithmetic or reading?
+
+*Reading a prompt*
 
 | Item | Value |
 | --- | --- |
 | Compute time | 0.578 s |
 | Weight reads | 0.068 s |
 
-2,000 tokens share one read of the weights. The prompt's length sets the time to first token.
+Compute-bound, eight times over: 2,000 tokens share one read of the weights. The prompt's length sets the time to first token.
 
-#### [day1#decode-is-memory-bound] Decoding one token does 0.92 operations per byte: it waits on memory
+#### [day1#decode-is-memory-bound] One answer alone on the card, one token per step. What does each step wait for?
 
-*Lab 1.1 · task 4*
+*Writing an answer*
 
-- **0.92** operations per byte at batch 1
-- **246** sequences decoded together to reach the ridge
+- **0.92** operations per byte for one answer Far below the ridge of 227: it waits for memory.
+- **246** answers (sequences) decoded in one step to reach the ridge
 
-> **Batching is free until the ridge.** Each extra sequence in a decode step reuses the same weight read.
+> **Batching is free until the ridge.** Each extra sequence in a decode step reuses the same read of the weights.
 
-#### [day1#predict-then-measure] The hand prediction lands within 10% of the single-request run
+#### [day1#predict-then-measure] How close does arithmetic on paper come to a run?
 
-*Lab 1.1 · task 5*
+*The prediction, tested*
 
-|  | Predicted | Simulated run |
+| One request alone | Predicted | Simulated run |
 | --- | --- | --- |
 | Time to first token, 2,000-token prompt | 0.578 s | 0.599 s |
 | Time per output token | 68.3 ms | 73.6 ms |
 
-The gap is the step overhead and the cache reads, which grow with the context.
+Within 10%. The gap is a fixed overhead in each step, and reading the conversation so far.
 
 #### [day1#checkpoint-1] Where does the time go?
 
@@ -216,12 +231,14 @@ By hand, without AI: operations and bytes per token for two models on the L4, wh
 
 Course map: Day 1 of 4, session 2 of 4
 
-#### [day1#keys-and-values] Every token leaves a key and a value in every layer
+#### [day1#keys-and-values] To write the next token, the model looks back at every earlier one
 
-*The cache*
+*Memory per conversation*
+
+Recomputing them each time would be slow, so the engine keeps two vectors per token in every layer, a key and a value: the key-value cache.
 
 ```python
-# file: Lab 1.2 · task 1
+# file: one token of Qwen3-8B, 16-bit cache
 kv_per_token = 2 * layers * kv_heads * head_dim * bytes
 #            = 2 * 36     * 8        * 128      * 2
 #            = 147,456 bytes = 144 KiB per token
@@ -229,18 +246,20 @@ kv_per_token = 2 * layers * kv_heads * head_dim * bytes
 
 A 2,000-token conversation holds 0.29 GB of cache while it is served.
 
-#### [day1#grouped-query-attention] Grouped-query attention cut the cache by four
+#### [day1#grouped-query-attention] In grouped-query attention, several query heads share one key-value head
 
-*Read the model card*
+*Reading the model card*
 
-- **32 query heads.** Used during the step, never stored.
-- **8 key-value heads.** Stored for every token: the cache is a quarter of what 32 heads would need.
+- **32 query heads.** They ask what to look for, during the step.
+- **8 key-value heads.** They hold what can be found, for every token.
 
-> **What goes wrong.** Sizing with `num_attention_heads` overestimates the cache four times and underestimates concurrency four times.
+Only the 8 key-value heads are stored, so the cache is a quarter of what 32 would need.
 
-#### [day1#memory-left-for-cache] After the weights, 3.6 GB of the 24 are left for conversations
+> **What goes wrong.** Sizing with `num_attention_heads` makes the cache four times too large.
 
-*Lab 1.2 · task 2*
+#### [day1#memory-left-for-cache] A 24 GB card, 16.4 GB of weights. How much is left for conversations?
+
+*Where the memory goes*
 
 | Item | Value |
 | --- | --- |
@@ -252,43 +271,43 @@ A 2,000-token conversation holds 0.29 GB of cache while it is served.
 
 #### [day1#pages-not-slabs] The engine hands out the cache in blocks of 16 tokens
 
-*Paged cache*
+*The cache in pieces*
 
-- A conversation takes blocks as it grows, not a slab sized for the longest possible answer.
+- A conversation takes blocks as it grows, not a slab for the longest possible answer.
 - The assistant's engine reports **1,525 blocks = 24,400 tokens** at start.
-- Blocks can be shared between requests with the same beginning: Day 2's prefix cache.
-- When no block is free, a running sequence is **preempted** and recomputed later.
+- Requests that start with the same text can share blocks (Day 2).
+- When no block is free, a running sequence is preempted: it loses its blocks and is recomputed later.
 
-#### [day1#three-limits] Three context lengths, three limits, all within the 25% band
+#### [day1#three-limits] Does the prediction hold at three context lengths?
 
-*Lab 1.2 · tasks 3 to 5*
+*Prediction and engine*
 
-| Tokens per conversation | Predicted | Engine held at most | Preemptions |
+| Tokens per conversation | Predicted to fit | Engine held at most | Preemptions |
 | --- | --- | --- | --- |
 | 2,000 | 12.2 | 14 | 14 |
 | 4,000 | 6.1 | 7 | 13 |
 | 8,000 | 3.0 | 3 | 0 |
 
-The engine admits at the prompt's length, briefly holds one more, then preempts as answers grow.
+All within 25%. The engine lets a conversation in at its prompt's length, then preempts as answers grow.
 
-#### [day1#answers-grow-the-cache] A full cache preempts during decoding, not only at admission
+#### [day1#answers-grow-the-cache] The cache is full and an answer needs one more block. Who gives way?
 
-*Preemption*
+*When the cache fills*
 
-- Every answer token needs room; at 16 tokens a block, a sequence asks for a new block every 16 tokens.
-- No free block: the engine frees the newest sequence and recomputes it later.
-- The visitor sees it as a sudden stall, and the work is done twice.
+- Every 16 tokens, each growing answer asks for a new block.
+- None free: the engine takes the blocks of the newest sequence and recomputes it later.
+- The visitor sees a sudden stall, and the work is done twice.
 
-- **Seeded fault 2.** Tomorrow you meet a deployment that preempts all evening. This slide is how you will recognise it.
+> **Tomorrow** you meet a deployment that does this all evening.
 
-#### [day1#eight-bit-weights-teaser] With 8-bit weights the cache more than triples
+#### [day1#eight-bit-weights-teaser] What if each weight took 8 bits instead of 16?
 
-*Lab 1.2 · stretch*
+*A look ahead*
 
 - **24,400** tokens of cache, 16-bit weights
 - **80,016** tokens of cache, 8-bit weights
 
-Halving the weights frees 8.2 GB, all of it for conversations. Whether quality holds is Day 3's question.
+More than three times as many: half the weights is 8.2 GB, all of it for conversations. Whether quality holds is Day 3's question.
 
 #### [day1#checkpoint-2] How many fit?
 
@@ -332,34 +351,38 @@ Course map: Day 1 of 4, session 3 of 4
 
 *What a visitor feels*
 
-- **TTFT.** From sending to the first token: any upload, then queue plus prefill.
+- **TTFT.** Any upload, then queue, then prefill.
 - **TPOT.** Per token after the first: the reading pace.
-- **Longest stall.** The largest gap between two tokens: the freeze.
-- **End to end.** The whole answer; not in the objective.
+- **Longest stall.** The largest single gap: the freeze that an average hides.
+- **End to end.** The whole answer. Long answers rightly take longer.
 
 #### [day1#goodput-defined] Goodput counts only the requests that met the whole objective
 
 *The measure of this course*
 
 ```python
-# file: Lab 1.3 · task 4
 met = (df.ttft_s <= 2.0) & (df.tpot_s <= 0.150) & (df.stall_s <= 1.0)
 goodput = met.sum() / (df.end.max() - df.start.min())
 attainment = met.mean()
 ```
 
-Throughput counts every finished request. Goodput counts the visitors who were served well.
+- Throughput: every finished request, per second.
+- Goodput: those that met all three limits, per second.
+- Attainment: the share that met them.
 
 #### [day1#measure-from-the-stream] A client measures from the stream it receives
 
-*Lab 1.3 · tasks 1 and 2*
+*On the client's side*
 
 ```python
-# file: Lab 1.3
+# file: what arrives
 data: {"choices": [{"index": 0, "text": "tok "}]}
 data: {"choices": [{"index": 0, "text": "tok "}]}
 data: [DONE]
+```
 
+```python
+# file: what the client computes
 ttft = (times[0] - t0) / scale
 tpot = (times[-1] - times[0]) / (len(times) - 1) / scale
 ```
@@ -368,13 +391,13 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale
 
 *Load*
 
-- **Closed loop**: each user sends the next request when the last answer ends, so the load is a number of users, not a rate.
-- Easy to control and repeat, which is why curves are drawn over it.
+- In a closed loop each test user sends the next request when the last answer ends.
+- The load is a number of users, not a rate: easy to control and repeat.
 - Kinder than reality: when the engine slows, the users slow too.
 
-#### [day1#throughput-rose-goodput-fell] From 2 to 24 users, throughput more than doubled and goodput fell to zero
+#### [day1#throughput-rose-goodput-fell] Twelve times the users: what happens to throughput, and to goodput?
 
-*Lab 1.3 · tasks 3 and 4*
+*The baseline as deployed*
 
 | Users | Throughput (req/s) | Goodput (req/s) | Attainment |
 | --- | --- | --- | --- |
@@ -382,19 +405,19 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale
 | 8 | 0.39 | 0.19 | 50% |
 | 24 | 0.39 | 0.00 | 0% |
 
-The baseline as deployed, through the HTTP stand-in.
+Throughput more than doubled while goodput fell to zero: an engine can be fully busy and serve nobody well.
 
-#### [day1#where-the-time-went] At 24 users a request spends 29 seconds in the queue
+#### [day1#where-the-time-went] At 24 users no request meets the objective. Where do the seconds go?
 
-*Lab 1.3 · task 5*
+*Splitting the time*
 
 | Users | Queue (s) | Prefill (s) | Decode (s) |
 | --- | --- | --- | --- |
 | 2 | 0.00 | 0.62 | 12.55 |
 | 8 | 0.14 | 1.20 | 17.43 |
-| 24 | 29.23 | 3.18 | 18.81 |
+| 24 | **29.23** | 3.18 | 18.81 |
 
-Mean seconds per request, from the engine's own times in the simulator.
+Mean seconds per request, from the simulator's own times.
 
 #### [day1#checkpoint-3] Which number goes in the report?
 
@@ -434,24 +457,26 @@ Load the visitor assistant as deployed through a streaming HTTP endpoint at thre
 
 Course map: Day 1 of 4, session 4 of 4
 
-#### [day1#one-run-is-an-anecdote] At 8 users, the p90 TTFT of three runs spreads by 0.7 seconds
+#### [day1#one-run-is-an-anecdote] Three runs of one test at 8 users. How far apart are they?
 
-*Variance*
+*The same test, repeated*
 
 - **1.96 s** mean p90 TTFT of three runs
 - **± 0.68 s** standard deviation between them
 
-Near the knee, small changes in which requests arrive together decide who waits. A single run could have said 1.3 s or 2.6 s.
+Which requests happen to arrive together decides who waits. One run could have said 1.3 s or 2.6 s.
 
-#### [day1#baseline-curve] The baseline's goodput peaks near 6 users and collapses by 12
+#### [day1#baseline-curve] You have goodput at 2, 8 and 24 users. What lies between?
 
-*Lab 1.4 · task 4*
+*The baseline, 1 to 16 users*
 
-Figure: Mean of three runs per point, error bars one standard deviation. Synthetic: the course simulator.
+Figure: Mean of three runs per point, error bars one standard deviation. Synthetic.
+
+Goodput peaks near 6 users and collapses by 12. The peak is the knee: past it, more load means fewer visitors served well.
 
 #### [day1#the-knee] Seven points, three runs each, raw rows kept
 
-*Lab 1.4 · task 2*
+*The curve as a table*
 
 | Users | Goodput | ± sd | Throughput | TTFT p90 (s) | TPOT p90 (ms) |
 | --- | --- | --- | --- | --- | --- |
@@ -463,36 +488,38 @@ Figure: Mean of three runs per point, error bars one standard deviation. Synthet
 | 12 | 0.020 | 0.012 | 0.441 | 11.42 | 128 |
 | 16 | 0.006 | 0.009 | 0.443 | 20.81 | 132 |
 
+The stall breaks first: at 2 users, 18% of requests already freeze for over a second.
+
 #### [day1#benchmark-validity] A curve is evidence only if someone else can rerun it
 
-*Benchmark validity*
+*Can it be trusted?*
 
-- The same trace, or a named sample of it, with its seed.
+- The same trace or sample, with its seed.
 - Warm-up dropped: the first 10% of each run here.
-- Enough requests per point to fill the engine many times.
+- Enough requests to fill the engine many times.
 - Three or more repeats, and the spread reported.
 
 - The raw per-request rows kept beside the plot.
 - The configuration and the engine version recorded.
 - The objectives written on the plot.
-- Closed or open loop stated.
+- How load was generated, such as a closed loop.
 
-#### [day1#closed-loop-hides-the-queue] Replayed at real arrival times, the peak queues for minutes
+#### [day1#closed-loop-hides-the-queue] What would the same engine do with visitors who do not wait for each other?
 
-*Lab 1.4 · stretch*
+*Two ways to send load*
 
 - **Closed loop, 16 users.** 0.44 requests per second, p90 TTFT 21 s. The users waited for each other.
-- **Open loop, two minutes of the peak.** 0.45 requests per second served while 2.13 arrive; p90 TTFT 372 s and growing.
+- **Two minutes of the peak.** In an open loop requests arrive at their own times, whatever the engine does: 2.13 per second here. 0.45 per second served; p90 TTFT 372 s and growing.
 
-> **What goes wrong.** A closed-loop test at "high concurrency" can look survivable while real arrivals would grow the queue without bound.
+> **What goes wrong.** A closed loop never shows a queue that grows without bound.
 
 #### [day1#capacity-claim] A capacity claim names the point, its spread and the objectives
 
-*Lab 1.4 · task 5*
+*Writing it down*
 
 > **Claim.** The baseline serves at most 0.16 ± 0.02 good requests per second (mean ± sd of 3 runs) at 6 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising.
 
-The evening peak brings 2.13 requests per second: thirteen times this.
+The evening peak brings 2.13 a second: thirteen times this.
 
 #### [day1#checkpoint-4] Is the new setting better?
 
@@ -524,7 +551,7 @@ Combine supplied runs at six concurrency levels with three repeats of your own a
 
 *Day 1 · three things to keep*
 
-- **Two phases.** Prefill waits on arithmetic, decode on memory. Two lines of arithmetic predict both.
+- **Two phases.** Prefill waits on arithmetic, decode on memory.
 - **The cache decides.** 3.6 GB of cache holds about 12 conversations of 2,000 tokens: that, not compute, limits the baseline.
 - **Curves with spread.** Goodput over concurrency, three runs a point, raw rows kept: 0.16 at the knee.
 
@@ -533,5 +560,5 @@ Combine supplied runs at six concurrency levels with three repeats of your own a
 *Next*
 
 - Keep your sizing sheet and your curve: Day 2 starts from them.
-- Read the vLLM page on chunked prefill and preemption (in the sources) before the session.
-- Think of one prompt you know whose beginning changes on every request.
+- Read vLLM's page on optimisation and tuning (in the sources).
+- Think of a service where several customers share one model but each wants its own behaviour.

@@ -22,7 +22,7 @@ load. A submission that lowers the cap without fixing memory gets a smaller tail
 | Provided deployment | About 0.16 good requests per second at its knee | Arabic 0.763, English 0.843 |
 | Day 2 settings (cap 8, chunked 1,024, layout, salt) | About 0.49 at 8 users | Unchanged |
 | 8-bit weights | 82% of the first five minutes of the peak | 0.757, 0.837 |
-| 8-bit weights and cache | 100% of the same; about 2.5 good requests per second per card | 0.740, 0.833; long Arabic −4.8 points (paired interval −9.7 to −1.0) |
+| 8-bit weights and cache | 100% of the same; about 2.5 good requests per second per card | 0.740, 0.833; long Arabic −4.85 points (paired interval −9.7 to −1.0) |
 | Three rank-16 adapters, three slots (if the tenants' adapters are served) | 98.9% at 8 users against 33% with one slot (Lab 2.3) | The organisers' own evaluations |
 | JSON actions: precomputed mask in overlap, schema per tenant, compact | 94% good actions on a rescheduled evening, against 37% with a schema per request (Lab 2.4) | Unchanged |
 
@@ -37,9 +37,9 @@ single run per point.
   with a stall limit near 150 ms (Lab 4.1).
 - Router by conversation with a load limit: 99.4% on the closing night against 93.5% for round robin; by tenant,
   52% (Lab 4.2).
-- Card: one L4 in 8 bits is predicted at 3.31 chat requests per second; the objective holds at 80% of it and fails
-  at 150%. Next season (6.4 per second): three L4s plus a spare, 16.40 SAR per hour, against 19.00 for two L40S;
-  without a spare one L40S (9.50) is cheapest (Lab 3.4).
+- Card: one L4 in 8 bits is predicted at 3.31 chat requests per second; the objective holds at 3.0 (91% of
+  it) and fails at 5.6 (170%). Next season (6.4 per second), planned at 80% of the prediction: three L4s plus a
+  spare, 16.40 SAR per hour, against 19.00 for two L40S; without a spare one L40S (9.50) is cheapest (Lab 3.4).
 - Second card: tensor parallelism over two L4s meets three times the peak (100% against 81% for two replicas) at the
   simulator's 30 µs all-reduce, and falls to 50% at 300 µs; a strong submission states the link time it assumes and
   the failure domain (Lab 4.4).

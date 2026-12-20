@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -23,15 +23,15 @@ Day 2: Three seeded faults, then what tenant adapters and JSON grammars cost eac
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-401
 
-#### [day2#yesterday-in-one-slide] The baseline serves 0.16 good requests per second; the peak brings 2.13
+#### [day2#yesterday-in-one-slide] The baseline, in three numbers
 
 *Where Day 1 left us*
 
-- **0.16** good requests per second at the knee, 6 users
+- **0.16** good requests per second at the knee, 6 users; the peak brings 2.13
 - **~12** conversations of 2,000 tokens the cache holds
 - **18%** of requests freeze over 1 s already at 2 users
 
-Today: the scheduler and the cache, setting by setting, each change judged by a rerun against the objective.
+Today: the scheduler and the cache, one setting at a time, each change judged by a rerun.
 
 #### [day2#review-checkpoint] Yesterday's claim, read again
 
@@ -48,22 +48,22 @@ Today: the scheduler and the cache, setting by setting, each change judged by a 
 
 *The day's case*
 
-| Deployment | What the visitors see | Lab |
-| --- | --- | --- |
-| Fault 1 | Long waits before the first word, even at 6 visitors | 2.1 |
-| Fault 2 | Waits and answers that restart, the card's memory full | 2.1 |
-| Fault 3 | Answers that freeze mid-sentence on document evenings | 2.2 |
+| Deployment | What the visitors see |
+| --- | --- |
+| Fault 1 | Long waits before the first word, even at 6 visitors |
+| Fault 2 | Long waits, and answers that stop and start again |
+| Fault 3 | Answers that freeze mid-sentence on document evenings |
 
-The outcome asks for three diagnoses, each with its evidence and a rerun that meets the objective.
+A diagnosis has four parts: the symptom, the metric that names the cause, the change, and a rerun that meets the objective.
 
 #### [day2#agenda] Scheduling, adapters and constrained decoding in the engine
 
 *Today*
 
 - **Session 1 · Continuous batching and admission**: How the scheduler admits sequences, and how queueing and preemption look in the metrics.
-- **Session 2 · Long prompts slow short ones**: A long prefill stalls every decode in the batch unless it is cut into chunks.
-- **Session 3 · Many adapters on one base model**: One base model can serve every tenant's adapter, if the slots fit the tenants and the ranks.
-- **Session 4 · Structured output in the decoder**: Valid JSON is cheap only when the mask stays off the critical path and the grammar is compiled once.
+- **Session 2 · Long prompts slow short ones**: What a long prompt does to the other answers in the batch, and how to limit it.
+- **Session 3 · Many adapters on one base model**: What it costs the engine to serve each tenant's own adapter from one base model.
+- **Session 4 · Structured output in the decoder**: What it costs the engine to make every booking action valid JSON.
 
 ### Session 1: Continuous batching and admission
 
@@ -77,17 +77,17 @@ The outcome asks for three diagnoses, each with its evidence and a rerun that me
 
 Course map: Day 2 of 4, session 1 of 4
 
-#### [day2#iteration-level-scheduling] The engine rebuilds the batch at every step, not every request
+#### [day2#iteration-level-scheduling] A short answer shares a batch with a long one. When can it leave?
 
-*Continuous batching*
+*Who is in the batch?*
 
 1. **Step** one forward pass
 2. **Finished?** leave the batch at once
 3. **Room?** waiting requests join
 4. **Next step** a new batch
 
-- A short answer does not wait for the longest answer in its batch to finish.
-- Two limits decide who joins: the **sequence cap** (`max_num_seqs`) and the **token budget** per step (`max_num_batched_tokens`).
+- The engine rebuilds the batch at every step, not every request: continuous batching.
+- Two settings decide who joins: the sequence cap (`max_num_seqs`) and the token budget per step (`max_num_batched_tokens`).
 - A third limit is not a setting: free cache blocks.
 
 #### [day2#engine-gauges] Four gauges tell you what the scheduler is doing
@@ -101,9 +101,9 @@ Course map: Day 2 of 4, session 1 of 4
 | Cache usage | `vllm:kv_cache_usage_perc` | Share of blocks in use |
 | Preemptions | `vllm:num_preemptions_total` | Sequences evicted and recomputed so far |
 
-#### [day2#queueing-signature] Fault 1 runs at its cap with a queue and an empty cache
+#### [day2#queueing-signature] Six visitors, and long waits. What limits this engine?
 
-*Lab 2.1 · task 1*
+*Fault 1, three gauges*
 
 - **1.93** running, mean (cap 2)
 - **3.83** waiting, mean
@@ -111,9 +111,9 @@ Course map: Day 2 of 4, session 1 of 4
 
 > **Queueing.** The engine refuses work it has room for: the cap is the limit, not the card.
 
-#### [day2#cap-sweep] Raising the cap from 2 to 6 takes the TTFT tail from 35 s to 1.5 s
+#### [day2#cap-sweep] Raise the cap from 2 to 12. How far does the wait fall?
 
-*Lab 2.1 · tasks 2 and 3*
+*Fault 1, five runs*
 
 | Cap | Throughput (req/s) | p90 TTFT (s) | Attainment |
 | --- | --- | --- | --- |
@@ -123,33 +123,33 @@ Course map: Day 2 of 4, session 1 of 4
 | 8 | 0.35 | 1.5 | 96% |
 | 12 | 0.35 | 1.5 | 96% |
 
-Past the number of users, a closed loop never fills a larger cap. Synthetic: the course simulator.
+A closed loop of six users never fills a larger cap.
 
-#### [day2#preemption-signature] Fault 2 admits everyone, fills the cache and throws work away
+#### [day2#preemption-signature] Long waits again, and answers that stop. What limits this engine?
 
-*Lab 2.1 · task 4*
+*Fault 2, three gauges*
 
-- **712** cache blocks at 82% utilisation
+- **712** cache blocks, with 82% of the card's memory
 - **87%** cache in use, mean
 - **10.7** preemptions per 100 requests
 
-A preempted sequence loses its cache and is recomputed from the start when room returns.
+The engine admits everyone, fills the cache and throws work away.
 
-#### [day2#two-faults-opposite-fixes] Same symptom, opposite fixes: read the cache before you touch the cap
+#### [day2#two-faults-opposite-fixes] Which way do you move the cap?
 
-*Lab 2.1 · task 5*
+*One symptom, two causes*
 
 - **Queueing.** Running at the cap, a queue, cache with room. **Raise the cap.**
-- **Preemption.** Cache nearly full, preemptions rising. **Lower the cap or give the cache more memory.**
+- **Preemption.** Cache nearly full, preemptions rising. **Lower the cap, or give the cache more memory.**
 
-> **The rerun.** Cap 8 and 90% utilisation: 96% of requests meet the objective at 6 users.
+> **The rerun of Fault 2.** Cap 8 and 90% of the memory: 96% of requests meet the objective at 6 users.
 
-#### [day2#admission-by-tokens] The engine admits a request when its next chunk fits, not its whole answer
+#### [day2#admission-by-tokens] The engine admits a request as soon as its prompt fits
 
-*Admission*
+*Letting a request in*
 
-- Admission checks the blocks for the prompt, or the next chunk of it, plus a small reserve.
-- The answer's growth is not reserved: that is why the cache can run out mid-answer.
+- It checks for the prompt's blocks, plus a small reserve.
+- It does not reserve the answer's growth, so the cache can run out mid-answer.
 - A cap sized from Lab 1.2's arithmetic keeps answers from outgrowing the cache.
 
 #### [day2#checkpoint-1] Which fault is it?
@@ -192,60 +192,61 @@ Course map: Day 2 of 4, session 2 of 4
 
 #### [day2#one-step-many-requests] A long prompt processed whole stops every answer in the batch
 
-*Interference*
+*One long prompt, many answers*
 
 - Prefill and decode share each step. A 5,000-token prefill makes one step last over a second.
-- Every running answer waits for that step before its next token: a **stall**.
+- Every running answer waits for that step: a stall. This is prefill interference.
 - Averaged over 150 tokens, a one-second stall barely moves TPOT. The visitor sees the whole second.
 
 #### [day2#chunked-prefill] Decode first, then fill the step's token budget with pieces of prompts
 
-*Chunked prefill*
+*Sharing the step fairly*
 
 1. **Decodes** one token per running answer
 2. **Budget left?** max_num_batched_tokens
 3. **Prompt chunk** the next piece that fits
 
-Every step stays short, so no answer stalls. The price: a long prompt needs several steps to its first token.
+This is chunked prefill. Every step stays short, so no answer stalls.
 
-#### [day2#interference-measured] With chunking off, a quarter of requests meet the objective
+The price: a long prompt needs several steps to its first token.
 
-*Lab 2.2 · task 2*
+#### [day2#interference-measured] TPOT is inside its limit. How many requests meet the objective?
 
+*Fault 3: chunked prefill off*
+
+- **114 ms** p90 chat TPOT, limit 150 ms
 - **27%** attainment, 5 users, 35% documents
 - **2.2 s** p90 of the chat answers' longest stall
-- **114 ms** p90 chat TPOT: within its objective
 
-TPOT alone says nothing is wrong. The stall says every chat answer froze.
+TPOT alone says nothing is wrong. The stall names the fault.
 
-#### [day2#budget-trade-off] A smaller budget protects chat and makes documents wait
+#### [day2#budget-trade-off] Which token budget would you run?
 
-*Lab 2.2 · tasks 3 and 4*
+*Choosing the budget*
 
-| Token budget | Attainment | Chat stall p90 (s) | Document TTFT p90 (s) |
+| Token budget | Chat stall p90 (s) | Document TTFT p90 (s) | Attainment |
 | --- | --- | --- | --- |
-| Off, 8,192 | 27% | 2.21 | 2.12 |
-| 512 | 93% | 0.18 | 2.47 |
-| 1,024 | 96% | 0.35 | 2.20 |
-| 2,048 | 96% | 0.68 | 2.09 |
+| Off, 8,192 | 2.21 | 2.12 | 27% |
+| 512 | 0.18 | 2.47 | 93% |
+| 1,024 | 0.35 | 2.20 | 96% |
+| 2,048 | 0.68 | 2.09 | 96% |
 
-Synthetic: the course simulator, one run per budget. The rerun at 1,024 meets the objective.
+1,024: it meets the objective with a wide margin on the stall.
 
 #### [day2#third-diagnosis] A diagnosis is a symptom, a metric, a change and a rerun
 
-*Lab 2.2 · task 5*
+*Writing it down*
 
-> **Fault 3.** Chat answers froze for 2.2 s at p90 while documents were prefilled whole (chunked prefill off). With chunked prefill and a budget of 1,024 tokens, the stall p90 is 0.35 s and 96% of requests meet the objective.
+> **Fault 3.** Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.35 s, and 96% of requests meet the objective.
 
-The same four parts for Faults 1 and 2 make the three diagnoses of the outcome.
+The same four parts for Faults 1 and 2 make your three diagnoses.
 
-#### [day2#chat-first] A priority for chat moves the wait, it does not remove it
+#### [day2#chat-first] What if chat always went first?
 
-*Stretch*
+*Priority*
 
-- A chat-first policy lets waiting chat requests go ahead of waiting documents.
-- Chat TTFT falls; document TTFT rises. The sum of the work is the same.
-- vLLM exposes a priority policy (`--scheduling-policy priority`) with a priority per request.
+- vLLM can order the waiting queue: `--scheduling-policy priority`, with a priority per request.
+- Chat TTFT falls and document TTFT rises. The wait moves; the work is the same.
 
 #### [day2#checkpoint-2] Where did the freeze come from?
 
@@ -285,30 +286,30 @@ Mix long-document and chat traffic, measure chat TPOT with chunked prefill off a
 
 Course map: Day 2 of 4, session 3 of 4
 
-#### [day2#three-organisers-one-card] Three organisers want their own model behaviour; the node has one card for the assistant
+#### [day2#three-organisers-one-card] Three organisers each want their own model behaviour
 
 *The request of the morning*
 
-| Design | What runs on the card | Cards |
+| Design | What runs | Cards |
 | --- | --- | --- |
 | Rules in the prompt (today) | One model; 448 to 576 tokens of tenant rules per prompt | 1 |
-| Three merged models | Each adapter merged into its own 16 GB copy | 3 |
-| One base, three adapters | One model, a low-rank adapter per request | 1 |
+| Three models | A full copy per tenant, 16 GB each | 3 |
+| One model, three small additions | The tenant's own extra weights, chosen per request | 1 |
 
-The prompt already uses AE-312's stable-first layout and a salt per tenant: about 55% of blocks are reused.
+#### [day2#lora-in-one-slide] A low-rank adapter adds two thin matrices beside a frozen one
 
-#### [day2#lora-in-one-slide] An adapter adds two thin matrices beside a frozen projection
+*Small additions to a large model*
 
-*Recap: low-rank adapters (taught in full in the elective AE-310)*
-
-- A projection din → dout gains A (din × r) and B (r × dout); the output adds x·A·B.
+- A projection din → dout gains A (din × r) and B (r × dout); the output adds x·A·B. The width r is the rank.
 - The base weights never change and are read once per step for every tenant.
 
-> **Per layer of Qwen3-8B:** query, key, value, output, gate, up and down projections give r × 75,776 parameters; over 36 layers, r × 2,727,936.
+> **In Qwen3-8B:** seven projections per layer give r × 75,776 parameters; 36 layers give r × 2,727,936.
 
-#### [day2#slots-before-cache] Adapter slots are reserved before the cache, each at the largest rank allowed
+#### [day2#slots-before-cache] Room for adapters is reserved before the cache is sized
 
-*Lab 2.3 · task 1*
+*Memory for adapters*
+
+An adapter slot holds one loaded adapter; every slot is sized for the largest rank allowed.
 
 | Slots × rank | Adapter memory | Cache blocks | Blocks lost |
 | --- | --- | --- | --- |
@@ -317,7 +318,7 @@ The prompt already uses AE-312's stable-first layout and a salt per tenant: abou
 | 3 × 16 | 262 MB | 1,414 | 111 |
 | 3 × 64 | 1,048 MB | 1,081 | 444 |
 
-16-bit adapters; a 16-token block is 2.36 MB; rank 16 is 87 MB per adapter.
+16-bit adapters; a block of 16 tokens is 2.36 MB.
 
 #### [day2#lora-engine-settings] Two settings decide the cost: adapters per batch and the size of a slot
 
@@ -331,22 +332,22 @@ vllm serve Qwen/Qwen3-8B --enable-lora \
 ```
 
 - `--max-loras`: distinct adapters in one batch (default 1).
-- `--max-lora-rank`: every slot is sized for it; an adapter above it cannot be loaded.
+- `--max-lora-rank`: the size of every slot; a larger adapter cannot be loaded.
 - A request names its adapter as the model: `"model": "concerts"`.
 
-#### [day2#one-slot-serialises] With one slot, the engine serves one tenant at a time
+#### [day2#one-slot-serialises] The default allows one adapter per batch. What do visitors see?
 
-*Lab 2.3 · task 2*
+*Three tenants, one slot*
 
-- **33%** of requests meet the objective, 8 users
+- **79 ms** time per output token, p50
 - **59.5 s** time to first token, p90
-- **79 ms** time per output token, p50: the steps are fast
+- **33%** of requests meet the objective, 8 users
 
-A request whose adapter is not in the batch waits until the running tenant's requests finish.
+The engine serves one tenant at a time: a request waits until the running tenant's requests finish.
 
-#### [day2#largest-rank-sets-slots] One rank-64 adapter makes every slot rank 64; at rank 16, all three tenants meet the objective
+#### [day2#largest-rank-sets-slots] Give each tenant a slot. Does the objective hold again?
 
-*Lab 2.3 · tasks 3 and 4*
+*A slot for every tenant*
 
 | Setting | Attainment | Heritage week | TTFT p90 | Cache blocks |
 | --- | --- | --- | --- | --- |
@@ -355,47 +356,48 @@ A request whose adapter is not in the batch waits until the running tenant's req
 | 3 slots, rank 64 | 91.5% | 83.3% | 1.44 s | 1,081 |
 | 3 slots, rank 16 | 98.9% | 100% | 1.10 s | 1,414 |
 
-Synthetic: course simulator, 8 users, 300 requests. The heritage-week adapter, retrained at rank 16, passed its organiser's evaluation.
+Only the heritage week's adapter has rank 64; the other two have 16.
+
+Retrained at rank 16, it passed its organiser's evaluation.
 
 #### [day2#adapter-step-cost] Each distinct adapter in a step adds a small product per projection
 
 *What a mixed batch costs*
 
-- The base multiply runs once per batch; each request adds x·A·B with its own adapter.
-- Punica: one kernel for mixed adapters, about 2 ms more per token.
-- S-LoRA: adapters paged from host memory, up to 4 times naive throughput.
+- The base multiply runs once per batch; each request adds its own x·A·B.
+- Research systems keep this cheap: Punica runs mixed adapters in one kernel, about 2 ms more per token; S-LoRA pages adapters in from host memory.
+- In the simulator: 0.8 ms per step with any adapter, 0.6 ms per distinct one, plus the adapter's bytes.
 
-> **Simulator (synthetic):** 0.8 ms per step with any adapter, 0.6 ms per distinct adapter, plus the adapter's bytes.
+#### [day2#adapter-in-hash] Two tenants' prompts start with the same words. Do they share cache blocks?
 
-#### [day2#adapter-in-hash] The adapter is part of every block's hash, so tenants never share a block
+*Isolation between tenants*
 
-*Lab 2.3 · task 4*
+> **Recap.** A prefix cache reuses the blocks of prompts that start alike, found by a hash of their tokens. A cache salt, added to the hash, keeps reuse inside one tenant.
 
 - **8,880** blocks reused across tenants, no adapters, no salt
 - **0** across tenants, adapters, no salt
-- **pass** isolation test on every request
 
-vLLM adds the adapter's identity, like a cache salt, to the extra keys of each block's hash.
+The adapter's identity is part of every block's hash, as a salt is. The isolation test passes on every request.
 
-#### [day2#shorter-not-cheaper] Adapters remove 500 prompt tokens, and prefill hardly changes
+#### [day2#shorter-not-cheaper] The adapters remove 500 prompt tokens. How much prefill do they save?
 
-*Lab 2.3 · task 4*
+*The rules leave the prompt*
 
 | Setting | Prompt tokens | Computed after reuse |
 | --- | --- | --- |
 | Rules in the prompt | 2,032 | 834 |
 | Rules in the adapters | 1,530 | 839 |
 
-The tenant rules were already reused from the prefix cache: adapters buy behaviour per tenant on one card, not prefill time.
+None: the prefix cache already reused the rules. Adapters buy behaviour per tenant on one card, not prefill time.
 
-#### [day2#adapters-or-merged] One card with three adapters costs a third of three merged models
+#### [day2#adapters-or-merged] One card with adapters, or three merged models?
 
-*Lab 2.3 · task 5*
+*The decision*
 
-- **One base, three adapters: 4.10 SAR per hour.** Rank-16 slots, three per batch. Revisit for a fourth tenant or a larger rank.
-- **Three merged models: 12.30 SAR per hour.** No adapter cost per step; a failure stops one tenant only.
+Merged: the adapter is added into its own full copy of the model. An L4 costs 4.10 SAR per hour with its share of the node (fictional).
 
-Fictional leases: 3.20 SAR per L4 hour plus 0.90 for the node's share (data/prices.json).
+- **One base, three adapters.** 4.10 SAR per hour Revisit for a fourth tenant or a larger rank.
+- **Three merged models.** 12.30 SAR per hour No adapter cost per step; a failure stops one tenant only.
 
 #### [day2#checkpoint-3] A fourth tenant arrives
 
@@ -443,20 +445,21 @@ Course map: Day 2 of 4, session 4 of 4
 {"action":"change_booking","booking":"B-20417","to_day":"2027-03-12","seats":2}
 ```
 
-- The booking system reads the object as it is: an answer that does not parse is a change the visitor must ask for again.
+- The booking system reads the object as it is: if it does not parse, the visitor must ask again.
 - With the format asked for in the prompt only, **8.2%** of actions failed to parse or were cut.
 
-#### [day2#grammar-to-mask] A grammar becomes a mask over 151,936 tokens before every token
+#### [day2#grammar-to-mask] A grammar, the rules of valid text, becomes a mask: which of 151,936 tokens may come next
 
-*Recap from AE-202 and AE-203: constrained decoding*
+*From a schema to the next token*
 
-1. **Schema** JSON schema of the action
-2. **Compile** a grammar, once per schema
-3. **Mask** valid next tokens, every step
-4. **Sample** only among valid tokens
+1. **Schema** the fields of the action
+2. **Compile** into a grammar
+3. **Mask** the valid next tokens
+4. **Sample** only among those
 
-- Outlines indexes the grammar's states over the vocabulary ahead of time.
-- XGrammar precomputes the tokens whose validity does not depend on the stack and checks only the rest at run time.
+This is constrained decoding: the model cannot write an invalid token.
+
+Two costs on the processor: a compile before the first token, and a mask at every step.
 
 #### [day2#structured-request] The schema travels with the request; the engine picks the grammar backend
 
@@ -468,65 +471,67 @@ client.chat.completions.create(
     extra_body={"structured_outputs": {"json": BOOKING_ACTION_SCHEMA}})
 ```
 
-- vLLM accepts a choice list, a regular expression, a JSON schema or a grammar; backends include XGrammar and guidance.
-- The same request with the OpenAI-compatible `response_format` and a `json_schema` works too.
+- vLLM accepts a choice list, a regular expression, a JSON schema or a grammar.
+- The backend, such as XGrammar or guidance, compiles it and builds the masks.
 
-#### [day2#serial-mask] A mask walked on the critical path adds a third to every step
+#### [day2#serial-mask] The step waits for the mask. What does each token now cost?
 
-*Lab 2.4 · task 2*
+*Where the mask runs*
 
 | Setting | TPOT p50 | Attainment | Actions valid |
 | --- | --- | --- | --- |
 | Format in the prompt only | 98 ms | 93.5% | 91.8% |
-| Grammar, mask walked after each step | 131 ms | 82.9% | 98.5% |
+| Grammar, mask built after each step | 131 ms | 82.9% | 98.5% |
 
-12 ms of processor time per constrained sequence per step (synthetic); about 2.7 constrained sequences per step at a cap of 8.
+A mask takes 12 ms of processor time; about 2.7 sequences in a step need one.
 
-#### [day2#overlap-or-precompute] Overlap hides the mask while it is shorter than the step; precomputing removes it
+The mask is on the critical path: every request in the batch waits for it.
 
-*Lab 2.4 · task 3*
+#### [day2#overlap-or-precompute] Can the engine keep the mask and lose the wait?
+
+*Off the critical path*
 
 | Mask | TPOT p50 | Attainment |
 | --- | --- | --- |
-| Walked, after the step | 131 ms | 82.9% |
-| Walked, during the step | 98 ms | 93.5% |
-| Precomputed index, during the step | 98 ms | 93.5% |
+| Built after the step | 131 ms | 82.9% |
+| Built during the step (overlap) | 98 ms | 93.5% |
+| Worked out ahead of time, read during the step | 98 ms | 93.5% |
 
-> **The limit:** a 95 ms step hides at most 7 walked masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.
+> **The limit.** A 95 ms step hides at most 7 masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.
 
-#### [day2#compile-queue] A schema built per request compiles every time, and actions queue for the compiler
+#### [day2#compile-queue] The schema lists each visitor's own booking numbers. What does that cost?
 
-*Lab 2.4 · task 4*
+*The other cost*
 
 - **150** grammars compiled, against 3 with one schema per tenant
 - **5.0 s** time to first token of actions, p90
 - **57.9%** attainment, from 93.5%
 
-The integration listed each visitor's booking numbers in an `enum`, so no two schemas matched and the grammar cache never hit.
+No two schemas match, so no compiled grammar is reused and actions queue for the compiler.
 
-#### [day2#format-tokens] Indented JSON spends a third more tokens and is cut at the answer cap
+#### [day2#format-tokens] The same action, compact or indented: does the engine care?
 
-*Lab 2.4 · task 5*
+*The output style*
 
 | Output style | Tokens per action | Actions valid |
 | --- | --- | --- |
 | Compact | 47 | 98.5% |
 | Indented | 62 | 37.8% |
 
-Answer cap of 64 tokens. A grammar decides which tokens come next, not how many the request allows.
+Answer cap: 64 tokens.
+
+A grammar decides which tokens come next, not how many the request allows.
 
 #### [day2#good-actions] Count good actions: parsed, complete and on time
 
-*Lab 2.4 · the settings*
+*The measure for actions*
 
-| Setting | Good actions | Attainment |
+| Setting | Attainment | Good actions |
 | --- | --- | --- |
-| Format in the prompt only | 88.1% | 93.5% |
-| Grammar, mask after the step | 78.4% | 82.9% |
-| Schema per request | 37.0% | 57.9% |
-| Precomputed mask in overlap, schema per tenant, compact | 94.0% | 93.5% |
-
-Synthetic: the course simulator, 8 users, 240 requests on a rescheduled evening.
+| Format in the prompt only | 93.5% | 88.1% |
+| Grammar, mask after the step | 82.9% | 78.4% |
+| Schema per request | 57.9% | 37.0% |
+| Precomputed mask, schema per tenant, compact | 93.5% | 94.0% |
 
 #### [day2#checkpoint-4] Faster after the grammar, but not every action
 
@@ -560,12 +565,12 @@ On a rescheduled evening, measure invalid JSON actions without a grammar, then p
 
 - **Gauges before settings.** Queueing and preemption look alike in latency and need opposite fixes.
 - **Short steps.** Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.
-- **Slots and masks.** Three rank-16 adapter slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.
+- **Slots and masks.** Three rank-16 slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.
 
-#### [day2#tomorrow-precision-and-models] Tomorrow: fewer bits, a draft model and the card itself, each against a quality floor
+#### [day2#tomorrow-precision-and-models] Tomorrow: fewer bits per number, guessed tokens, and the choice of card
 
 *Next*
 
 - Keep the three diagnoses and the isolation test: the capstone report starts from them.
 - Read the abstract of AWQ or LLM.int8() (in the sources).
-- Compare the L40S and the L4 in data/accelerators.json: memory, bandwidth and operations per second.
+- Compare the L40S and the L4 in `data/accelerators.json`: memory, bandwidth, operations per second.

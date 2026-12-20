@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T13:00:14Z",
-    "version": "2027.3.0",
-    "commit": "8b90ea0"
+    "at": "2026-12-20T01:19:37Z",
+    "version": "2027.4.0",
+    "commit": "93fb9cf"
   },
   "lang": "en",
   "dir": "ltr",
@@ -20,71 +20,89 @@
     },
     {
       "deck": "day1",
-      "id": "four-days-one-service",
+      "id": "agenda",
       "n": 2,
       "session": 0,
+      "title": "Model the cost first",
+      "text": "Today Model the cost first Session 1 · Prefill and decode are different problems What one token costs, in operations and in bytes, and how long that takes. Session 2 · Key-value cache arithmetic How much memory each conversation holds, and how many fit on one card. Session 3 · Goodput against an objective Requests per second that meet the whole latency objective, measured from a stream. Session 4 · Curves, not single numbers A capacity is a point on a curve with an error bar, not a number from one run.",
+      "href": "../slides/day1.html#agenda"
+    },
+    {
+      "deck": "day1",
+      "id": "course-map",
+      "n": 3,
+      "session": 0,
+      "title": "The course at a glance",
+      "text": "Inference Performance and Cost Engineering The course at a glance Day 1 You are here Model the cost first Prefill and decode are different problems Lab 1.1 Key-value cache arithmetic Lab 1.2 Goodput against an objective Lab 1.3 Curves, not single numbers Lab 1.4 Day 2 Scheduling, adapters and constrained decoding in the engine Continuous batching and admission Lab 2.1 Long prompts slow short ones Lab 2.2 Many adapters on one base model Lab 2.3 Structured output in the decoder Lab 2.4 Day 3 Cheaper tokens, same quality Quantised weights in the engine Lab 3.1 Cache precision buys concurrency Lab 3.2 Speculative decoding Lab 3.3 Choosing the accelerator for the workload Lab 3.4 Day 4 Across replicas and cards Disaggregated prefill and decode Lab 4.1 Routing across replicas Lab 4.2 Queueing, answer length and the tail Lab 4.3 One model on two cards Lab 4.4 Capstone Project presentations",
+      "href": "../slides/day1.html#course-map"
+    },
+    {
+      "deck": "day1",
+      "id": "four-days-one-service",
+      "n": 4,
+      "session": 0,
       "title": "Four days on one service: predict, measure, fix, then design",
-      "text": "The course in one slide Four days on one service: predict, measure, fix, then design Day 1 · Model the cost Prefill, decode, cache arithmetic, goodput curves. Day 2 · Inside the engine Three seeded faults, batching, chunking, adapters, constrained decoding. Day 3 · Cheaper tokens Precision and its kernels, speculation, the card, each re-evaluated. Day 4 · Several cards Disaggregation, routing, the waiting queue, one model on two cards. The capstone tunes the deployment you measure today until it meets its objectives at the lowest cost you can defend.",
+      "text": "The course in one slide Four days on one service: predict, measure, fix, then design Day 1 · The cost model Predict speed and memory on paper, then measure them. Day 2 · Inside the engine Repair three broken deployments, then price two new features. Day 3 · Cheaper answers Fewer bits, guessed words, the choice of card, with quality scored each time. Day 4 · Several cards Divide the work, route it, order the queue. The capstone tunes the deployment you measure today.",
       "href": "../slides/day1.html#four-days-one-service"
     },
     {
       "deck": "day1",
+      "id": "course-assumes",
+      "n": 5,
+      "session": 0,
+      "title": "Five ideas this course assumes",
+      "text": "Before we start Five ideas this course assumes A token is a piece of text that the model reads or writes as one unit. A model's weights are the learned numbers it multiplies by. Its precision is the number of bits that store each one. An accelerator is the chip that runs the model, such as a GPU, with its own memory. An inference engine, such as vLLM, runs the model on many requests in steps. The requests in one step are the batch. The 90th percentile (p90) of a wait: nine requests in ten wait no longer. Likewise p50 and p99.",
+      "href": "../slides/day1.html#course-assumes"
+    },
+    {
+      "deck": "day1",
       "id": "case-visitor-assistant",
-      "n": 3,
+      "n": 6,
       "session": 0,
       "title": "The visitor assistant is too slow at the evening peak and too costly",
-      "text": "The case study The visitor assistant is too slow at the evening peak and too costly A national events authority (fictional; the case organisation) runs a bilingual visitor assistant. Three tenants share it: an arts festival, a concert series, a heritage week. One leased L4 accelerator serves Qwen3-8B in 16 bits. 40,000 synthetic requests a day; 7,656 in the busiest hour; 55% Arabic; 18% ask about long event terms. The complaint Visitors wait, answers crawl, and the lease is the largest line of the digital services budget. The head of visitor digital services wants the objective met at a cost she can defend.",
+      "text": "The case study The visitor assistant is too slow at the evening peak and too costly A national events authority (fictional; the case organisation) answers visitors in Arabic and English with an assistant. Three organisers, its tenants, share it: an arts festival, a concert series, a heritage week. One leased L4 accelerator serves Qwen3-8B in 16 bits. 40,000 synthetic requests a day; 7,656 in the busiest hour; 55% Arabic; 18% ask about long event terms. The complaint Visitors wait, answers crawl and the lease is expensive. The head of visitor digital services wants the objective met at a cost she can defend.",
       "href": "../slides/day1.html#case-visitor-assistant"
     },
     {
       "deck": "day1",
       "id": "people-of-the-case",
-      "n": 4,
+      "n": 7,
       "session": 0,
       "title": "Five roles own a piece of the decision",
-      "text": "Who you work with Five roles own a piece of the decision Role Owns Head of visitor digital services the service objective and the budget Platform engineer the accelerator node and the engine settings Evaluation lead the Arabic and English evaluation sets and their floors Data protection officer what may be cached and shared between tenants Finance analyst the node lease and the hosted-API quote You are the inference engineer asked to fix it.",
+      "text": "Who you work with Five roles own a piece of the decision Role Owns Head of visitor digital services the service objective and the budget Platform engineer the accelerator node and the engine settings Evaluation lead the Arabic and English evaluation sets and their pass marks Data protection officer what may be kept and shared between tenants Finance analyst the node lease and the hosted-API quote You are the inference engineer asked to fix it.",
       "href": "../slides/day1.html#people-of-the-case"
     },
     {
       "deck": "day1",
       "id": "objective-of-the-service",
-      "n": 5,
+      "n": 8,
       "session": 0,
       "title": "The objective is per request, and it has three clocks",
-      "text": "What \"fixed\" means The objective is per request, and it has three clocks 2.0 s time to first token, at most 150 ms time per output token, at most 1.0 s longest pause between two tokens, at most 90% of peak requests meet all three Today's question. How far is the deployment from that, and can we say so before we measure?",
+      "text": "What \"fixed\" means The objective is per request, and it has three clocks 2.0 s time to first token (TTFT), at most 150 ms time per output token (TPOT), at most 1.0 s longest pause between two tokens, the stall, at most 90% of peak requests meet all three Today's question. How far is the deployment from that, and can we say so before we measure?",
       "href": "../slides/day1.html#objective-of-the-service"
     },
     {
       "deck": "day1",
       "id": "setup-check",
-      "n": 6,
+      "n": 9,
       "session": 0,
       "title": "A laptop processor or a Colab runtime is enough",
-      "text": "Before the first lab A laptop processor or a Colab runtime is enough Clone the course repository and open labs/. Install uv, then uv sync in labs/. Or open any lab in Colab from the course page: the first cell clones the repository. No model is downloaded to your laptop, and no key is needed today. uv sync uv run prepare_data.py # optional: same bytes uv run jupyter lab",
+      "text": "Before the first lab A laptop processor or a Colab runtime is enough Clone the repository, install uv, then run uv sync in labs/. Or open any lab in Colab from the course page. No model is downloaded, and no key is needed. uv sync uv run prepare_data.py # optional: same bytes uv run jupyter lab",
       "href": "../slides/day1.html#setup-check"
     },
     {
       "deck": "day1",
       "id": "how-the-labs-run",
-      "n": 7,
+      "n": 10,
       "session": 0,
       "title": "The labs run a simulator of the engine; a notebook GPU can run the real one",
-      "text": "Two tiers The labs run a simulator of the engine; a notebook GPU can run the real one Simulator tier (default) A course simulator of a serving engine: continuous batching, a paged cache with prefix hashing, chunked prefill, preemption. Calibrated from the real model card and spec sheet. Every supplied run comes from it and is marked synthetic. Engine tier (optional) On a free notebook GPU, an OpenAI-compatible engine with a small open-weight model. The same load generator measures it. The model is downloaded into the notebook runtime, never to a laptop.",
+      "text": "Two tiers The labs run a simulator of the engine; a notebook GPU can run the real one Simulator (default) A model of an inference engine, calibrated from the real model card and spec sheet. Its runs are marked synthetic. Real engine (optional) A small open-weight model on a free notebook GPU, under the same load generator. Nothing is downloaded to a laptop.",
       "href": "../slides/day1.html#how-the-labs-run"
     },
     {
       "deck": "day1",
-      "id": "agenda",
-      "n": 8,
-      "session": 0,
-      "title": "Model the cost first",
-      "text": "Today Model the cost first Session 1 · Prefill and decode are different problems Why a prompt is processed at the speed of arithmetic and an answer at the speed of memory. Session 2 · Key-value cache arithmetic The cache, not the weights, decides how many visitors are served at once. Session 3 · Goodput against an objective Requests per second that meet the whole latency objective, measured from a stream. Session 4 · Curves, not single numbers A capacity is a point on a curve with an error bar, not a number from one run.",
-      "href": "../slides/day1.html#agenda"
-    },
-    {
-      "deck": "day1",
       "id": "s1",
-      "n": 9,
+      "n": 11,
       "session": 1,
       "title": "Prefill and decode are different problems",
       "text": "Session 1 Prefill and decode are different problems Compute the operations and bytes of one token for a model card Place prefill and decode on the roofline of an accelerator Predict time to first token and time per output token from first principles 01 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
@@ -93,61 +111,61 @@
     {
       "deck": "day1",
       "id": "two-phases",
-      "n": 10,
+      "n": 12,
       "session": 1,
-      "title": "The prompt is read in one pass; the answer is written one token at a time",
-      "text": "One request, two phases The prompt is read in one pass; the answer is written one token at a time 1 · Prompt 2,000 tokens arrive → 2 · Prefill all 2,000 in one pass → 3 · First token the visitor sees a reply start → 4 · Decode one pass per token Two phases, two bottlenecks. Prefill does a lot of work per byte read; decode does almost none.",
+      "title": "What happens between a question and the last word of its answer?",
+      "text": "One request, from start to end What happens between a question and the last word of its answer? 1 · Prompt 2,000 tokens arrive → 2 · Prefill all 2,000 read in one pass → 3 · First token the reply starts → 4 · Decode one pass for every further token Two phases, two clocks. Prefill sets the time to first token; decode sets the time per output token.",
       "href": "../slides/day1.html#two-phases"
     },
     {
       "deck": "day1",
       "id": "two-operations-per-weight",
-      "n": 11,
+      "n": 13,
       "session": 1,
-      "title": "A token costs about two operations per weight, and a read of every weight",
-      "text": "Lab 1.1 · task 2 A token costs about two operations per weight, and a read of every weight Model Operations per token Bytes read per step (16-bit) Operations per byte Qwen3-8B (base) 15.14 G 16.40 GB 0.92 Qwen3-1.7B (smaller model) 3.42 G 3.40 GB 1.01 Operations: 2 × (non-embedding parameters + the output head, hidden size × vocabulary). Bytes: every parameter, 2 bytes each.",
+      "title": "What does the model do to produce one token?",
+      "text": "The bill of one token What does the model do to produce one token? Model Operations per token Bytes read per step (16-bit) Operations per byte Qwen3-8B (base) 15.14 G 16.40 GB 0.92 Qwen3-1.7B (smaller model) 3.42 G 3.40 GB 1.01 Operations: a multiply and an add per weight, without the embedding, with the output head (hidden size × vocabulary). Bytes: every weight, 2 bytes each.",
       "href": "../slides/day1.html#two-operations-per-weight"
     },
     {
       "deck": "day1",
       "id": "roofline-for-serving",
-      "n": 12,
+      "n": 14,
       "session": 1,
-      "title": "Below the ridge a step waits on memory; above it, on arithmetic",
-      "text": "The roofline Below the ridge a step waits on memory; above it, on arithmetic Intensity = operations ÷ bytes moved. Ridge point = reachable operations per second ÷ reachable bytes per second. On the L4: 121 dense BF16 TFLOPS at 45%, 300 GB/s at 80%: 227 operations per byte. The sheet prints 242 TFLOPS with sparsity; dense is half. Recap from AE-206 The roofline of a layer and the efficiencies of an accelerator are in AE-206, Day 1. Here we apply it to the two phases of a language model.",
+      "title": "What sets how long a step takes?",
+      "text": "Two limits on every step What sets how long a step takes? A step computes and reads at the same time: the slower sets its time. This model is the roofline. Arithmetic intensity = operations ÷ bytes moved. The ridge point is the intensity that keeps both busy. On the L4: 121 TFLOPS (trillion operations a second) at 45% over 300 GB/s at 80%, 227 operations per byte. Below the ridge a step is memory-bound; above it, compute-bound. What goes wrong. The sheet prints 242 TFLOPS with sparsity; a dense model gets half.",
       "href": "../slides/day1.html#roofline-for-serving"
     },
     {
       "deck": "day1",
       "id": "prefill-is-compute-bound",
-      "n": 13,
+      "n": 15,
       "session": 1,
-      "title": "A 2,000-token prefill is bound by arithmetic, eight times over",
-      "text": "Lab 1.1 · task 3 A 2,000-token prefill is bound by arithmetic, eight times over Compute time 0.578 s Weight reads 0.068 s 2,000 tokens share one read of the weights. The prompt's length sets the time to first token.",
+      "title": "2,000 tokens in one pass: is the time arithmetic or reading?",
+      "text": "Reading a prompt 2,000 tokens in one pass: is the time arithmetic or reading? Compute time 0.578 s Weight reads 0.068 s Compute-bound, eight times over: 2,000 tokens share one read of the weights. The prompt's length sets the time to first token.",
       "href": "../slides/day1.html#prefill-is-compute-bound"
     },
     {
       "deck": "day1",
       "id": "decode-is-memory-bound",
-      "n": 14,
+      "n": 16,
       "session": 1,
-      "title": "Decoding one token does 0.92 operations per byte: it waits on memory",
-      "text": "Lab 1.1 · task 4 Decoding one token does 0.92 operations per byte: it waits on memory 0.92 operations per byte at batch 1 246 sequences decoded together to reach the ridge Batching is free until the ridge. Each extra sequence in a decode step reuses the same weight read.",
+      "title": "One answer alone on the card, one token per step. What does each step wait for?",
+      "text": "Writing an answer One answer alone on the card, one token per step. What does each step wait for? 0.92 operations per byte for one answer Far below the ridge of 227: it waits for memory. 246 answers (sequences) decoded in one step to reach the ridge Batching is free until the ridge. Each extra sequence in a decode step reuses the same read of the weights.",
       "href": "../slides/day1.html#decode-is-memory-bound"
     },
     {
       "deck": "day1",
       "id": "predict-then-measure",
-      "n": 15,
+      "n": 17,
       "session": 1,
-      "title": "The hand prediction lands within 10% of the single-request run",
-      "text": "Lab 1.1 · task 5 The hand prediction lands within 10% of the single-request run Predicted Simulated run Time to first token, 2,000-token prompt 0.578 s 0.599 s Time per output token 68.3 ms 73.6 ms The gap is the step overhead and the cache reads, which grow with the context.",
+      "title": "How close does arithmetic on paper come to a run?",
+      "text": "The prediction, tested How close does arithmetic on paper come to a run? One request alone Predicted Simulated run Time to first token, 2,000-token prompt 0.578 s 0.599 s Time per output token 68.3 ms 73.6 ms Within 10%. The gap is a fixed overhead in each step, and reading the conversation so far.",
       "href": "../slides/day1.html#predict-then-measure"
     },
     {
       "deck": "day1",
       "id": "checkpoint-1",
-      "n": 16,
+      "n": 18,
       "session": 1,
       "title": "Where does the time go?",
       "text": "Checkpoint Where does the time go? The visitor assistant decodes one visitor's answer alone on the L4 at about 74 ms a token. The platform engineer proposes a card with twice the TFLOPS and the same memory bandwidth. What happens to the time per token? It halves, to about 37 ms It barely changes: decode waits on reading the weights It rises, because prefill takes more of each step It falls only if the card has more memory",
@@ -156,7 +174,7 @@
     {
       "deck": "day1",
       "id": "lab-1-1",
-      "n": 17,
+      "n": 19,
       "session": 1,
       "title": "Operations and bytes per token",
       "text": "Lab 1.1 · 25 min Operations and bytes per token By hand, without AI: operations and bytes per token for two models on the L4, which resource bounds each phase, and a prediction checked against a single-request run. Open in Colab Read the model card and the spec sheet into numbers 4 min Operations and bytes per decoded token for two models 6 min Compute time and memory time of a 2,000-token prefill 6 min Arithmetic intensity against the ridge point 5 min Predict TTFT and TPOT and compare with a single-request run 4 min ✱ Stretch: Repeat the sizing for the T4 of a free notebook GPU",
@@ -165,7 +183,7 @@
     {
       "deck": "day1",
       "id": "s2",
-      "n": 18,
+      "n": 20,
       "session": 2,
       "title": "Key-value cache arithmetic",
       "text": "Session 2 Key-value cache arithmetic Compute key-value cache bytes per token from a model card Predict the concurrency limit at a given context length Explain the gap between a prediction and the engine's block count 02 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
@@ -174,70 +192,70 @@
     {
       "deck": "day1",
       "id": "keys-and-values",
-      "n": 19,
+      "n": 21,
       "session": 2,
-      "title": "Every token leaves a key and a value in every layer",
-      "text": "The cache Every token leaves a key and a value in every layer kv_per_token = 2 * layers * kv_heads * head_dim * bytes # = 2 * 36 * 8 * 128 * 2 # = 147,456 bytes = 144 KiB per token A 2,000-token conversation holds 0.29 GB of cache while it is served.",
+      "title": "To write the next token, the model looks back at every earlier one",
+      "text": "Memory per conversation To write the next token, the model looks back at every earlier one Recomputing them each time would be slow, so the engine keeps two vectors per token in every layer, a key and a value: the key-value cache. kv_per_token = 2 * layers * kv_heads * head_dim * bytes # = 2 * 36 * 8 * 128 * 2 # = 147,456 bytes = 144 KiB per token A 2,000-token conversation holds 0.29 GB of cache while it is served.",
       "href": "../slides/day1.html#keys-and-values"
     },
     {
       "deck": "day1",
       "id": "grouped-query-attention",
-      "n": 20,
+      "n": 22,
       "session": 2,
-      "title": "Grouped-query attention cut the cache by four",
-      "text": "Read the model card Grouped-query attention cut the cache by four 32 query heads Used during the step, never stored. 8 key-value heads Stored for every token: the cache is a quarter of what 32 heads would need. What goes wrong. Sizing with num_attention_heads overestimates the cache four times and underestimates concurrency four times.",
+      "title": "In grouped-query attention, several query heads share one key-value head",
+      "text": "Reading the model card In grouped-query attention, several query heads share one key-value head 32 query heads They ask what to look for, during the step. 8 key-value heads They hold what can be found, for every token. Only the 8 key-value heads are stored, so the cache is a quarter of what 32 would need. What goes wrong. Sizing with num_attention_heads makes the cache four times too large.",
       "href": "../slides/day1.html#grouped-query-attention"
     },
     {
       "deck": "day1",
       "id": "memory-left-for-cache",
-      "n": 21,
+      "n": 23,
       "session": 2,
-      "title": "After the weights, 3.6 GB of the 24 are left for conversations",
-      "text": "Lab 1.2 · task 2 After the weights, 3.6 GB of the 24 are left for conversations Card 24.0 GB Engine may use (90%) 21.6 GB Weights, 16-bit 16.4 GB Reserve 1.6 GB Cache 3.6 GB",
+      "title": "A 24 GB card, 16.4 GB of weights. How much is left for conversations?",
+      "text": "Where the memory goes A 24 GB card, 16.4 GB of weights. How much is left for conversations? Card 24.0 GB Engine may use (90%) 21.6 GB Weights, 16-bit 16.4 GB Reserve 1.6 GB Cache 3.6 GB",
       "href": "../slides/day1.html#memory-left-for-cache"
     },
     {
       "deck": "day1",
       "id": "pages-not-slabs",
-      "n": 22,
+      "n": 24,
       "session": 2,
       "title": "The engine hands out the cache in blocks of 16 tokens",
-      "text": "Paged cache The engine hands out the cache in blocks of 16 tokens A conversation takes blocks as it grows, not a slab sized for the longest possible answer. The assistant's engine reports 1,525 blocks = 24,400 tokens at start. Blocks can be shared between requests with the same beginning: Day 2's prefix cache. When no block is free, a running sequence is preempted and recomputed later.",
+      "text": "The cache in pieces The engine hands out the cache in blocks of 16 tokens A conversation takes blocks as it grows, not a slab for the longest possible answer. The assistant's engine reports 1,525 blocks = 24,400 tokens at start. Requests that start with the same text can share blocks (Day 2). When no block is free, a running sequence is preempted: it loses its blocks and is recomputed later.",
       "href": "../slides/day1.html#pages-not-slabs"
     },
     {
       "deck": "day1",
       "id": "three-limits",
-      "n": 23,
+      "n": 25,
       "session": 2,
-      "title": "Three context lengths, three limits, all within the 25% band",
-      "text": "Lab 1.2 · tasks 3 to 5 Three context lengths, three limits, all within the 25% band Tokens per conversation Predicted Engine held at most Preemptions 2,000 12.2 14 14 4,000 6.1 7 13 8,000 3.0 3 0 The engine admits at the prompt's length, briefly holds one more, then preempts as answers grow.",
+      "title": "Does the prediction hold at three context lengths?",
+      "text": "Prediction and engine Does the prediction hold at three context lengths? Tokens per conversation Predicted to fit Engine held at most Preemptions 2,000 12.2 14 14 4,000 6.1 7 13 8,000 3.0 3 0 All within 25%. The engine lets a conversation in at its prompt's length, then preempts as answers grow.",
       "href": "../slides/day1.html#three-limits"
     },
     {
       "deck": "day1",
       "id": "answers-grow-the-cache",
-      "n": 24,
+      "n": 26,
       "session": 2,
-      "title": "A full cache preempts during decoding, not only at admission",
-      "text": "Preemption A full cache preempts during decoding, not only at admission Every answer token needs room; at 16 tokens a block, a sequence asks for a new block every 16 tokens. No free block: the engine frees the newest sequence and recomputes it later. The visitor sees it as a sudden stall, and the work is done twice. Seeded fault 2 Tomorrow you meet a deployment that preempts all evening. This slide is how you will recognise it.",
+      "title": "The cache is full and an answer needs one more block. Who gives way?",
+      "text": "When the cache fills The cache is full and an answer needs one more block. Who gives way? Every 16 tokens, each growing answer asks for a new block. None free: the engine takes the blocks of the newest sequence and recomputes it later. The visitor sees a sudden stall, and the work is done twice. Tomorrow you meet a deployment that does this all evening.",
       "href": "../slides/day1.html#answers-grow-the-cache"
     },
     {
       "deck": "day1",
       "id": "eight-bit-weights-teaser",
-      "n": 25,
+      "n": 27,
       "session": 2,
-      "title": "With 8-bit weights the cache more than triples",
-      "text": "Lab 1.2 · stretch With 8-bit weights the cache more than triples 24,400 tokens of cache, 16-bit weights 80,016 tokens of cache, 8-bit weights Halving the weights frees 8.2 GB, all of it for conversations. Whether quality holds is Day 3's question.",
+      "title": "What if each weight took 8 bits instead of 16?",
+      "text": "A look ahead What if each weight took 8 bits instead of 16? 24,400 tokens of cache, 16-bit weights 80,016 tokens of cache, 8-bit weights More than three times as many: half the weights is 8.2 GB, all of it for conversations. Whether quality holds is Day 3's question.",
       "href": "../slides/day1.html#eight-bit-weights-teaser"
     },
     {
       "deck": "day1",
       "id": "checkpoint-2",
-      "n": 26,
+      "n": 28,
       "session": 2,
       "title": "How many fit?",
       "text": "Checkpoint How many fit? Another team serves a model with 32 layers, 32 query heads and 8 key-value heads of size 128, with a 16-bit cache, and has 4.2 GB left for the cache. About how many 4,000-token conversations fit at once? About 16 About 2 About 4 About 8",
@@ -246,7 +264,7 @@
     {
       "deck": "day1",
       "id": "lab-1-2",
-      "n": 27,
+      "n": 29,
       "session": 2,
       "title": "Concurrency limit at three context lengths",
       "text": "Lab 1.2 · 25 min Concurrency limit at three context lengths Predict how many sequences fit in the cache at 2,000, 4,000 and 8,000 tokens, then check against the engine's block count and a saturation run. Open in Colab Cache bytes per token for the base model 4 min Memory left for the cache after weights and reserve 5 min Predict the concurrency limit at three context lengths 5 min Read the engine's blocks and run it to saturation 6 min Compare, explain the gap, check the 25% band 5 min ✱ Stretch: Predict the limit again with 8-bit weights",
@@ -255,7 +273,7 @@
     {
       "deck": "day1",
       "id": "s3",
-      "n": 28,
+      "n": 30,
       "session": 3,
       "title": "Goodput against an objective",
       "text": "Session 3 Goodput against an objective Measure time to first token and time per output token from a streamed response Compute goodput against two per-request objectives Break a request's time into queue, prefill and decode 03 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
@@ -264,61 +282,61 @@
     {
       "deck": "day1",
       "id": "three-clocks",
-      "n": 29,
+      "n": 31,
       "session": 3,
       "title": "Four clocks per request, and the objective uses three of them",
-      "text": "What a visitor feels Four clocks per request, and the objective uses three of them TTFT From sending to the first token: any upload, then queue plus prefill. TPOT Per token after the first: the reading pace. Longest stall The largest gap between two tokens: the freeze. End to end The whole answer; not in the objective.",
+      "text": "What a visitor feels Four clocks per request, and the objective uses three of them TTFT Any upload, then queue, then prefill. TPOT Per token after the first: the reading pace. Longest stall The largest single gap: the freeze that an average hides. End to end The whole answer. Long answers rightly take longer.",
       "href": "../slides/day1.html#three-clocks"
     },
     {
       "deck": "day1",
       "id": "goodput-defined",
-      "n": 30,
+      "n": 32,
       "session": 3,
       "title": "Goodput counts only the requests that met the whole objective",
-      "text": "The measure of this course Goodput counts only the requests that met the whole objective met = (df.ttft_s <= 2.0) & (df.tpot_s <= 0.150) & (df.stall_s <= 1.0) goodput = met.sum() / (df.end.max() - df.start.min()) attainment = met.mean() Throughput counts every finished request. Goodput counts the visitors who were served well.",
+      "text": "The measure of this course Goodput counts only the requests that met the whole objective met = (df.ttft_s <= 2.0) & (df.tpot_s <= 0.150) & (df.stall_s <= 1.0) goodput = met.sum() / (df.end.max() - df.start.min()) attainment = met.mean() Throughput: every finished request, per second. Goodput: those that met all three limits, per second. Attainment: the share that met them.",
       "href": "../slides/day1.html#goodput-defined"
     },
     {
       "deck": "day1",
       "id": "measure-from-the-stream",
-      "n": 31,
+      "n": 33,
       "session": 3,
       "title": "A client measures from the stream it receives",
-      "text": "Lab 1.3 · tasks 1 and 2 A client measures from the stream it receives data: {\"choices\": [{\"index\": 0, \"text\": \"tok \"}]} data: {\"choices\": [{\"index\": 0, \"text\": \"tok \"}]} data: [DONE] ttft = (times[0] - t0) / scale tpot = (times[-1] - times[0]) / (len(times) - 1) / scale",
+      "text": "On the client's side A client measures from the stream it receives data: {\"choices\": [{\"index\": 0, \"text\": \"tok \"}]} data: {\"choices\": [{\"index\": 0, \"text\": \"tok \"}]} data: [DONE] ttft = (times[0] - t0) / scale tpot = (times[-1] - times[0]) / (len(times) - 1) / scale",
       "href": "../slides/day1.html#measure-from-the-stream"
     },
     {
       "deck": "day1",
       "id": "closed-loop-users",
-      "n": 32,
+      "n": 34,
       "session": 3,
       "title": "Concurrency is the number of visitors waiting for an answer at once",
-      "text": "Load Concurrency is the number of visitors waiting for an answer at once Closed loop : each user sends the next request when the last answer ends, so the load is a number of users, not a rate. Easy to control and repeat, which is why curves are drawn over it. Kinder than reality: when the engine slows, the users slow too.",
+      "text": "Load Concurrency is the number of visitors waiting for an answer at once In a closed loop each test user sends the next request when the last answer ends. The load is a number of users, not a rate: easy to control and repeat. Kinder than reality: when the engine slows, the users slow too.",
       "href": "../slides/day1.html#closed-loop-users"
     },
     {
       "deck": "day1",
       "id": "throughput-rose-goodput-fell",
-      "n": 33,
+      "n": 35,
       "session": 3,
-      "title": "From 2 to 24 users, throughput more than doubled and goodput fell to zero",
-      "text": "Lab 1.3 · tasks 3 and 4 From 2 to 24 users, throughput more than doubled and goodput fell to zero Users Throughput (req/s) Goodput (req/s) Attainment 2 0.17 0.17 100% 8 0.39 0.19 50% 24 0.39 0.00 0% The baseline as deployed, through the HTTP stand-in.",
+      "title": "Twelve times the users: what happens to throughput, and to goodput?",
+      "text": "The baseline as deployed Twelve times the users: what happens to throughput, and to goodput? Users Throughput (req/s) Goodput (req/s) Attainment 2 0.17 0.17 100% 8 0.39 0.19 50% 24 0.39 0.00 0% Throughput more than doubled while goodput fell to zero: an engine can be fully busy and serve nobody well.",
       "href": "../slides/day1.html#throughput-rose-goodput-fell"
     },
     {
       "deck": "day1",
       "id": "where-the-time-went",
-      "n": 34,
+      "n": 36,
       "session": 3,
-      "title": "At 24 users a request spends 29 seconds in the queue",
-      "text": "Lab 1.3 · task 5 At 24 users a request spends 29 seconds in the queue Users Queue (s) Prefill (s) Decode (s) 2 0.00 0.62 12.55 8 0.14 1.20 17.43 24 29.23 3.18 18.81 Mean seconds per request, from the engine's own times in the simulator.",
+      "title": "At 24 users no request meets the objective. Where do the seconds go?",
+      "text": "Splitting the time At 24 users no request meets the objective. Where do the seconds go? Users Queue (s) Prefill (s) Decode (s) 2 0.00 0.62 12.55 8 0.14 1.20 17.43 24 29.23 3.18 18.81 Mean seconds per request, from the simulator's own times.",
       "href": "../slides/day1.html#where-the-time-went"
     },
     {
       "deck": "day1",
       "id": "checkpoint-3",
-      "n": 35,
+      "n": 37,
       "session": 3,
       "title": "Which number goes in the report?",
       "text": "Checkpoint Which number goes in the report? A run at 16 users shows a mean TTFT of 1.7 s, a p90 TTFT of 9 s, a TPOT p90 of 95 ms, no stall over 1 s and 0.44 requests per second. Is the objective met? What do you report? Yes: the mean TTFT is under 2 s Yes: it serves 0.44 requests per second The share of requests that met all three, which the TTFT p90 says is under 90% Yes: the TPOT p90 is under 150 ms",
@@ -327,7 +345,7 @@
     {
       "deck": "day1",
       "id": "lab-1-3",
-      "n": 36,
+      "n": 38,
       "session": 3,
       "title": "The baseline at three concurrency levels",
       "text": "Lab 1.3 · 25 min The baseline at three concurrency levels Load the visitor assistant as deployed through a streaming HTTP endpoint at three concurrency levels and compute goodput against the objectives. Open in Colab Start the endpoint and stream one request 4 min Measure TTFT, TPOT and end-to-end time from the stream 6 min Load at 2, 8 and 24 concurrent users 6 min Goodput against the objectives 5 min Where the time went: queue, prefill, decode 4 min ✱ Stretch: Point the same load generator at a real engine on a notebook GPU",
@@ -336,7 +354,7 @@
     {
       "deck": "day1",
       "id": "s4",
-      "n": 37,
+      "n": 39,
       "session": 4,
       "title": "Curves, not single numbers",
       "text": "Session 4 Curves, not single numbers Build a goodput curve over concurrency with repeated runs Read the knee of a curve and state a capacity with its variance Judge whether a benchmark is valid 04 Day 1 Model the cost first You are here Day 2 Scheduling, adapters… Day 3 Cheaper tokens, same quality Day 4 Across replicas and cards Capstone",
@@ -345,61 +363,61 @@
     {
       "deck": "day1",
       "id": "one-run-is-an-anecdote",
-      "n": 38,
+      "n": 40,
       "session": 4,
-      "title": "At 8 users, the p90 TTFT of three runs spreads by 0.7 seconds",
-      "text": "Variance At 8 users, the p90 TTFT of three runs spreads by 0.7 seconds 1.96 s mean p90 TTFT of three runs ± 0.68 s standard deviation between them Near the knee, small changes in which requests arrive together decide who waits. A single run could have said 1.3 s or 2.6 s.",
+      "title": "Three runs of one test at 8 users. How far apart are they?",
+      "text": "The same test, repeated Three runs of one test at 8 users. How far apart are they? 1.96 s mean p90 TTFT of three runs ± 0.68 s standard deviation between them Which requests happen to arrive together decides who waits. One run could have said 1.3 s or 2.6 s.",
       "href": "../slides/day1.html#one-run-is-an-anecdote"
     },
     {
       "deck": "day1",
       "id": "baseline-curve",
-      "n": 39,
+      "n": 41,
       "session": 4,
-      "title": "The baseline's goodput peaks near 6 users and collapses by 12",
-      "text": "Lab 1.4 · task 4 The baseline's goodput peaks near 6 users and collapses by 12 Mean of three runs per point, error bars one standard deviation. Synthetic: the course simulator.",
+      "title": "You have goodput at 2, 8 and 24 users. What lies between?",
+      "text": "The baseline, 1 to 16 users You have goodput at 2, 8 and 24 users. What lies between? Mean of three runs per point, error bars one standard deviation. Synthetic. Goodput peaks near 6 users and collapses by 12. The peak is the knee: past it, more load means fewer visitors served well.",
       "href": "../slides/day1.html#baseline-curve"
     },
     {
       "deck": "day1",
       "id": "the-knee",
-      "n": 40,
+      "n": 42,
       "session": 4,
       "title": "Seven points, three runs each, raw rows kept",
-      "text": "Lab 1.4 · task 2 Seven points, three runs each, raw rows kept Users Goodput ± sd Throughput TTFT p90 (s) TPOT p90 (ms) 1 0.079 0.003 0.080 1.41 75 2 0.120 0.010 0.146 1.39 84 4 0.149 0.020 0.255 1.42 99 6 0.161 0.021 0.345 1.42 110 8 0.116 0.032 0.399 1.96 122 12 0.020 0.012 0.441 11.42 128 16 0.006 0.009 0.443 20.81 132",
+      "text": "The curve as a table Seven points, three runs each, raw rows kept Users Goodput ± sd Throughput TTFT p90 (s) TPOT p90 (ms) 1 0.079 0.003 0.080 1.41 75 2 0.120 0.010 0.146 1.39 84 4 0.149 0.020 0.255 1.42 99 6 0.161 0.021 0.345 1.42 110 8 0.116 0.032 0.399 1.96 122 12 0.020 0.012 0.441 11.42 128 16 0.006 0.009 0.443 20.81 132 The stall breaks first: at 2 users, 18% of requests already freeze for over a second.",
       "href": "../slides/day1.html#the-knee"
     },
     {
       "deck": "day1",
       "id": "benchmark-validity",
-      "n": 41,
+      "n": 43,
       "session": 4,
       "title": "A curve is evidence only if someone else can rerun it",
-      "text": "Benchmark validity A curve is evidence only if someone else can rerun it The same trace, or a named sample of it, with its seed. Warm-up dropped: the first 10% of each run here. Enough requests per point to fill the engine many times. Three or more repeats, and the spread reported. The raw per-request rows kept beside the plot. The configuration and the engine version recorded. The objectives written on the plot. Closed or open loop stated.",
+      "text": "Can it be trusted? A curve is evidence only if someone else can rerun it The same trace or sample, with its seed. Warm-up dropped: the first 10% of each run here. Enough requests to fill the engine many times. Three or more repeats, and the spread reported. The raw per-request rows kept beside the plot. The configuration and the engine version recorded. The objectives written on the plot. How load was generated, such as a closed loop.",
       "href": "../slides/day1.html#benchmark-validity"
     },
     {
       "deck": "day1",
       "id": "closed-loop-hides-the-queue",
-      "n": 42,
+      "n": 44,
       "session": 4,
-      "title": "Replayed at real arrival times, the peak queues for minutes",
-      "text": "Lab 1.4 · stretch Replayed at real arrival times, the peak queues for minutes Closed loop, 16 users 0.44 requests per second, p90 TTFT 21 s. The users waited for each other. Open loop, two minutes of the peak 0.45 requests per second served while 2.13 arrive; p90 TTFT 372 s and growing. What goes wrong. A closed-loop test at \"high concurrency\" can look survivable while real arrivals would grow the queue without bound.",
+      "title": "What would the same engine do with visitors who do not wait for each other?",
+      "text": "Two ways to send load What would the same engine do with visitors who do not wait for each other? Closed loop, 16 users 0.44 requests per second, p90 TTFT 21 s. The users waited for each other. Two minutes of the peak In an open loop requests arrive at their own times, whatever the engine does: 2.13 per second here. 0.45 per second served; p90 TTFT 372 s and growing. What goes wrong. A closed loop never shows a queue that grows without bound.",
       "href": "../slides/day1.html#closed-loop-hides-the-queue"
     },
     {
       "deck": "day1",
       "id": "capacity-claim",
-      "n": 43,
+      "n": 45,
       "session": 4,
       "title": "A capacity claim names the point, its spread and the objectives",
-      "text": "Lab 1.4 · task 5 A capacity claim names the point, its spread and the objectives Claim. The baseline serves at most 0.16 ± 0.02 good requests per second (mean ± sd of 3 runs) at 6 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising. The evening peak brings 2.13 requests per second: thirteen times this.",
+      "text": "Writing it down A capacity claim names the point, its spread and the objectives Claim. The baseline serves at most 0.16 ± 0.02 good requests per second (mean ± sd of 3 runs) at 6 concurrent users, under TTFT ≤ 2.0 s, TPOT ≤ 150 ms and no stall over 1.0 s; beyond it goodput falls while throughput keeps rising. The evening peak brings 2.13 a second: thirteen times this.",
       "href": "../slides/day1.html#capacity-claim"
     },
     {
       "deck": "day1",
       "id": "checkpoint-4",
-      "n": 44,
+      "n": 46,
       "session": 4,
       "title": "Is the new setting better?",
       "text": "Checkpoint Is the new setting better? At 8 users, one run with a new engine setting gives a p90 TTFT of 1.5 s against the baseline's 1.96 s mean (sd 0.68 over three runs). What do you conclude? Nothing yet: the gap is inside the baseline's spread; run three repeats The setting cuts TTFT by a quarter It is better because throughput did not drop The setting is worse: the result is noisy",
@@ -408,7 +426,7 @@
     {
       "deck": "day1",
       "id": "lab-1-4",
-      "n": 45,
+      "n": 47,
       "session": 4,
       "title": "A seven-point goodput curve",
       "text": "Lab 1.4 · 25 min A seven-point goodput curve Combine supplied runs at six concurrency levels with three repeats of your own at a seventh, plot the curve with its spread and state the capacity. Open in Colab Load the supplied runs and their raw rows 3 min Aggregate each point with mean and spread 6 min Add your own point with three repeats 6 min Plot goodput and p90 latencies over concurrency 5 min Find the knee and write the capacity claim 5 min ✱ Stretch: Compare closed-loop users with open-loop arrivals at the same rate",
@@ -417,19 +435,19 @@
     {
       "deck": "day1",
       "id": "day-1-recap",
-      "n": 46,
+      "n": 48,
       "session": 4,
       "title": "Predict first, measure with spread, judge by goodput",
-      "text": "Day 1 · three things to keep Predict first, measure with spread, judge by goodput Two phases Prefill waits on arithmetic, decode on memory. Two lines of arithmetic predict both. The cache decides 3.6 GB of cache holds about 12 conversations of 2,000 tokens: that, not compute, limits the baseline. Curves with spread Goodput over concurrency, three runs a point, raw rows kept: 0.16 at the knee.",
+      "text": "Day 1 · three things to keep Predict first, measure with spread, judge by goodput Two phases Prefill waits on arithmetic, decode on memory. The cache decides 3.6 GB of cache holds about 12 conversations of 2,000 tokens: that, not compute, limits the baseline. Curves with spread Goodput over concurrency, three runs a point, raw rows kept: 0.16 at the knee.",
       "href": "../slides/day1.html#day-1-recap"
     },
     {
       "deck": "day1",
       "id": "tomorrow-inside-the-engine",
-      "n": 47,
+      "n": 49,
       "session": 4,
       "title": "Tomorrow: three broken deployments, and the settings that fix them",
-      "text": "Next Tomorrow: three broken deployments, and the settings that fix them Keep your sizing sheet and your curve: Day 2 starts from them. Read the vLLM page on chunked prefill and preemption (in the sources) before the session. Think of one prompt you know whose beginning changes on every request.",
+      "text": "Next Tomorrow: three broken deployments, and the settings that fix them Keep your sizing sheet and your curve: Day 2 starts from them. Read vLLM's page on optimisation and tuning (in the sources). Think of a service where several customers share one model but each wants its own behaviour.",
       "href": "../slides/day1.html#tomorrow-inside-the-engine"
     },
     {
@@ -446,8 +464,8 @@
       "id": "yesterday-in-one-slide",
       "n": 2,
       "session": 0,
-      "title": "The baseline serves 0.16 good requests per second; the peak brings 2.13",
-      "text": "Where Day 1 left us The baseline serves 0.16 good requests per second; the peak brings 2.13 0.16 good requests per second at the knee, 6 users ~12 conversations of 2,000 tokens the cache holds 18% of requests freeze over 1 s already at 2 users Today: the scheduler and the cache, setting by setting, each change judged by a rerun against the objective.",
+      "title": "The baseline, in three numbers",
+      "text": "Where Day 1 left us The baseline, in three numbers 0.16 good requests per second at the knee, 6 users; the peak brings 2.13 ~12 conversations of 2,000 tokens the cache holds 18% of requests freeze over 1 s already at 2 users Today: the scheduler and the cache, one setting at a time, each change judged by a rerun.",
       "href": "../slides/day2.html#yesterday-in-one-slide"
     },
     {
@@ -465,7 +483,7 @@
       "n": 4,
       "session": 0,
       "title": "The platform engineer hands over three deployments, each broken in one setting",
-      "text": "The day's case The platform engineer hands over three deployments, each broken in one setting Deployment What the visitors see Lab Fault 1 Long waits before the first word, even at 6 visitors 2.1 Fault 2 Waits and answers that restart, the card's memory full 2.1 Fault 3 Answers that freeze mid-sentence on document evenings 2.2 The outcome asks for three diagnoses, each with its evidence and a rerun that meets the objective.",
+      "text": "The day's case The platform engineer hands over three deployments, each broken in one setting Deployment What the visitors see Fault 1 Long waits before the first word, even at 6 visitors Fault 2 Long waits, and answers that stop and start again Fault 3 Answers that freeze mid-sentence on document evenings A diagnosis has four parts: the symptom, the metric that names the cause, the change, and a rerun that meets the objective.",
       "href": "../slides/day2.html#three-faults"
     },
     {
@@ -474,7 +492,7 @@
       "n": 5,
       "session": 0,
       "title": "Scheduling, adapters and constrained decoding in the engine",
-      "text": "Today Scheduling, adapters and constrained decoding in the engine Session 1 · Continuous batching and admission How the scheduler admits sequences, and how queueing and preemption look in the metrics. Session 2 · Long prompts slow short ones A long prefill stalls every decode in the batch unless it is cut into chunks. Session 3 · Many adapters on one base model One base model can serve every tenant's adapter, if the slots fit the tenants and the ranks. Session 4 · Structured output in the decoder Valid JSON is cheap only when the mask stays off the critical path and the grammar is compiled once.",
+      "text": "Today Scheduling, adapters and constrained decoding in the engine Session 1 · Continuous batching and admission How the scheduler admits sequences, and how queueing and preemption look in the metrics. Session 2 · Long prompts slow short ones What a long prompt does to the other answers in the batch, and how to limit it. Session 3 · Many adapters on one base model What it costs the engine to serve each tenant's own adapter from one base model. Session 4 · Structured output in the decoder What it costs the engine to make every booking action valid JSON.",
       "href": "../slides/day2.html#agenda"
     },
     {
@@ -491,8 +509,8 @@
       "id": "iteration-level-scheduling",
       "n": 7,
       "session": 1,
-      "title": "The engine rebuilds the batch at every step, not every request",
-      "text": "Continuous batching The engine rebuilds the batch at every step, not every request Step one forward pass Finished? leave the batch at once Room? waiting requests join Next step a new batch A short answer does not wait for the longest answer in its batch to finish. Two limits decide who joins: the sequence cap (max_num_seqs) and the token budget per step (max_num_batched_tokens). A third limit is not a setting: free cache blocks.",
+      "title": "A short answer shares a batch with a long one. When can it leave?",
+      "text": "Who is in the batch? A short answer shares a batch with a long one. When can it leave? Step one forward pass Finished? leave the batch at once Room? waiting requests join Next step a new batch The engine rebuilds the batch at every step, not every request: continuous batching. Two settings decide who joins: the sequence cap (max_num_seqs) and the token budget per step (max_num_batched_tokens). A third limit is not a setting: free cache blocks.",
       "href": "../slides/day2.html#iteration-level-scheduling"
     },
     {
@@ -509,8 +527,8 @@
       "id": "queueing-signature",
       "n": 9,
       "session": 1,
-      "title": "Fault 1 runs at its cap with a queue and an empty cache",
-      "text": "Lab 2.1 · task 1 Fault 1 runs at its cap with a queue and an empty cache 1.93 running, mean (cap 2) 3.83 waiting, mean 19% cache in use Queueing. The engine refuses work it has room for: the cap is the limit, not the card.",
+      "title": "Six visitors, and long waits. What limits this engine?",
+      "text": "Fault 1, three gauges Six visitors, and long waits. What limits this engine? 1.93 running, mean (cap 2) 3.83 waiting, mean 19% cache in use Queueing. The engine refuses work it has room for: the cap is the limit, not the card.",
       "href": "../slides/day2.html#queueing-signature"
     },
     {
@@ -518,8 +536,8 @@
       "id": "cap-sweep",
       "n": 10,
       "session": 1,
-      "title": "Raising the cap from 2 to 6 takes the TTFT tail from 35 s to 1.5 s",
-      "text": "Lab 2.1 · tasks 2 and 3 Raising the cap from 2 to 6 takes the TTFT tail from 35 s to 1.5 s Cap Throughput (req/s) p90 TTFT (s) Attainment 2 0.15 35.2 0% 4 0.26 11.7 0% 6 0.35 1.5 96% 8 0.35 1.5 96% 12 0.35 1.5 96% Past the number of users, a closed loop never fills a larger cap. Synthetic: the course simulator.",
+      "title": "Raise the cap from 2 to 12. How far does the wait fall?",
+      "text": "Fault 1, five runs Raise the cap from 2 to 12. How far does the wait fall? Cap Throughput (req/s) p90 TTFT (s) Attainment 2 0.15 35.2 0% 4 0.26 11.7 0% 6 0.35 1.5 96% 8 0.35 1.5 96% 12 0.35 1.5 96% A closed loop of six users never fills a larger cap.",
       "href": "../slides/day2.html#cap-sweep"
     },
     {
@@ -527,8 +545,8 @@
       "id": "preemption-signature",
       "n": 11,
       "session": 1,
-      "title": "Fault 2 admits everyone, fills the cache and throws work away",
-      "text": "Lab 2.1 · task 4 Fault 2 admits everyone, fills the cache and throws work away 712 cache blocks at 82% utilisation 87% cache in use, mean 10.7 preemptions per 100 requests A preempted sequence loses its cache and is recomputed from the start when room returns.",
+      "title": "Long waits again, and answers that stop. What limits this engine?",
+      "text": "Fault 2, three gauges Long waits again, and answers that stop. What limits this engine? 712 cache blocks, with 82% of the card's memory 87% cache in use, mean 10.7 preemptions per 100 requests The engine admits everyone, fills the cache and throws work away.",
       "href": "../slides/day2.html#preemption-signature"
     },
     {
@@ -536,8 +554,8 @@
       "id": "two-faults-opposite-fixes",
       "n": 12,
       "session": 1,
-      "title": "Same symptom, opposite fixes: read the cache before you touch the cap",
-      "text": "Lab 2.1 · task 5 Same symptom, opposite fixes: read the cache before you touch the cap Queueing Running at the cap, a queue, cache with room. Raise the cap. Preemption Cache nearly full, preemptions rising. Lower the cap or give the cache more memory. The rerun. Cap 8 and 90% utilisation: 96% of requests meet the objective at 6 users.",
+      "title": "Which way do you move the cap?",
+      "text": "One symptom, two causes Which way do you move the cap? Queueing Running at the cap, a queue, cache with room. Raise the cap. Preemption Cache nearly full, preemptions rising. Lower the cap, or give the cache more memory. The rerun of Fault 2. Cap 8 and 90% of the memory: 96% of requests meet the objective at 6 users.",
       "href": "../slides/day2.html#two-faults-opposite-fixes"
     },
     {
@@ -545,8 +563,8 @@
       "id": "admission-by-tokens",
       "n": 13,
       "session": 1,
-      "title": "The engine admits a request when its next chunk fits, not its whole answer",
-      "text": "Admission The engine admits a request when its next chunk fits, not its whole answer Admission checks the blocks for the prompt, or the next chunk of it, plus a small reserve. The answer's growth is not reserved: that is why the cache can run out mid-answer. A cap sized from Lab 1.2's arithmetic keeps answers from outgrowing the cache.",
+      "title": "The engine admits a request as soon as its prompt fits",
+      "text": "Letting a request in The engine admits a request as soon as its prompt fits It checks for the prompt's blocks, plus a small reserve. It does not reserve the answer's growth, so the cache can run out mid-answer. A cap sized from Lab 1.2's arithmetic keeps answers from outgrowing the cache.",
       "href": "../slides/day2.html#admission-by-tokens"
     },
     {
@@ -582,7 +600,7 @@
       "n": 17,
       "session": 2,
       "title": "A long prompt processed whole stops every answer in the batch",
-      "text": "Interference A long prompt processed whole stops every answer in the batch Prefill and decode share each step. A 5,000-token prefill makes one step last over a second. Every running answer waits for that step before its next token: a stall. Averaged over 150 tokens, a one-second stall barely moves TPOT. The visitor sees the whole second.",
+      "text": "One long prompt, many answers A long prompt processed whole stops every answer in the batch Prefill and decode share each step. A 5,000-token prefill makes one step last over a second. Every running answer waits for that step: a stall. This is prefill interference. Averaged over 150 tokens, a one-second stall barely moves TPOT. The visitor sees the whole second.",
       "href": "../slides/day2.html#one-step-many-requests"
     },
     {
@@ -591,7 +609,7 @@
       "n": 18,
       "session": 2,
       "title": "Decode first, then fill the step's token budget with pieces of prompts",
-      "text": "Chunked prefill Decode first, then fill the step's token budget with pieces of prompts Decodes one token per running answer Budget left? max_num_batched_tokens Prompt chunk the next piece that fits Every step stays short, so no answer stalls. The price: a long prompt needs several steps to its first token.",
+      "text": "Sharing the step fairly Decode first, then fill the step's token budget with pieces of prompts Decodes one token per running answer Budget left? max_num_batched_tokens Prompt chunk the next piece that fits This is chunked prefill. Every step stays short, so no answer stalls. The price: a long prompt needs several steps to its first token.",
       "href": "../slides/day2.html#chunked-prefill"
     },
     {
@@ -599,8 +617,8 @@
       "id": "interference-measured",
       "n": 19,
       "session": 2,
-      "title": "With chunking off, a quarter of requests meet the objective",
-      "text": "Lab 2.2 · task 2 With chunking off, a quarter of requests meet the objective 27% attainment, 5 users, 35% documents 2.2 s p90 of the chat answers' longest stall 114 ms p90 chat TPOT: within its objective TPOT alone says nothing is wrong. The stall says every chat answer froze.",
+      "title": "TPOT is inside its limit. How many requests meet the objective?",
+      "text": "Fault 3: chunked prefill off TPOT is inside its limit. How many requests meet the objective? 114 ms p90 chat TPOT, limit 150 ms 27% attainment, 5 users, 35% documents 2.2 s p90 of the chat answers' longest stall TPOT alone says nothing is wrong. The stall names the fault.",
       "href": "../slides/day2.html#interference-measured"
     },
     {
@@ -608,8 +626,8 @@
       "id": "budget-trade-off",
       "n": 20,
       "session": 2,
-      "title": "A smaller budget protects chat and makes documents wait",
-      "text": "Lab 2.2 · tasks 3 and 4 A smaller budget protects chat and makes documents wait Token budget Attainment Chat stall p90 (s) Document TTFT p90 (s) Off, 8,192 27% 2.21 2.12 512 93% 0.18 2.47 1,024 96% 0.35 2.20 2,048 96% 0.68 2.09 Synthetic: the course simulator, one run per budget. The rerun at 1,024 meets the objective.",
+      "title": "Which token budget would you run?",
+      "text": "Choosing the budget Which token budget would you run? Token budget Chat stall p90 (s) Document TTFT p90 (s) Attainment Off, 8,192 2.21 2.12 27% 512 0.18 2.47 93% 1,024 0.35 2.20 96% 2,048 0.68 2.09 96% 1,024: it meets the objective with a wide margin on the stall.",
       "href": "../slides/day2.html#budget-trade-off"
     },
     {
@@ -618,7 +636,7 @@
       "n": 21,
       "session": 2,
       "title": "A diagnosis is a symptom, a metric, a change and a rerun",
-      "text": "Lab 2.2 · task 5 A diagnosis is a symptom, a metric, a change and a rerun Fault 3. Chat answers froze for 2.2 s at p90 while documents were prefilled whole (chunked prefill off). With chunked prefill and a budget of 1,024 tokens, the stall p90 is 0.35 s and 96% of requests meet the objective. The same four parts for Faults 1 and 2 make the three diagnoses of the outcome.",
+      "text": "Writing it down A diagnosis is a symptom, a metric, a change and a rerun Fault 3. Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.35 s, and 96% of requests meet the objective. The same four parts for Faults 1 and 2 make your three diagnoses.",
       "href": "../slides/day2.html#third-diagnosis"
     },
     {
@@ -626,8 +644,8 @@
       "id": "chat-first",
       "n": 22,
       "session": 2,
-      "title": "A priority for chat moves the wait, it does not remove it",
-      "text": "Stretch A priority for chat moves the wait, it does not remove it A chat-first policy lets waiting chat requests go ahead of waiting documents. Chat TTFT falls; document TTFT rises. The sum of the work is the same. vLLM exposes a priority policy (--scheduling-policy priority) with a priority per request.",
+      "title": "What if chat always went first?",
+      "text": "Priority What if chat always went first? vLLM can order the waiting queue: --scheduling-policy priority, with a priority per request. Chat TTFT falls and document TTFT rises. The wait moves; the work is the same.",
       "href": "../slides/day2.html#chat-first"
     },
     {
@@ -662,8 +680,8 @@
       "id": "three-organisers-one-card",
       "n": 26,
       "session": 3,
-      "title": "Three organisers want their own model behaviour; the node has one card for the assistant",
-      "text": "The request of the morning Three organisers want their own model behaviour; the node has one card for the assistant Design What runs on the card Cards Rules in the prompt (today) One model; 448 to 576 tokens of tenant rules per prompt 1 Three merged models Each adapter merged into its own 16 GB copy 3 One base, three adapters One model, a low-rank adapter per request 1 The prompt already uses AE-312's stable-first layout and a salt per tenant: about 55% of blocks are reused.",
+      "title": "Three organisers each want their own model behaviour",
+      "text": "The request of the morning Three organisers each want their own model behaviour Design What runs Cards Rules in the prompt (today) One model; 448 to 576 tokens of tenant rules per prompt 1 Three models A full copy per tenant, 16 GB each 3 One model, three small additions The tenant's own extra weights, chosen per request 1",
       "href": "../slides/day2.html#three-organisers-one-card"
     },
     {
@@ -671,8 +689,8 @@
       "id": "lora-in-one-slide",
       "n": 27,
       "session": 3,
-      "title": "An adapter adds two thin matrices beside a frozen projection",
-      "text": "Recap: low-rank adapters (taught in full in the elective AE-310) An adapter adds two thin matrices beside a frozen projection A projection din → dout gains A (din × r) and B (r × dout); the output adds x·A·B. The base weights never change and are read once per step for every tenant. Per layer of Qwen3-8B: query, key, value, output, gate, up and down projections give r × 75,776 parameters; over 36 layers, r × 2,727,936.",
+      "title": "A low-rank adapter adds two thin matrices beside a frozen one",
+      "text": "Small additions to a large model A low-rank adapter adds two thin matrices beside a frozen one A projection din → dout gains A (din × r) and B (r × dout); the output adds x·A·B. The width r is the rank. The base weights never change and are read once per step for every tenant. In Qwen3-8B: seven projections per layer give r × 75,776 parameters; 36 layers give r × 2,727,936.",
       "href": "../slides/day2.html#lora-in-one-slide"
     },
     {
@@ -680,8 +698,8 @@
       "id": "slots-before-cache",
       "n": 28,
       "session": 3,
-      "title": "Adapter slots are reserved before the cache, each at the largest rank allowed",
-      "text": "Lab 2.3 · task 1 Adapter slots are reserved before the cache, each at the largest rank allowed Slots × rank Adapter memory Cache blocks Blocks lost None 0 1,525 0 1 × 64 349 MB 1,377 148 3 × 16 262 MB 1,414 111 3 × 64 1,048 MB 1,081 444 16-bit adapters; a 16-token block is 2.36 MB; rank 16 is 87 MB per adapter.",
+      "title": "Room for adapters is reserved before the cache is sized",
+      "text": "Memory for adapters Room for adapters is reserved before the cache is sized An adapter slot holds one loaded adapter; every slot is sized for the largest rank allowed. Slots × rank Adapter memory Cache blocks Blocks lost None 0 1,525 0 1 × 64 349 MB 1,377 148 3 × 16 262 MB 1,414 111 3 × 64 1,048 MB 1,081 444 16-bit adapters; a block of 16 tokens is 2.36 MB.",
       "href": "../slides/day2.html#slots-before-cache"
     },
     {
@@ -690,7 +708,7 @@
       "n": 29,
       "session": 3,
       "title": "Two settings decide the cost: adapters per batch and the size of a slot",
-      "text": "The engine's settings Two settings decide the cost: adapters per batch and the size of a slot vllm serve Qwen/Qwen3-8B --enable-lora \\ --lora-modules arts_festival=./adapters/arts_festival \\ concerts=./adapters/concerts heritage_week=./adapters/heritage_week \\ --max-loras 3 --max-lora-rank 16 --max-cpu-loras 3 --max-loras: distinct adapters in one batch (default 1). --max-lora-rank: every slot is sized for it; an adapter above it cannot be loaded. A request names its adapter as the model: \"model\": \"concerts\".",
+      "text": "The engine's settings Two settings decide the cost: adapters per batch and the size of a slot vllm serve Qwen/Qwen3-8B --enable-lora \\ --lora-modules arts_festival=./adapters/arts_festival \\ concerts=./adapters/concerts heritage_week=./adapters/heritage_week \\ --max-loras 3 --max-lora-rank 16 --max-cpu-loras 3 --max-loras: distinct adapters in one batch (default 1). --max-lora-rank: the size of every slot; a larger adapter cannot be loaded. A request names its adapter as the model: \"model\": \"concerts\".",
       "href": "../slides/day2.html#lora-engine-settings"
     },
     {
@@ -698,8 +716,8 @@
       "id": "one-slot-serialises",
       "n": 30,
       "session": 3,
-      "title": "With one slot, the engine serves one tenant at a time",
-      "text": "Lab 2.3 · task 2 With one slot, the engine serves one tenant at a time 33% of requests meet the objective, 8 users 59.5 s time to first token, p90 79 ms time per output token, p50: the steps are fast A request whose adapter is not in the batch waits until the running tenant's requests finish.",
+      "title": "The default allows one adapter per batch. What do visitors see?",
+      "text": "Three tenants, one slot The default allows one adapter per batch. What do visitors see? 79 ms time per output token, p50 59.5 s time to first token, p90 33% of requests meet the objective, 8 users The engine serves one tenant at a time: a request waits until the running tenant's requests finish.",
       "href": "../slides/day2.html#one-slot-serialises"
     },
     {
@@ -707,8 +725,8 @@
       "id": "largest-rank-sets-slots",
       "n": 31,
       "session": 3,
-      "title": "One rank-64 adapter makes every slot rank 64; at rank 16, all three tenants meet the objective",
-      "text": "Lab 2.3 · tasks 3 and 4 One rank-64 adapter makes every slot rank 64; at rank 16, all three tenants meet the objective Setting Attainment Heritage week TTFT p90 Cache blocks No adapters 98.9% 100% 1.12 s 1,525 1 slot, rank 64 33.3% 12.5% 59.5 s 1,377 3 slots, rank 64 91.5% 83.3% 1.44 s 1,081 3 slots, rank 16 98.9% 100% 1.10 s 1,414 Synthetic: course simulator, 8 users, 300 requests. The heritage-week adapter, retrained at rank 16, passed its organiser's evaluation.",
+      "title": "Give each tenant a slot. Does the objective hold again?",
+      "text": "A slot for every tenant Give each tenant a slot. Does the objective hold again? Setting Attainment Heritage week TTFT p90 Cache blocks No adapters 98.9% 100% 1.12 s 1,525 1 slot, rank 64 33.3% 12.5% 59.5 s 1,377 3 slots, rank 64 91.5% 83.3% 1.44 s 1,081 3 slots, rank 16 98.9% 100% 1.10 s 1,414 Only the heritage week's adapter has rank 64; the other two have 16. Retrained at rank 16, it passed its organiser's evaluation.",
       "href": "../slides/day2.html#largest-rank-sets-slots"
     },
     {
@@ -717,7 +735,7 @@
       "n": 32,
       "session": 3,
       "title": "Each distinct adapter in a step adds a small product per projection",
-      "text": "What a mixed batch costs Each distinct adapter in a step adds a small product per projection The base multiply runs once per batch; each request adds x·A·B with its own adapter. Punica: one kernel for mixed adapters, about 2 ms more per token. S-LoRA: adapters paged from host memory, up to 4 times naive throughput. Simulator (synthetic): 0.8 ms per step with any adapter, 0.6 ms per distinct adapter, plus the adapter's bytes.",
+      "text": "What a mixed batch costs Each distinct adapter in a step adds a small product per projection The base multiply runs once per batch; each request adds its own x·A·B. Research systems keep this cheap: Punica runs mixed adapters in one kernel, about 2 ms more per token; S-LoRA pages adapters in from host memory. In the simulator: 0.8 ms per step with any adapter, 0.6 ms per distinct one, plus the adapter's bytes.",
       "href": "../slides/day2.html#adapter-step-cost"
     },
     {
@@ -725,8 +743,8 @@
       "id": "adapter-in-hash",
       "n": 33,
       "session": 3,
-      "title": "The adapter is part of every block's hash, so tenants never share a block",
-      "text": "Lab 2.3 · task 4 The adapter is part of every block's hash, so tenants never share a block 8,880 blocks reused across tenants, no adapters, no salt 0 across tenants, adapters, no salt pass isolation test on every request vLLM adds the adapter's identity, like a cache salt, to the extra keys of each block's hash.",
+      "title": "Two tenants' prompts start with the same words. Do they share cache blocks?",
+      "text": "Isolation between tenants Two tenants' prompts start with the same words. Do they share cache blocks? Recap. A prefix cache reuses the blocks of prompts that start alike, found by a hash of their tokens. A cache salt, added to the hash, keeps reuse inside one tenant. 8,880 blocks reused across tenants, no adapters, no salt 0 across tenants, adapters, no salt The adapter's identity is part of every block's hash, as a salt is. The isolation test passes on every request.",
       "href": "../slides/day2.html#adapter-in-hash"
     },
     {
@@ -734,8 +752,8 @@
       "id": "shorter-not-cheaper",
       "n": 34,
       "session": 3,
-      "title": "Adapters remove 500 prompt tokens, and prefill hardly changes",
-      "text": "Lab 2.3 · task 4 Adapters remove 500 prompt tokens, and prefill hardly changes Setting Prompt tokens Computed after reuse Rules in the prompt 2,032 834 Rules in the adapters 1,530 839 The tenant rules were already reused from the prefix cache: adapters buy behaviour per tenant on one card, not prefill time.",
+      "title": "The adapters remove 500 prompt tokens. How much prefill do they save?",
+      "text": "The rules leave the prompt The adapters remove 500 prompt tokens. How much prefill do they save? Setting Prompt tokens Computed after reuse Rules in the prompt 2,032 834 Rules in the adapters 1,530 839 None: the prefix cache already reused the rules. Adapters buy behaviour per tenant on one card, not prefill time.",
       "href": "../slides/day2.html#shorter-not-cheaper"
     },
     {
@@ -743,8 +761,8 @@
       "id": "adapters-or-merged",
       "n": 35,
       "session": 3,
-      "title": "One card with three adapters costs a third of three merged models",
-      "text": "Lab 2.3 · task 5 One card with three adapters costs a third of three merged models One base, three adapters: 4.10 SAR per hour Rank-16 slots, three per batch. Revisit for a fourth tenant or a larger rank. Three merged models: 12.30 SAR per hour No adapter cost per step; a failure stops one tenant only. Fictional leases: 3.20 SAR per L4 hour plus 0.90 for the node's share (data/prices.json).",
+      "title": "One card with adapters, or three merged models?",
+      "text": "The decision One card with adapters, or three merged models? Merged: the adapter is added into its own full copy of the model. An L4 costs 4.10 SAR per hour with its share of the node (fictional). One base, three adapters 4.10 SAR per hour Revisit for a fourth tenant or a larger rank. Three merged models 12.30 SAR per hour No adapter cost per step; a failure stops one tenant only.",
       "href": "../slides/day2.html#adapters-or-merged"
     },
     {
@@ -780,7 +798,7 @@
       "n": 39,
       "session": 4,
       "title": "When a concert moves, eight in ten chat requests end in a JSON action",
-      "text": "A rescheduled evening When a concert moves, eight in ten chat requests end in a JSON action {\"action\":\"change_booking\",\"booking\":\"B-20417\",\"to_day\":\"2027-03-12\",\"seats\":2} The booking system reads the object as it is: an answer that does not parse is a change the visitor must ask for again. With the format asked for in the prompt only, 8.2% of actions failed to parse or were cut.",
+      "text": "A rescheduled evening When a concert moves, eight in ten chat requests end in a JSON action {\"action\":\"change_booking\",\"booking\":\"B-20417\",\"to_day\":\"2027-03-12\",\"seats\":2} The booking system reads the object as it is: if it does not parse, the visitor must ask again. With the format asked for in the prompt only, 8.2% of actions failed to parse or were cut.",
       "href": "../slides/day2.html#json-actions"
     },
     {
@@ -788,8 +806,8 @@
       "id": "grammar-to-mask",
       "n": 40,
       "session": 4,
-      "title": "A grammar becomes a mask over 151,936 tokens before every token",
-      "text": "Recap from AE-202 and AE-203: constrained decoding A grammar becomes a mask over 151,936 tokens before every token Schema JSON schema of the action Compile a grammar, once per schema Mask valid next tokens, every step Sample only among valid tokens Outlines indexes the grammar's states over the vocabulary ahead of time. XGrammar precomputes the tokens whose validity does not depend on the stack and checks only the rest at run time.",
+      "title": "A grammar, the rules of valid text, becomes a mask: which of 151,936 tokens may come next",
+      "text": "From a schema to the next token A grammar, the rules of valid text, becomes a mask: which of 151,936 tokens may come next Schema the fields of the action Compile into a grammar Mask the valid next tokens Sample only among those This is constrained decoding: the model cannot write an invalid token. Two costs on the processor: a compile before the first token, and a mask at every step.",
       "href": "../slides/day2.html#grammar-to-mask"
     },
     {
@@ -798,7 +816,7 @@
       "n": 41,
       "session": 4,
       "title": "The schema travels with the request; the engine picks the grammar backend",
-      "text": "The request The schema travels with the request; the engine picks the grammar backend client.chat.completions.create( model=\"Qwen/Qwen3-8B\", messages=messages, max_tokens=96, extra_body={\"structured_outputs\": {\"json\": BOOKING_ACTION_SCHEMA}}) vLLM accepts a choice list, a regular expression, a JSON schema or a grammar; backends include XGrammar and guidance. The same request with the OpenAI-compatible response_format and a json_schema works too.",
+      "text": "The request The schema travels with the request; the engine picks the grammar backend client.chat.completions.create( model=\"Qwen/Qwen3-8B\", messages=messages, max_tokens=96, extra_body={\"structured_outputs\": {\"json\": BOOKING_ACTION_SCHEMA}}) vLLM accepts a choice list, a regular expression, a JSON schema or a grammar. The backend, such as XGrammar or guidance, compiles it and builds the masks.",
       "href": "../slides/day2.html#structured-request"
     },
     {
@@ -806,8 +824,8 @@
       "id": "serial-mask",
       "n": 42,
       "session": 4,
-      "title": "A mask walked on the critical path adds a third to every step",
-      "text": "Lab 2.4 · task 2 A mask walked on the critical path adds a third to every step Setting TPOT p50 Attainment Actions valid Format in the prompt only 98 ms 93.5% 91.8% Grammar, mask walked after each step 131 ms 82.9% 98.5% 12 ms of processor time per constrained sequence per step (synthetic); about 2.7 constrained sequences per step at a cap of 8.",
+      "title": "The step waits for the mask. What does each token now cost?",
+      "text": "Where the mask runs The step waits for the mask. What does each token now cost? Setting TPOT p50 Attainment Actions valid Format in the prompt only 98 ms 93.5% 91.8% Grammar, mask built after each step 131 ms 82.9% 98.5% A mask takes 12 ms of processor time; about 2.7 sequences in a step need one. The mask is on the critical path: every request in the batch waits for it.",
       "href": "../slides/day2.html#serial-mask"
     },
     {
@@ -815,8 +833,8 @@
       "id": "overlap-or-precompute",
       "n": 43,
       "session": 4,
-      "title": "Overlap hides the mask while it is shorter than the step; precomputing removes it",
-      "text": "Lab 2.4 · task 3 Overlap hides the mask while it is shorter than the step; precomputing removes it Mask TPOT p50 Attainment Walked, after the step 131 ms 82.9% Walked, during the step 98 ms 93.5% Precomputed index, during the step 98 ms 93.5% The limit: a 95 ms step hides at most 7 walked masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.",
+      "title": "Can the engine keep the mask and lose the wait?",
+      "text": "Off the critical path Can the engine keep the mask and lose the wait? Mask TPOT p50 Attainment Built after the step 131 ms 82.9% Built during the step (overlap) 98 ms 93.5% Worked out ahead of time, read during the step 98 ms 93.5% The limit. A 95 ms step hides at most 7 masks of 12 ms. Tomorrow the cap rises to 32, and only the precomputed mask stays hidden.",
       "href": "../slides/day2.html#overlap-or-precompute"
     },
     {
@@ -824,8 +842,8 @@
       "id": "compile-queue",
       "n": 44,
       "session": 4,
-      "title": "A schema built per request compiles every time, and actions queue for the compiler",
-      "text": "Lab 2.4 · task 4 A schema built per request compiles every time, and actions queue for the compiler 150 grammars compiled, against 3 with one schema per tenant 5.0 s time to first token of actions, p90 57.9% attainment, from 93.5% The integration listed each visitor's booking numbers in an enum, so no two schemas matched and the grammar cache never hit.",
+      "title": "The schema lists each visitor's own booking numbers. What does that cost?",
+      "text": "The other cost The schema lists each visitor's own booking numbers. What does that cost? 150 grammars compiled, against 3 with one schema per tenant 5.0 s time to first token of actions, p90 57.9% attainment, from 93.5% No two schemas match, so no compiled grammar is reused and actions queue for the compiler.",
       "href": "../slides/day2.html#compile-queue"
     },
     {
@@ -833,8 +851,8 @@
       "id": "format-tokens",
       "n": 45,
       "session": 4,
-      "title": "Indented JSON spends a third more tokens and is cut at the answer cap",
-      "text": "Lab 2.4 · task 5 Indented JSON spends a third more tokens and is cut at the answer cap Output style Tokens per action Actions valid Compact 47 98.5% Indented 62 37.8% Answer cap of 64 tokens. A grammar decides which tokens come next, not how many the request allows.",
+      "title": "The same action, compact or indented: does the engine care?",
+      "text": "The output style The same action, compact or indented: does the engine care? Output style Tokens per action Actions valid Compact 47 98.5% Indented 62 37.8% Answer cap: 64 tokens. A grammar decides which tokens come next, not how many the request allows.",
       "href": "../slides/day2.html#format-tokens"
     },
     {
@@ -843,7 +861,7 @@
       "n": 46,
       "session": 4,
       "title": "Count good actions: parsed, complete and on time",
-      "text": "Lab 2.4 · the settings Count good actions: parsed, complete and on time Setting Good actions Attainment Format in the prompt only 88.1% 93.5% Grammar, mask after the step 78.4% 82.9% Schema per request 37.0% 57.9% Precomputed mask in overlap, schema per tenant, compact 94.0% 93.5% Synthetic: the course simulator, 8 users, 240 requests on a rescheduled evening.",
+      "text": "The measure for actions Count good actions: parsed, complete and on time Setting Attainment Good actions Format in the prompt only 93.5% 88.1% Grammar, mask after the step 82.9% 78.4% Schema per request 57.9% 37.0% Precomputed mask, schema per tenant, compact 93.5% 94.0%",
       "href": "../slides/day2.html#good-actions"
     },
     {
@@ -870,7 +888,7 @@
       "n": 49,
       "session": 4,
       "title": "Read the gauges, keep steps short, price what each request adds to a step",
-      "text": "Day 2 · three things to keep Read the gauges, keep steps short, price what each request adds to a step Gauges before settings Queueing and preemption look alike in latency and need opposite fixes. Short steps Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective. Slots and masks Three rank-16 adapter slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.",
+      "text": "Day 2 · three things to keep Read the gauges, keep steps short, price what each request adds to a step Gauges before settings Queueing and preemption look alike in latency and need opposite fixes. Short steps Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective. Slots and masks Three rank-16 slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.",
       "href": "../slides/day2.html#day-2-recap"
     },
     {
@@ -878,8 +896,8 @@
       "id": "tomorrow-precision-and-models",
       "n": 50,
       "session": 4,
-      "title": "Tomorrow: fewer bits, a draft model and the card itself, each against a quality floor",
-      "text": "Next Tomorrow: fewer bits, a draft model and the card itself, each against a quality floor Keep the three diagnoses and the isolation test: the capstone report starts from them. Read the abstract of AWQ or LLM.int8() (in the sources). Compare the L40S and the L4 in data/accelerators.json: memory, bandwidth and operations per second.",
+      "title": "Tomorrow: fewer bits per number, guessed tokens, and the choice of card",
+      "text": "Next Tomorrow: fewer bits per number, guessed tokens, and the choice of card Keep the three diagnoses and the isolation test: the capstone report starts from them. Read the abstract of AWQ or LLM.int8() (in the sources). Compare the L40S and the L4 in data/accelerators.json: memory, bandwidth, operations per second.",
       "href": "../slides/day2.html#tomorrow-precision-and-models"
     },
     {
@@ -896,8 +914,8 @@
       "id": "where-day-2-left-us",
       "n": 2,
       "session": 0,
-      "title": "A tuned engine still drowns at the peak in 16-bit weights",
-      "text": "Where Day 2 left us A tuned engine still drowns at the peak in 16-bit weights 0.49 good requests per second at 8 users, tuned on Day 2 2.1 requests per second arriving in the first minutes of the peak 0% of those requests meet the objective in 16 bits Day 2 tripled the baseline's goodput. The memory is still full of weights.",
+      "title": "The tuned engine meets the evening peak",
+      "text": "Where Day 2 left us The tuned engine meets the evening peak 0.49 good requests per second at 8 users, tuned on Day 2 2.1 requests per second arriving in the first minutes of the peak 0% of those requests meet the objective in 16 bits Day 2 tripled the baseline's goodput. The memory is still full of weights.",
       "href": "../slides/day3.html#where-day-2-left-us"
     },
     {
@@ -915,7 +933,7 @@
       "n": 4,
       "session": 0,
       "title": "Every change is judged on goodput and on quality in both languages",
-      "text": "The rule for today Every change is judged on goodput and on quality in both languages Quality floors Arabic 0.73 and English 0.81: the base model's scores less three points. A variant passes when it is at or above both. The evaluation set 600 items, 300 per language, a third with long event-terms documents. Recorded outcomes, synthetic. Scores are reported with 95% intervals; comparisons on the same items are paired.",
+      "text": "The rule for today Every change is judged on goodput and on quality in both languages Quality floors A quality floor is the lowest score a variant may have: Arabic 0.73, English 0.81, three points under the base model. The evaluation set 600 items, 300 per language, a third with long event-terms documents. Recorded outcomes, synthetic. Each score comes with its 95% interval: the range of true scores that fit the items seen.",
       "href": "../slides/day3.html#two-numbers-per-change"
     },
     {
@@ -924,7 +942,7 @@
       "n": 5,
       "session": 0,
       "title": "Cheaper tokens, same quality",
-      "text": "Today Cheaper tokens, same quality Session 1 · Quantised weights in the engine Fewer bytes per weight free memory for the cache; the kernel decides which steps get faster. Session 2 · Cache precision buys concurrency An 8-bit cache doubles the blocks; long contexts pay for it first. Session 3 · Speculative decoding A small model guesses, the large one checks: faster when the engine is quiet, a cost when it is full. Session 4 · Choosing the accelerator for the workload A larger card pays when traffic fills its batch; a spare card is cheaper in small cards.",
+      "text": "Today Cheaper tokens, same quality Session 1 · Quantised weights in the engine What fewer bits per weight change: memory, speed, and quality in two languages. Session 2 · Cache precision buys concurrency What an 8-bit cache gains, and what it loses. Session 3 · Speculative decoding A small model guesses and the large one checks, measured at low and at high load. Session 4 · Choosing the accelerator for the workload Which card, and how many, for next season's peak.",
       "href": "../slides/day3.html#agenda"
     },
     {
@@ -941,8 +959,8 @@
       "id": "formats",
       "n": 7,
       "session": 1,
-      "title": "Weights in 8 or 4 bits halve or quarter the bytes each step reads",
-      "text": "Number formats Weights in 8 or 4 bits halve or quarter the bytes each step reads Format Bytes per weight Runs on the L4 How BF16 2 Yes As trained FP8 1 Yes, FP8 tensor cores Per-channel scales, often without calibration data INT4 (weight-only) 0.53 Yes, unpacked to 16 bits Group scales, calibration: AWQ, GPTQ 4-bit counts 0.53 bytes: the scales take the rest. The L4 sheet's FP8 rate is twice its BF16 rate.",
+      "title": "Quantisation stores each number in fewer bits",
+      "text": "Number formats Quantisation stores each number in fewer bits Format of the weights Bytes per weight Runs on the L4 How the numbers are scaled BF16 (16 bits) 2 Yes As trained FP8 (8 bits) 1 Yes, FP8 tensor cores One scale per channel INT4 (4 bits) 0.53 Yes One per small group, tuned on sample text: AWQ, GPTQ Not 0.5: the scales take the rest.",
       "href": "../slides/day3.html#formats"
     },
     {
@@ -950,8 +968,8 @@
       "id": "memory-freed",
       "n": 8,
       "session": 1,
-      "title": "8-bit weights free 8.2 GB, and the cache more than triples",
-      "text": "Lab 3.1 · task 1 8-bit weights free 8.2 GB, and the cache more than triples BF16: 16.4 GB of weights 1,525 blocks FP8: 8.2 GB 5,001 blocks INT4: 4.3 GB 6,635 blocks In conversations of 2,000 tokens: 12, 40 and 53.",
+      "title": "Same card, smaller weights. How many cache blocks?",
+      "text": "Memory Same card, smaller weights. How many cache blocks? BF16: 16.4 GB of weights 1,525 blocks FP8: 8.2 GB 5,001 blocks INT4: 4.3 GB 6,635 blocks In conversations of 2,000 tokens: 12, 40 and 53.",
       "href": "../slides/day3.html#memory-freed"
     },
     {
@@ -959,8 +977,8 @@
       "id": "peak-by-format",
       "n": 9,
       "session": 1,
-      "title": "At the peak, 16-bit weights serve no one and 8-bit weights serve most",
-      "text": "Lab 3.1 · task 2 At the peak, 16-bit weights serve no one and 8-bit weights serve most Weights Goodput (req/s) Attainment p90 TTFT BF16 0.00 0% 312 s FP8 1.59 82% 3.7 s INT4 1.89 96% 1.4 s Open loop, first five minutes of the evening peak (2.1 requests per second), one L4, cap 32. Synthetic: the course simulator.",
+      "title": "Which format would you ship for the evening peak?",
+      "text": "Three formats under load Which format would you ship for the evening peak? Weights Goodput (req/s) Attainment p90 TTFT BF16 0.00 0% 312 s FP8 1.59 82% 3.7 s INT4 1.89 96% 1.4 s Open loop, first five minutes of the peak (2.1 requests per second), one L4, cap 32. Synthetic.",
       "href": "../slides/day3.html#peak-by-format"
     },
     {
@@ -968,8 +986,8 @@
       "id": "kernel-paths",
       "n": 10,
       "session": 1,
-      "title": "4-bit weights are unpacked to 16 bits; FP8 multiplies in 8 bits",
-      "text": "Inside the engine 4-bit weights are unpacked to 16 bits; FP8 multiplies in 8 bits Format Weights read per step Matrix multiply on the L4 Extra work BF16 16.4 GB 16-bit, 121 TFLOPS None FP8 weights and activations (W8A8) 8.2 GB 8-bit, 242.5 TFLOPS Scale the activations 4-bit weight-only (W4A16) 4.3 GB 16-bit, 121 TFLOPS Unpack every weight in the kernel A step with few tokens reads weights (memory-bound); a step with a prefill chunk multiplies (compute-bound). The two formats win different steps.",
+      "title": "The weights are small in memory. Is the multiplication small too?",
+      "text": "Inside the engine The weights are small in memory. Is the multiplication small too? Format Weights read per step Matrix multiply on the L4 Extra work BF16 16.4 GB 16-bit, 121 TFLOPS None FP8 8.2 GB 8-bit, 242.5 TFLOPS Scale the activations INT4 4.3 GB 16-bit, 121 TFLOPS Unpack every weight INT4 here is weight-only (W4A16): 4-bit weights, 16-bit arithmetic. FP8 here is W8A8: both in 8 bits.",
       "href": "../slides/day3.html#kernel-paths"
     },
     {
@@ -977,8 +995,8 @@
       "id": "format-crossover",
       "n": 11,
       "session": 1,
-      "title": "Above 107 tokens per step, 4-bit weights are slower than FP8",
-      "text": "Lab 3.1 · task 3 Above 107 tokens per step, 4-bit weights are slower than FP8 Tokens in the step BF16 FP8 4-bit 16 72 ms 38 ms 22 ms 64 72 ms 38 ms 25 ms 107 72 ms 38 ms 38 ms 256 76 ms 40 ms 86 ms 1,024 295 ms 149 ms 338 ms Step time from the course's step model on one L4. The Day 2 budget puts up to 1,024 tokens in a step.",
+      "title": "Which format gives the shortest step?",
+      "text": "Small steps and large steps Which format gives the shortest step? Tokens in the step BF16 FP8 4-bit 16 72 ms 38 ms 22 ms 64 72 ms 38 ms 25 ms 107 72 ms 38 ms 38 ms 256 76 ms 40 ms 86 ms 1,024 295 ms 149 ms 338 ms A step with few tokens waits for reads, and 4-bit reads least. A step with a prompt chunk waits for arithmetic, and FP8 is fastest there.",
       "href": "../slides/day3.html#format-crossover"
     },
     {
@@ -986,8 +1004,8 @@
       "id": "quality-by-language",
       "n": 12,
       "session": 1,
-      "title": "4-bit weights lose seven points in Arabic and almost none in English",
-      "text": "Lab 3.1 · tasks 3 and 4 4-bit weights lose seven points in Arabic and almost none in English Weights Arabic (95% interval) English (95% interval) Both floors BF16 0.763 (0.712 to 0.808) 0.843 (0.798 to 0.880) Pass FP8 0.757 (0.705 to 0.802) 0.837 (0.791 to 0.874) Pass INT4 0.693 (0.639 to 0.743) 0.833 (0.787 to 0.871) Fails Arabic Floors: Arabic 0.73, English 0.81. 300 items per language, recorded outcomes, synthetic.",
+      "title": "Does every format stay above both floors?",
+      "text": "Quality Does every format stay above both floors? Weights English (95% interval) Arabic (95% interval) Both floors BF16 0.843 (0.798 to 0.880) 0.763 (0.712 to 0.808) Pass FP8 0.837 (0.791 to 0.874) 0.757 (0.705 to 0.802) Pass INT4 0.833 (0.787 to 0.871) 0.693 (0.639 to 0.743) Fails Arabic Floors: Arabic 0.73, English 0.81. 300 items per language, recorded outcomes, synthetic.",
       "href": "../slides/day3.html#quality-by-language"
     },
     {
@@ -996,7 +1014,7 @@
       "n": 13,
       "session": 1,
       "title": "One serving table collects every variant you try this week",
-      "text": "Lab 3.1 · task 5 One serving table collects every variant you try this week Variant Weights Blocks Attainment Arabic English BF16 weights, BF16 cache 16.4 GB 1,525 0% 0.763 0.843 FP8 weights, BF16 cache 8.2 GB 5,001 82% 0.757 0.837 INT4 weights, BF16 cache 4.3 GB 6,635 96% 0.693 0.833 Labs 3.2 and 3.3 add rows, and Lab 3.4 a column for the card. The capstone's design document starts from this table.",
+      "text": "Keeping the evidence One serving table collects every variant you try this week Variant Weights Blocks Attainment Arabic English BF16 weights, BF16 cache 16.4 GB 1,525 0% 0.763 0.843 FP8 weights, BF16 cache 8.2 GB 5,001 82% 0.757 0.837 INT4 weights, BF16 cache 4.3 GB 6,635 96% 0.693 0.833 Labs 3.2 and 3.3 add rows, and Lab 3.4 a column for the card. The capstone's design document starts from this table.",
       "href": "../slides/day3.html#serving-table"
     },
     {
@@ -1031,8 +1049,8 @@
       "id": "cache-bytes",
       "n": 17,
       "session": 2,
-      "title": "An 8-bit cache stores each key and value in one byte: twice the blocks",
-      "text": "Lab 3.2 · task 1 An 8-bit cache stores each key and value in one byte: twice the blocks 147,456 bytes per token, 16-bit cache 73,728 bytes per token, 8-bit cache 10,002 blocks with 8-bit weights and cache 2 × 36 layers × 8 key-value heads × 128 × bytes per value.",
+      "title": "The cache is made of numbers too. What if they also took one byte?",
+      "text": "The cache in fewer bits The cache is made of numbers too. What if they also took one byte? 147,456 bytes per token, 16-bit cache 73,728 bytes per token, 8-bit cache 10,002 blocks with 8-bit weights and cache 2 × 36 layers × 8 key-value heads × 128 × bytes per value.",
       "href": "../slides/day3.html#cache-bytes"
     },
     {
@@ -1040,8 +1058,8 @@
       "id": "cache-gain",
       "n": 18,
       "session": 2,
-      "title": "With an 8-bit cache, one card meets the objective in the first minutes of the peak",
-      "text": "Lab 3.2 · task 2 With an 8-bit cache, one card meets the objective in the first minutes of the peak Cache Mean running Mean waiting Cache in use Attainment p90 TTFT BF16 23.8 1.24 36% 82% 3.7 s FP8 16.4 0.00 14% 100% 0.12 s Per million good output tokens: 4.69 SAR before, 3.77 after (case prices). The 16-bit cache was only a third full: the gain came from reading half the bytes every step.",
+      "title": "Same card, same weights, same peak. What does an 8-bit cache change?",
+      "text": "The peak, with each cache Same card, same weights, same peak. What does an 8-bit cache change? Cache Mean running Mean waiting Cache in use Attainment p90 TTFT BF16 23.8 1.24 36% 82% 3.7 s FP8 16.4 0.00 14% 100% 0.12 s The 16-bit cache was only a third full, so the gain is not the extra room. Every step now reads half the cache bytes. Per million good output tokens: 4.69 SAR before, 3.77 after (case prices).",
       "href": "../slides/day3.html#cache-gain"
     },
     {
@@ -1049,8 +1067,8 @@
       "id": "long-context-loss",
       "n": 19,
       "session": 2,
-      "title": "The loss is all in long contexts, and mostly in Arabic",
-      "text": "Lab 3.2 · task 3 The loss is all in long contexts, and mostly in Arabic Items 16-bit cache 8-bit cache Change Arabic, short 0.777 0.777 0.0 Arabic, long (103 items) 0.718 0.670 −4.8 points English, short 0.848 0.848 0.0 English, long (109 items) 0.817 0.807 −0.9 points Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 10,000 tokens.",
+      "title": "Where does the 8-bit cache lose quality?",
+      "text": "What it costs Where does the 8-bit cache lose quality? Items 16-bit cache 8-bit cache Change English, short 0.848 0.848 0.0 Arabic, short 0.777 0.777 0.0 English, long (109 items) 0.817 0.807 −0.92 points Arabic, long (103 items) 0.718 0.670 −4.85 points Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 10,000 tokens.",
       "href": "../slides/day3.html#long-context-loss"
     },
     {
@@ -1058,8 +1076,8 @@
       "id": "paired-difference",
       "n": 20,
       "session": 2,
-      "title": "Paired on the same items, the Arabic loss is real; separate intervals hide it",
-      "text": "Lab 3.2 · task 4 Paired on the same items, the Arabic loss is real; separate intervals hide it Paired difference, Arabic long −4.8 points, 95% bootstrap interval −9.7 to −1.0: the whole interval below zero. Two separate intervals 0.625 to 0.796 and 0.574 to 0.753: they overlap, and a reader would call it noise. d = items[(items.lang == \"ar\") & (items.context == \"long\")] S.paired_diff(list(d.w_fp8), list(d.kv_fp8)) # (-0.0485, (-0.0971, -0.0097))",
+      "title": "The Arabic score fell from 0.718 to 0.670. Could that be chance?",
+      "text": "Is it real? The Arabic score fell from 0.718 to 0.670. Could that be chance? Two separate intervals 0.625 to 0.796 and 0.574 to 0.753. They overlap. The same items, one by one A paired difference compares the two answers to each item: −4.85 points, interval −9.7 to −1.0. The loss is real. d = items[(items.lang == \"ar\") & (items.context == \"long\")] S.paired_diff(list(d.w_fp8), list(d.kv_fp8)) # (-0.0485, (-0.0971, -0.0097))",
       "href": "../slides/day3.html#paired-difference"
     },
     {
@@ -1067,8 +1085,8 @@
       "id": "cache-decision",
       "n": 21,
       "session": 2,
-      "title": "The 8-bit cache passes the floors; the long-document loss is the Director's call",
-      "text": "Lab 3.2 · task 5 The 8-bit cache passes the floors; the long-document loss is the Director's call Decision. Arabic 0.740 and English 0.833 overall, both above the floors, and one card meets the objective at the peak. Long Arabic documents lose about five points: the head of visitor digital services accepts that loss, or long-document requests keep a 16-bit cache in a pool of their own. Stretch: a second pool for long contexts keeps Arabic at 0.757, and costs a card.",
+      "title": "The 8-bit cache passes both floors, with one loss to accept by name",
+      "text": "The decision The 8-bit cache passes both floors, with one loss to accept by name Decision. Arabic 0.740 and English 0.833 overall, both above the floors, and one card meets the objective at the peak. Long Arabic documents lose about five points. The head of visitor digital services accepts that loss, or long documents keep a 16-bit cache on a card of their own. That second option keeps Arabic at 0.757, and costs a card.",
       "href": "../slides/day3.html#cache-decision"
     },
     {
@@ -1103,8 +1121,8 @@
       "id": "draft-and-verify",
       "n": 25,
       "session": 3,
-      "title": "A small model drafts a few tokens; the base model checks them in one step",
-      "text": "Speculative decoding A small model drafts a few tokens; the base model checks them in one step Draft Qwen3-0.6B proposes k tokens Verify the base scores all k at once Keep the correct run, plus one token of its own With greedy decoding the answer is exactly what the base model alone would have written.",
+      "title": "In speculative decoding a small model guesses, the base model checks",
+      "text": "A different idea In speculative decoding a small model guesses, the base model checks Draft the draft model, Qwen3-0.6B, proposes k tokens Verify the base model checks all k Keep the correct run, plus one token of its own One read of the base model's weights can now yield several tokens. If each step takes the most likely token (greedy decoding), the answer is exactly the base model's own.",
       "href": "../slides/day3.html#draft-and-verify"
     },
     {
@@ -1112,8 +1130,8 @@
       "id": "tokens-per-step",
       "n": 26,
       "session": 3,
-      "title": "The draft is accepted less in Arabic: 1.8 tokens a step against 2.4",
-      "text": "Lab 3.3 · tasks 1 and 2 The draft is accepted less in Arabic: 1.8 tokens a step against 2.4 Language Per-token acceptance Predicted tokens per step (k = 3) Measured Arabic 0.46 1.77 1.75 English 0.66 2.38 2.39 Expected tokens per step: (1 − ak+1) / (1 − a). Acceptance figures are synthetic.",
+      "title": "With three guesses a step, how many tokens do you get?",
+      "text": "What a guess is worth With three guesses a step, how many tokens do you get? Language Acceptance rate Predicted tokens per step (k = 3) Measured English 0.66 2.38 2.39 Arabic 0.46 1.77 1.75 The acceptance rate a is the share of guesses the base model keeps. Synthetic. Expected tokens per step: (1 − ak+1) / (1 − a).",
       "href": "../slides/day3.html#tokens-per-step"
     },
     {
@@ -1121,8 +1139,8 @@
       "id": "two-loads",
       "n": 27,
       "session": 3,
-      "title": "Speculation cuts TPOT by a fifth when quiet and costs a fifth of attainment at the peak",
-      "text": "Lab 3.3 · tasks 3 and 4 Speculation cuts TPOT by a fifth when quiet and costs a fifth of attainment at the peak Load Speculation TPOT p50 p90 TTFT Attainment Blocks 4 users Off 42 ms 0.56 s 100% 10,002 4 users On, k = 3 35 ms 0.64 s 100% 5,054 64 users Off 94 ms 4.2 s 89% 10,002 64 users On, k = 3 74 ms 6.0 s 70% 5,054 8-bit weights and cache. The draft's weights and cache take half the blocks. Synthetic.",
+      "title": "Does speculation help at 4 users? And at 64?",
+      "text": "The same setting, twice Does speculation help at 4 users? And at 64? Load Speculation TPOT p50 p90 TTFT Attainment 4 users Off 42 ms 0.56 s 100% 4 users On, k = 3 35 ms 0.64 s 100% 64 users Off 94 ms 4.2 s 89% 64 users On, k = 3 74 ms 6.0 s 70% The draft model's weights and cache take half the blocks: 10,002 become 5,054, so requests wait longer to start. 8-bit weights and cache; synthetic.",
       "href": "../slides/day3.html#two-loads"
     },
     {
@@ -1130,8 +1148,8 @@
       "id": "identical-outputs",
       "n": 28,
       "session": 3,
-      "title": "Not one recorded answer changed; the rule is about load",
-      "text": "Lab 3.3 · task 5 Not one recorded answer changed; the rule is about load 0 of 600 items answered differently with speculation Rule On in the quiet hours, off at the evening peak. A schedule by hour can switch it.",
+      "title": "The theory says the answers are identical. How many of 600 changed?",
+      "text": "Trust, then check The theory says the answers are identical. How many of 600 changed? 0 of 600 items answered differently with speculation So the rule is about load Decide from the load you measured, not from quality. A schedule by hour can switch it.",
       "href": "../slides/day3.html#identical-outputs"
     },
     {
@@ -1167,7 +1185,7 @@
       "n": 32,
       "session": 4,
       "title": "Next season brings three times today's peak: which card, and how many?",
-      "text": "The question of the afternoon Next season brings three times today's peak: which card, and how many? Card Memory Bandwidth 16-bit dense FP8 dense SAR per hour T4 16 GB 320 GB/s 65 TFLOPS none 2.30 L4 24 GB 300 GB/s 121 TFLOPS 242.5 TFLOPS 4.10 L40S 48 GB 864 GB/s 362 TFLOPS 733 TFLOPS 9.50 Figures from the vendor's sheets (dense, without sparsity). Leases are the case's fictional prices plus 0.90 SAR of node share per card. AE-307 sized devices from memory and a measured engine limit; AE-205 sized a fleet from a load test. Here a card's capacity comes from the engine's step model, before any card is leased.",
+      "text": "The question of the afternoon Next season brings three times today's peak: which card, and how many? Card Memory Bandwidth 16-bit dense FP8 dense SAR per hour T4 16 GB 320 GB/s 65 TFLOPS none 2.30 L4 24 GB 300 GB/s 121 TFLOPS 242.5 TFLOPS 4.10 L40S 48 GB 864 GB/s 362 TFLOPS 733 TFLOPS 9.50 Figures from the vendor's sheets (dense, without sparsity). Leases are fictional, with 0.90 SAR of node share per card. The method: predict a card's capacity from its sheet, before any card is leased, then check with one run.",
       "href": "../slides/day3.html#next-season"
     },
     {
@@ -1175,8 +1193,8 @@
       "id": "fit-first",
       "n": 33,
       "session": 4,
-      "title": "Fit comes first: on the T4 only 4-bit weights fit, and they fail the Arabic floor",
-      "text": "Lab 3.4 · task 1 Fit comes first: on the T4 only 4-bit weights fit, and they fail the Arabic floor Card, weights Weights Cache blocks Servable T4, 16-bit 16.4 GB 0 Does not fit T4, 4-bit 4.3 GB 3,583 Arabic 0.693 < 0.73 L4, 8-bit 8.2 GB 10,002 Yes L40S, 8-bit 8.2 GB 28,313 Yes The T4 has no FP8 or BF16 tensor cores, so the 8-bit path of Session 1 is not available on it.",
+      "title": "Which of these can serve the assistant at all?",
+      "text": "Cards and formats Which of these can serve the assistant at all? Card, weights Weights Cache blocks Servable T4, 16-bit 16.4 GB 0 Does not fit T4, 4-bit 4.3 GB 3,583 No: Arabic 0.693 < 0.73 L4, 8-bit 8.2 GB 10,002 Yes L40S, 8-bit 8.2 GB 28,313 Yes The T4 has no FP8 or BF16 tensor cores, so the 8-bit path is not available on it.",
       "href": "../slides/day3.html#fit-first"
     },
     {
@@ -1184,8 +1202,8 @@
       "id": "decode-capacity",
       "n": 34,
       "session": 4,
-      "title": "Decode capacity: the largest batch that fits the cache and keeps a step under 100 ms",
-      "text": "Lab 3.4 · task 2 Decode capacity: the largest batch that fits the cache and keeps a step under 100 ms Card, weights Batch Step Output tokens/s Per SAR-hour L4, 16-bit 11 88 ms 126 31 L4, 8-bit 73 91 ms 805 196 L40S, 16-bit 77 67 ms 1,143 120 L40S, 8-bit 206 74 ms 2,781 293 A chat sequence holds about 2,180 tokens. Both 8-bit batches are limited by the cache, not by the 100 ms step.",
+      "title": "How many answers can a card write at once, with a step under 100 ms?",
+      "text": "Writing answers How many answers can a card write at once, with a step under 100 ms? Card, weights Batch Step Output tokens/s Per SAR-hour L4, 16-bit 11 88 ms 126 31 L4, 8-bit 73 91 ms 805 196 L40S, 16-bit 77 67 ms 1,143 120 L40S, 8-bit 206 74 ms 2,781 293 A chat sequence holds about 2,180 tokens. All four batches stop at the cache, not at the 100 ms.",
       "href": "../slides/day3.html#decode-capacity"
     },
     {
@@ -1193,8 +1211,8 @@
       "id": "prefill-capacity",
       "n": 35,
       "session": 4,
-      "title": "Prefill is limited by operations, and the L40S has three times the L4's",
-      "text": "Lab 3.4 · task 2 Prefill is limited by operations, and the L40S has three times the L4's 6,836 prompt tokens per second, L4 in 8 bits 20,112 prompt tokens per second, L40S in 8 bits A step of 2,048 prompt tokens: 0.30 s on the L4 and 0.10 s on the L40S, both bound by the matrix units.",
+      "title": "The L4 reads 6,836 prompt tokens per second. And the L40S?",
+      "text": "The other phase The L4 reads 6,836 prompt tokens per second. And the L40S? 6,836 prompt tokens per second, L4 in 8 bits 20,112 prompt tokens per second, L40S in 8 bits Three times as many, because it has three times the operations per second. Its larger cache does not help here.",
       "href": "../slides/day3.html#prefill-capacity"
     },
     {
@@ -1202,8 +1220,8 @@
       "id": "by-workload",
       "n": 36,
       "session": 4,
-      "title": "Per request, the L40S costs less on both workloads at full use",
-      "text": "Lab 3.4 · task 3 Per request, the L40S costs less on both workloads at full use Card, weights Chat (req/s) SAR per 1,000 chat Summaries (req/s) SAR per 1,000 summaries L4, 16-bit 0.67 1.70 0.27 4.25 L4, 8-bit 3.31 0.34 0.84 1.35 L40S, 16-bit 4.77 0.55 1.23 2.14 L40S, 8-bit 10.82 0.24 2.58 1.02 Chat: 680 prompt tokens computed after reuse, 163 output. Summaries: 6,000 prompt tokens never reused, 250 output. One request = its prefill time plus its decode time.",
+      "title": "What does a thousand requests cost on a full card?",
+      "text": "Riyals per request What does a thousand requests cost on a full card? Card, weights Chat (req/s) SAR per 1,000 chat Summaries (req/s) SAR per 1,000 summaries L4, 16-bit 0.67 1.70 0.27 4.25 L4, 8-bit 3.31 0.34 0.84 1.35 L40S, 16-bit 4.77 0.55 1.23 2.14 L40S, 8-bit 10.82 0.24 2.58 1.02 Chat: 680 prompt tokens computed after reuse, 163 output. Summaries: 6,000 prompt tokens never reused, 250 output.",
       "href": "../slides/day3.html#by-workload"
     },
     {
@@ -1211,8 +1229,8 @@
       "id": "bracket-prediction",
       "n": 37,
       "session": 4,
-      "title": "The simulator holds the objective at 80% of the prediction and fails at 150%",
-      "text": "Lab 3.4 · task 4 The simulator holds the objective at 80% of the prediction and fails at 150% Replayed load on one L4, 8-bit, cap 73 Attainment TTFT p90 80% of the predicted 3.31 requests/s 100% 0.43 s 150% of the prediction 50.4% 5.7 s Two minutes of the evening peak, replayed faster. The knee sits between the prediction and 150% of it.",
+      "title": "Can one L4 really serve 3.31 chat requests per second?",
+      "text": "The prediction under load Can one L4 really serve 3.31 chat requests per second? Replayed load on one L4, 8-bit, cap 73 Attainment TTFT p90 3.0 requests/s, 91% of the predicted 3.31 100% 0.43 s 5.6 requests/s, 170% 50.4% 5.7 s The knee lies between the two runs. Plan at 80% of the prediction: the rest is room for a bad evening.",
       "href": "../slides/day3.html#bracket-prediction"
     },
     {
@@ -1220,8 +1238,8 @@
       "id": "spare-card",
       "n": 38,
       "session": 4,
-      "title": "Without a spare card one L40S is cheapest; with one spare, four L4s are",
-      "text": "Lab 3.4 · task 5 Without a spare card one L40S is cheapest; with one spare, four L4s are Card, 8-bit Cards at 80% SAR per hour With one spare SAR per hour L4 3 12.30 4 16.40 L40S 1 9.50 2 19.00 Next season's peak: 6.4 requests per second. AE-205's rule of headroom and a spare, applied per card: a spare is a whole card, so smaller cards cost less to protect.",
+      "title": "Next season's peak is 6.4 requests per second. Which order would you sign?",
+      "text": "The order for next season Next season's peak is 6.4 requests per second. Which order would you sign? Card, 8-bit Cards at 80% SAR per hour With one spare SAR per hour L4 3 12.30 4 16.40 L40S 1 9.50 2 19.00 A spare is a whole card, so smaller cards cost less to protect.",
       "href": "../slides/day3.html#spare-card"
     },
     {
@@ -1229,8 +1247,8 @@
       "id": "card-method",
       "n": 39,
       "session": 4,
-      "title": "Choose a card in four steps, then bracket the result with a run",
-      "text": "The method Choose a card in four steps, then bracket the result with a run Fit weights, cache, formats the card runs Quality the format passes both floors Capacity prefill and decode at the objective Price per request, then cards for the peak with a spare AE-312 turns this capacity into a cost over a whole day and compares it with a hosted quote.",
+      "title": "Choose a card in four steps, then check the result with a run",
+      "text": "The method Choose a card in four steps, then check the result with a run Fit weights, cache, formats the card runs Quality the format passes both floors Capacity prefill and decode at the objective Price per request, then cards for the peak with a spare",
       "href": "../slides/day3.html#card-method"
     },
     {
@@ -1257,7 +1275,7 @@
       "n": 42,
       "session": 4,
       "title": "Measure quality per language, pair the comparison, fill the card's batch",
-      "text": "Day 3 · three things to keep Measure quality per language, pair the comparison, fill the card's batch Per language 4-bit weights pass in English and fail in Arabic. An average would have shipped them. Paired The cache's long-context loss is real on the same items and invisible in two separate intervals. Memory is the currency Weights, cache precision and the draft model trade in the same 24 GB; a larger card pays only when traffic fills its batch.",
+      "text": "Day 3 · three things to keep Measure quality per language, pair the comparison, fill the card's batch Per language 4-bit weights pass in English and fail in Arabic. An average would have shipped them. Paired The cache's long-context loss is real on the same items and invisible in two separate intervals. Memory is the currency Weights, cache and the draft model share the same 24 GB; a larger card pays only when traffic fills its batch.",
       "href": "../slides/day3.html#day-3-recap"
     },
     {
@@ -1265,8 +1283,8 @@
       "id": "tomorrow-topology",
       "n": 43,
       "session": 4,
-      "title": "Tomorrow: several cards, the router, the queue and the tail",
-      "text": "Next Tomorrow: several cards, the router, the queue and the tail Bring your serving table and your card plan: the capstone starts from them. Read the abstract of DistServe or Splitwise (in the sources). Little's law says L = λW. At today's peak, what are λ and W for the assistant, and what is L?",
+      "title": "Tomorrow: several cards, the router, the queue and the slowest requests",
+      "text": "Next Tomorrow: several cards, the router, the queue and the slowest requests Bring your serving table and your card plan: the capstone starts from them. Read the abstract of DistServe or Splitwise (in the sources). About two requests arrive each second and each stays about nine seconds. How many are inside the engine at once?",
       "href": "../slides/day3.html#tomorrow-topology"
     },
     {
@@ -1284,7 +1302,7 @@
       "n": 2,
       "session": 0,
       "title": "One card in 8 bits meets the objective in the first minutes of the peak",
-      "text": "Where Day 3 left us One card in 8 bits meets the objective in the first minutes of the peak 100% attainment, 8-bit weights and cache, first five minutes of the peak 2.5 good requests per second one replica sustains 3 + 1 L4 cards in 8 bits for next season's peak, with one spare Today: a festival's closing night, several cards, the waiting queue and the tail.",
+      "text": "Where Day 3 left us One card in 8 bits meets the objective in the first minutes of the peak 100% attainment, 8-bit weights and cache, first five minutes of the peak 2.5 good requests per second one replica, a full copy of the engine and model, sustains 3 + 1 L4 cards in 8 bits for next season's peak, with one spare Today: a festival's closing night, several cards and the waiting queue.",
       "href": "../slides/day4.html#where-day-3-left-us"
     },
     {
@@ -1302,7 +1320,7 @@
       "n": 4,
       "session": 0,
       "title": "Across replicas and cards",
-      "text": "Today Across replicas and cards Session 1 · Disaggregated prefill and decode Separate pools stop prefills from stalling decodes, at the price of moving the cache. Session 2 · Routing across replicas Where a request lands decides whether its prefix is already cached. Session 3 · Queueing, answer length and the tail Near the knee, the order of the queue decides who waits, and aging bounds the worst wait. Session 4 · One model on two cards Splitting a model that fits on one card pays only on a fast link, and makes one failure domain.",
+      "text": "Today Across replicas and cards Session 1 · Disaggregated prefill and decode When it pays to run the two phases on separate cards. Session 2 · Routing across replicas Which replica should get a request, and what to watch. Session 3 · Queueing, answer length and the tail What waiting does near full load, and who should wait. Session 4 · One model on two cards One model split over two cards, or two copies of it.",
       "href": "../slides/day4.html#agenda"
     },
     {
@@ -1319,8 +1337,8 @@
       "id": "split-the-phases",
       "n": 6,
       "session": 1,
-      "title": "Prefill on one pool, decode on another, the cache moved between them",
-      "text": "Disaggregation Prefill on one pool, decode on another, the cache moved between them Prefill pool computes the prompt Transfer the prompt's cache, over the link Decode pool steps never carry a prompt Each pool can be sized and configured for its phase. The price: the transfer, and two pools to keep busy.",
+      "title": "Disaggregation runs prefill on one pool of cards and decode on another",
+      "text": "Two phases, two cards Disaggregation runs prefill on one pool of cards and decode on another Prefill pool computes the prompt Transfer the prompt's cache, over the link Decode pool steps never carry a prompt Each pool can be sized and configured for its phase. The price: the transfer, and two pools to keep busy.",
       "href": "../slides/day4.html#split-the-phases"
     },
     {
@@ -1328,8 +1346,8 @@
       "id": "predict-pools",
       "n": 7,
       "session": 1,
-      "title": "One prefill card would be busy 38% of the time; the transfer costs 12 ms",
-      "text": "Lab 4.1 · tasks 1 and 2 One prefill card would be busy 38% of the time; the transfer costs 12 ms 38% busy share of one prefill card, 2.7 requests a second, half with documents 34 sequences decoding at once, by Little's law 12 ms cache transfer for the mean prompt; 37 ms for 10,000 tokens",
+      "title": "Two cards, one for each phase. How busy is each, and what does the move cost?",
+      "text": "Sizing two pools Two cards, one for each phase. How busy is each, and what does the move cost? 38% of the time the prefill card is busy 34 answers decoding at once on the other card 12 ms cache transfer for the mean prompt; 37 ms for 10,000 tokens 2.7 requests per second, half of them with documents.",
       "href": "../slides/day4.html#predict-pools"
     },
     {
@@ -1337,8 +1355,8 @@
       "id": "predict-steps",
       "n": 8,
       "session": 1,
-      "title": "The prediction matches the supplied runs: shorter stalls when split, but no gain",
-      "text": "Lab 4.1 · tasks 3 and 4 The prediction matches the supplied runs: shorter stalls when split, but no gain Two cards Predicted longest step Stall p90 TPOT p50 Document TTFT p90 Attainment Together, chunked at 1,024 0.168 s 0.18 s 63 ms 0.88 s 96.5% Split, one prefill and one decode 0.074 s 0.13 s 74 ms 1.14 s 93.9% 32 users, 50% documents, 8-bit weights and cache. Supplied runs of the course simulator.",
+      "title": "Split the cards or keep both phases together?",
+      "text": "Prediction and run Split the cards or keep both phases together? Two cards Predicted longest step Stall p90 TPOT p50 Document TTFT p90 Attainment Together, chunked at 1,024 0.168 s 0.18 s 63 ms 0.88 s 96.5% Split, one prefill and one decode 0.074 s 0.13 s 74 ms 1.14 s 93.9% 32 users, 50% documents, 8-bit weights and cache. Supplied runs of the course simulator. The split shortens the stall, as predicted, but the objective allows 1.0 s: nothing is gained.",
       "href": "../slides/day4.html#predict-steps"
     },
     {
@@ -1346,8 +1364,8 @@
       "id": "when-it-pays",
       "n": 9,
       "session": 1,
-      "title": "With a 150 ms stall limit, only the split meets the objective",
-      "text": "Lab 4.1 · task 5 With a 150 ms stall limit, only the split meets the objective Together, stall limit 1.0 s 96.5% Split, stall limit 1.0 s 93.9% Together, stall limit 0.15 s 13.0% Split, stall limit 0.15 s 92.2% Condition. Disaggregation pays when the pause limit is shorter than a step that carries a prompt chunk.",
+      "title": "A voice channel would allow a pause of only 0.15 s. Who meets it?",
+      "text": "Another channel A voice channel would allow a pause of only 0.15 s. Who meets it? Together, stall limit 1.0 s 96.5% Split, stall limit 1.0 s 93.9% Together, stall limit 0.15 s 13.0% Split, stall limit 0.15 s 92.2% Condition. Disaggregation pays when the pause limit is shorter than a step that carries a prompt chunk.",
       "href": "../slides/day4.html#when-it-pays"
     },
     {
@@ -1382,8 +1400,8 @@
       "id": "block-hash-recall",
       "n": 13,
       "session": 2,
-      "title": "A replica reuses a block only if every token before it, and its salt or adapter, match",
-      "text": "Recall: the engine's prefix cache A replica reuses a block only if every token before it, and its salt or adapter, match Each full block of 16 tokens is hashed with the hash of the block before it and extra keys: the cache salt, the adapter. The stable-first layout (AE-312) puts the shared instructions in the first blocks; a conversation's history follows. Each replica holds its own blocks: a history computed on one is a miss on another.",
+      "title": "A replica reuses a block only if every token before it matches",
+      "text": "What a copy remembers A replica reuses a block only if every token before it matches Each block's hash includes the block before it, and the tenant's salt or adapter. The shared instructions come first in the prompt, then the conversation's history. Each replica holds only the blocks it computed itself.",
       "href": "../slides/day4.html#block-hash-recall"
     },
     {
@@ -1391,8 +1409,8 @@
       "id": "where-it-lands",
       "n": 14,
       "session": 2,
-      "title": "Round robin sends a conversation's next turn to a replica that has not seen it",
-      "text": "Routing Round robin sends a conversation's next turn to a replica that has not seen it Each replica has its own cache: history computed on one is not on another. A prefix-aware router sends each turn where its prefix is cached. Affinity piles bursts on one replica unless the router also watches load. Recap from AE-307: inference-aware gateways. Here the question is narrower: what affinity does to one tenant's night and to the tail of the objective.",
+      "title": "The visitor asks a second question. Which replica should answer?",
+      "text": "Three replicas, one conversation The visitor asks a second question. Which replica should answer? Round robin takes the replicas in turn, so the next turn usually lands where its history is not cached. A prefix-aware router sends it where its history is. The risk: one replica collects a burst, unless the router also watches load.",
       "href": "../slides/day4.html#where-it-lands"
     },
     {
@@ -1400,8 +1418,8 @@
       "id": "closing-night",
       "n": 15,
       "session": 2,
-      "title": "Affinity with a load limit serves 99% on the closing night; round robin 94%",
-      "text": "Lab 4.2 · tasks 1 to 3 Affinity with a load limit serves 99% on the closing night; round robin 94% Router, 3 replicas Hit rate p90 TTFT Attainment Round robin 77.3% 1.55 s 93.5% By conversation, no limit 80.8% 3.77 s 78.7% By conversation, limit 24 77.9% 0.78 s 99.4% The evening peak played four times faster: about 8 requests per second. Synthetic: the course simulator.",
+      "title": "Which router serves the closing night best?",
+      "text": "The closing night Which router serves the closing night best? Router, 3 replicas Hit rate p90 TTFT Attainment Round robin 77.3% 1.55 s 93.5% By conversation, no limit 80.8% 3.77 s 78.7% By conversation, at most 24 requests 77.9% 0.78 s 99.4% Hit rate: the share of prompt tokens found in the cache. The evening peak played four times faster, about 8 requests per second. Synthetic.",
       "href": "../slides/day4.html#closing-night"
     },
     {
@@ -1409,8 +1427,8 @@
       "id": "hot-spot",
       "n": 16,
       "session": 2,
-      "title": "Routing by tenant puts half the night on one replica",
-      "text": "Lab 4.2 · task 4 Routing by tenant puts half the night on one replica Replica 1, arts festival 49% of requests Replica 2, concert series 33% Replica 0, heritage week 18% Attainment 52%: the arts festival's replica drowns while the heritage week's replica idles. Highest hit rate of all routers.",
+      "title": "Give each tenant its own replica, with its rules always cached. Attainment?",
+      "text": "Another design Give each tenant its own replica, with its rules always cached. Attainment? Replica 1, arts festival 49% of requests Replica 2, concert series 33% Replica 0, heritage week 18% 52%. The arts festival's replica is a hot spot: it drowns while another idles. The hit rate is the highest of all routers.",
       "href": "../slides/day4.html#hot-spot"
     },
     {
@@ -1419,7 +1437,7 @@
       "n": 17,
       "session": 2,
       "title": "Route by conversation, fall back to the least-loaded replica",
-      "text": "Lab 4.2 · task 5 Route by conversation, fall back to the least-loaded replica def by_session(engines, r, state, limit=24): i = zlib.crc32(r.session.encode()) % len(engines) if load(engines[i]) > limit: i = min(range(len(engines)), key=lambda j: load(engines[j])) return engines[i] A stable hash, so a turn finds its history; a limit, so no replica takes a burst alone.",
+      "text": "The rule in code Route by conversation, fall back to the least-loaded replica def by_session(engines, r, state, limit=24): i = zlib.crc32(r.session.encode()) % len(engines) if load(engines[i]) > limit: i = min(range(len(engines)), key=lambda j: load(engines[j])) return engines[i] A stable hash, so a turn finds its history; a limit, so no replica takes a burst alone.",
       "href": "../slides/day4.html#router-rule"
     },
     {
@@ -1454,8 +1472,8 @@
       "id": "littles-law",
       "n": 21,
       "session": 3,
-      "title": "Little's law: requests inside equal arrival rate times time inside",
-      "text": "Queueing Little's law: requests inside equal arrival rate times time inside L = λW holds for any stable system, whatever the order of service. AE-307 used it to size replicas; here it checks the instruments. The engine log gives L: running plus waiting, averaged over time. The client table gives λ and W: arrivals per second, and each request's end-to-end time. Lab 4.3 · task 1: L = 21.2 from the engine log; λW = 20.4 from the client. One L4 in 8 bits, cap 32, the peak at 1.15 times its speed.",
+      "title": "Little's law: requests inside = arrival rate × time inside",
+      "text": "Checking the instruments Little's law: requests inside = arrival rate × time inside L = λW holds for any stable system, whatever the order of service. The engine log gives L: running plus waiting, averaged over time. The client gives λ and W: arrivals per second, and end-to-end time. They agree: L = 21.2 from the engine log, λW = 20.4 from the client. One L4 in 8 bits, cap 32, the peak at 1.15 times its speed.",
       "href": "../slides/day4.html#littles-law"
     },
     {
@@ -1463,8 +1481,8 @@
       "id": "the-knee",
       "n": 22,
       "session": 3,
-      "title": "Waiting stays near zero, then 13% more load multiplies it by ten",
-      "text": "Lab 4.3 · task 2 Waiting stays near zero, then 13% more load multiplies it by ten The knee of AE-205's load test, on one card: two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic: the course simulator.",
+      "title": "Raise the arrival rate step by step. What does the wait do?",
+      "text": "One card, rising load Raise the arrival rate step by step. What does the wait do? From 1.15 to 1.3 times the peak, 13% more load multiplies the wait by ten. Two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic.",
       "href": "../slides/day4.html#the-knee"
     },
     {
@@ -1472,8 +1490,8 @@
       "id": "why-the-knee",
       "n": 23,
       "session": 3,
-      "title": "Waiting grows with utilisation over its remainder, and with the spread of service times",
-      "text": "Why the curve bends Waiting grows with utilisation over its remainder, and with the spread of service times Kingman's approximation, one server: wait ≈ ρ / (1 − ρ) × (ca² + cs²) / 2 × mean service time At ρ = 0.8 the first factor is 4; at 0.9 it is 9; at 0.95 it is 19. The assistant's answers run from 19 to 520 tokens: the service times vary widely, so cs is large. A batching engine is many servers sharing one step, so the formula gives the shape, not the number.",
+      "title": "Why does a little more load cost so much waiting?",
+      "text": "The shape of a queue Why does a little more load cost so much waiting? One server, approximately: wait ≈ ρ / (1 − ρ) × (ca² + cs²) / 2 × mean service time ρ is the utilisation, the share of time the server is busy. ca and cs measure how much arrivals and service times vary. The first factor is 4 at ρ = 0.8, 9 at 0.9 and 19 at 0.95. Answers run from 19 to 520 tokens, so cs is large. A batching engine is many servers sharing one step: use the formula for the shape, not the number.",
       "href": "../slides/day4.html#why-the-knee"
     },
     {
@@ -1481,8 +1499,8 @@
       "id": "head-of-line",
       "n": 24,
       "session": 3,
-      "title": "A 500-token answer admitted first makes the short ones behind it wait",
-      "text": "First come, first served A 500-token answer admitted first makes the short ones behind it wait With the cap reached, a new request waits until a running one finishes. First come, first served admits the next arrival, however long its answer will be. Serving the shortest job first minimises the mean wait of jobs whose lengths are known (a classic scheduling result); answer lengths are not known in advance. In vLLM: --scheduling-policy priority orders the waiting queue by a priority sent with each request, lower first, then by arrival.",
+      "title": "A long answer admitted first makes the short ones behind it wait",
+      "text": "First come, first served A long answer admitted first makes the short ones behind it wait This is head-of-line blocking: at the cap, a new request waits until a running one finishes. Shortest first admits the request with the shortest answer. It gives the lowest mean wait. The catch: nobody knows an answer's length in advance. It must be predicted. In vLLM, --scheduling-policy priority orders the queue by a priority sent with each request, lower first.",
       "href": "../slides/day4.html#head-of-line"
     },
     {
@@ -1490,8 +1508,8 @@
       "id": "shortest-first",
       "n": 25,
       "session": 3,
-      "title": "Shortest answer first lifts attainment from 84% to 94%, and long answers pay",
-      "text": "Lab 4.3 · task 3 Shortest answer first lifts attainment from 84% to 94%, and long answers pay Order of the queue Attainment TTFT p90 TTFT p99 Worst wait First come, first served 84.0% 2.23 s 2.64 s 2.73 s Shortest first, exact lengths 93.6% 1.30 s 5.63 s 8.94 s The peak at 1.3 times its speed on one L4, cap 32. Synthetic: the course simulator.",
+      "title": "Serve the shortest answer first. What happens to the waits?",
+      "text": "The same queue, reordered Serve the shortest answer first. What happens to the waits? Order of the queue Attainment TTFT p90 TTFT p99 Worst wait First come, first served 84.0% 2.23 s 2.64 s 2.73 s Shortest first, exact lengths 93.6% 1.30 s 5.63 s 8.94 s The peak at 1.3 times its speed on one L4, cap 32. Synthetic.",
       "href": "../slides/day4.html#shortest-first"
     },
     {
@@ -1499,8 +1517,8 @@
       "id": "who-pays",
       "n": 26,
       "session": 3,
-      "title": "Short answers wait a quarter as long; long answers wait twice as long",
-      "text": "Lab 4.3 · task 3 Short answers wait a quarter as long; long answers wait twice as long Answer length Mean wait, first come Mean wait, shortest first Under 100 tokens 0.80 s 0.18 s 100 to 299 tokens 0.61 s 0.48 s 300 tokens and over 0.83 s 1.69 s Long answers are event terms and access rules: often the visitors with the hardest questions.",
+      "title": "How much longer do the long answers wait?",
+      "text": "Fairness How much longer do the long answers wait? Answer length Mean wait, first come Mean wait, shortest first Under 100 tokens 0.80 s 0.18 s 100 to 299 tokens 0.61 s 0.48 s 300 tokens and over 0.83 s 1.69 s Long answers are event terms and access rules: often the visitors with the hardest questions.",
       "href": "../slides/day4.html#who-pays"
     },
     {
@@ -1508,8 +1526,8 @@
       "id": "noisy-predictions",
       "n": 27,
       "session": 3,
-      "title": "With real predictions most of the gain remains",
-      "text": "Lab 4.3 · task 4 With real predictions most of the gain remains Predicted length Attainment TTFT p90 TTFT p99 Exact 93.6% 1.30 s 5.63 s Error spread 0.5 (within about 1.6 times) 92.0% 1.46 s 7.67 s Error spread 1.0 (within about 2.7 times) 90.4% 1.86 s 7.64 s First come, first served: 84.0%. The error is log-normal on the true length.",
+      "title": "The predicted lengths are often wrong. How much of the gain is left?",
+      "text": "Predicted, not known The predicted lengths are often wrong. How much of the gain is left? Predicted length Attainment TTFT p90 TTFT p99 Exact 93.6% 1.30 s 5.63 s Mostly within 1.6 times (error spread 0.5) 92.0% 1.46 s 7.67 s Mostly within 2.7 times (error spread 1.0) 90.4% 1.86 s 7.64 s First come, first served: 84.0%.",
       "href": "../slides/day4.html#noisy-predictions"
     },
     {
@@ -1517,8 +1535,8 @@
       "id": "aging",
       "n": 28,
       "session": 3,
-      "title": "Aging bounds the worst wait at 4.4 s for two points of attainment",
-      "text": "Lab 4.3 · task 5 Aging bounds the worst wait at 4.4 s for two points of attainment Policy (error spread 0.5) Attainment TTFT p99 Worst wait Shortest first 92.0% 7.67 s 8.61 s Shortest first, aging at 4 s 89.6% 4.21 s 4.36 s Aging: a request that has waited more than 4 s goes to the front. In the simulator the engine applies it; vLLM's priority is fixed at arrival, so a gateway must apply it.",
+      "title": "Aging moves a request to the front once it has waited too long",
+      "text": "Bounding the worst wait Aging moves a request to the front once it has waited too long Policy (error spread 0.5) Attainment TTFT p99 Worst wait Shortest first 92.0% 7.67 s 8.61 s Shortest first, aging at 4 s 89.6% 4.21 s 4.36 s vLLM's priority is fixed at arrival, so the gateway must apply the aging.",
       "href": "../slides/day4.html#aging"
     },
     {
@@ -1554,7 +1572,7 @@
       "n": 32,
       "session": 4,
       "title": "Two cards can be two replicas, or one engine that splits every layer",
-      "text": "A second L4 in the node Two cards can be two replicas, or one engine that splits every layer Two replicas Each card holds the whole model and its own cache; a router chooses (Session 2). A failure stops half. Tensor parallel over two cards Each card holds half of every weight matrix and half of the cache; the halves are added after each block. A failure stops both. The two L4s talk over PCIe, with no NVLink between them.",
+      "text": "A second L4 in the node Two cards can be two replicas, or one engine that splits every layer Two replicas Each card holds the whole model and its own cache; a router chooses. Tensor parallelism Each card holds half of every weight matrix and half of the cache; their partial results are added in every layer. What fails together is a failure domain: one card each on the left, both cards on the right. The two L4s talk over PCIe, the slots of the node's board. They have no NVLink, a faster link from card to card.",
       "href": "../slides/day4.html#second-card"
     },
     {
@@ -1562,8 +1580,8 @@
       "id": "tp-cache",
       "n": 33,
       "session": 4,
-      "title": "Stored once over two cards, the weights leave a third more cache",
-      "text": "Lab 4.4 · task 1 Stored once over two cards, the weights leave a third more cache 20,004 blocks: two replicas of 10,002 26,957 blocks: one engine over two cards 8-bit weights (8.2 GB) and cache, memory use 0.90, a runtime reserve of 1.6 GB per card.",
+      "title": "Two replicas hold 20,004 blocks. How many does the split engine hold?",
+      "text": "The cache of two cards Two replicas hold 20,004 blocks. How many does the split engine hold? 20,004 blocks: two replicas of 10,002 26,957 blocks: one engine over two cards A third more: the 8.2 GB of weights is stored once, not twice.",
       "href": "../slides/day4.html#tp-cache"
     },
     {
@@ -1571,8 +1589,8 @@
       "id": "allreduce-bill",
       "n": 34,
       "session": 4,
-      "title": "Each step pays 72 all-reduces, and reads half the weights per card",
-      "text": "Lab 4.4 · task 2 Each step pays 72 all-reduces, and reads half the weights per card Decode step Sequences Step All-reduce Tokens/s on two cards Two replicas 32 each 61.2 ms 0 1,046 Tensor parallel 64 49.8 ms 4.0 ms 1,286 Two all-reduces per layer (after attention and after the feed-forward block), 36 layers. Simulator's link: about 30 µs per all-reduce plus 20 GB/s.",
+      "title": "The cards must add their partial results in every layer. Is a step still shorter?",
+      "text": "What the split costs The cards must add their partial results in every layer. Is a step still shorter? Each addition is an all-reduce, over the link: two per layer, 72 per step. Decode step Sequences All-reduce Whole step Tokens/s on two cards Two replicas 32 each 0 61.2 ms 1,046 Tensor parallel 64 4.0 ms 49.8 ms 1,286 Each card reads half the weights for 64 sequences, instead of all of them for 32.",
       "href": "../slides/day4.html#allreduce-bill"
     },
     {
@@ -1580,8 +1598,8 @@
       "id": "replay-busy",
       "n": 35,
       "session": 4,
-      "title": "At three times the peak, the split engine meets the objective and the replicas do not",
-      "text": "Lab 4.4 · task 3 At three times the peak, the split engine meets the objective and the replicas do not Two L4s, 8-bit Attainment TTFT p90 TPOT p50 Two replicas, round robin, cap 32 each 81.1% 2.72 s 67 ms Tensor parallel, cap 64 100% 0.54 s 51 ms 90 s of the evening peak at three times its speed: 6.8 requests per second. Synthetic: the course simulator.",
+      "title": "Two replicas reach 81.1% at three times the peak. And the split engine?",
+      "text": "Both designs under load Two replicas reach 81.1% at three times the peak. And the split engine? Two L4s, 8-bit Attainment TTFT p90 TPOT p50 Two replicas, round robin, cap 32 each 81.1% 2.72 s 67 ms Tensor parallel, cap 64 100% 0.54 s 51 ms 90 s of the evening peak at three times its speed: 6.8 requests per second. Synthetic. Shorter steps, shorter stays, fewer requests inside, so fewer wait at the cap.",
       "href": "../slides/day4.html#replay-busy"
     },
     {
@@ -1589,8 +1607,8 @@
       "id": "link-sensitivity",
       "n": 36,
       "session": 4,
-      "title": "At 300 µs per all-reduce, the split engine falls to half",
-      "text": "Lab 4.4 · task 4 At 300 µs per all-reduce, the split engine falls to half All-reduce time Attainment TTFT p90 TPOT p50 30 µs (simulator's assumption) 100% 0.54 s 51 ms 100 µs 100% 1.26 s 59 ms 300 µs 49.7% 5.63 s 75 ms Two replicas: 81.1% at any link speed. Measure the node's all-reduce time before choosing, for example with the NCCL tests.",
+      "title": "The 30 µs per all-reduce is an assumption. What if the link is slower?",
+      "text": "The number nobody measured The 30 µs per all-reduce is an assumption. What if the link is slower? All-reduce time Attainment TTFT p90 TPOT p50 30 µs (simulator's assumption) 100% 0.54 s 51 ms 100 µs 100% 1.26 s 59 ms 300 µs 49.7% 5.63 s 75 ms Two replicas: 81.1% at any link speed. Measure the node's all-reduce time before choosing, for example with the NCCL tests.",
       "href": "../slides/day4.html#link-sensitivity"
     },
     {
@@ -1598,8 +1616,8 @@
       "id": "pipeline-stages",
       "n": 37,
       "session": 4,
-      "title": "Pipeline stages send one small transfer per step, and do not shorten a token",
-      "text": "Lab 4.4 · task 5 Pipeline stages send one small transfer per step, and do not shorten a token 524 kB activations between two stages, 64 sequences, about 56 µs 4.0 ms of all-reduce per step with tensor parallelism Each card holds 18 of the 36 layers. A token passes both stages one after the other; throughput comes from a different batch in each stage.",
+      "title": "In pipeline parallelism each card holds half of the layers",
+      "text": "A third way to split In pipeline parallelism each card holds half of the layers 4.0 ms on the link per step, tensor parallelism 0.056 ms on the link per step, two pipeline stages: 524 kB for 64 sequences A token still passes all 36 layers, one card after the other: no token comes sooner. The gain is a second batch in flight.",
       "href": "../slides/day4.html#pipeline-stages"
     },
     {
@@ -1607,8 +1625,8 @@
       "id": "topology-decision",
       "n": 38,
       "session": 4,
-      "title": "Split the model only when you have measured the link and accepted one failure domain",
-      "text": "The decision Split the model only when you have measured the link and accepted one failure domain Question Two replicas Tensor parallel Cache and time per token Less cache, slower tokens More cache, faster tokens Depends on the link No Yes: measure the all-reduce One card fails Half the capacity remains Both stop Router of Session 2 Chooses between two One target",
+      "title": "Two replicas or one split engine?",
+      "text": "The decision Two replicas or one split engine? Question Two replicas Tensor parallel Cache and time per token? Less cache, slower tokens More cache, faster tokens Does it depend on the link? No Yes: measure the all-reduce What is left if one card fails? Half the capacity remains Both stop What does the router do? Chooses between two One target Split the model only when you have measured the link and accepted one failure domain.",
       "href": "../slides/day4.html#topology-decision"
     },
     {
@@ -1616,8 +1634,8 @@
       "id": "capstone-plan",
       "n": 39,
       "session": 4,
-      "title": "The capstone starts from the deployment of Monday morning",
-      "text": "The capstone The capstone starts from the deployment of Monday morning You get The baseline configuration, the trace, the evaluation outcomes, the prices, the simulator and the stand-in endpoint. You submit A public repository: raw benchmark files, engine logs, quality by language, a design document and the commit history. Defence: 12 minutes of talk and 8 of questions, in front of a panel playing the head of visitor digital services, the data protection officer and the finance analyst.",
+      "title": "The capstone starts from the deployment of Day 1",
+      "text": "The capstone The capstone starts from the deployment of Day 1 You get The baseline configuration, the trace, the evaluation outcomes, the prices, the simulator and the stand-in endpoint. You submit A public repository: raw benchmark files, engine logs, quality by language, a design document and the commit history. Its price is a cost per successful request: the bill divided by the requests that succeeded. Defence: 12 minutes of talk and 8 of questions, before a panel playing the head of visitor digital services, the data protection officer and the finance analyst.",
       "href": "../slides/day4.html#capstone-plan"
     },
     {
@@ -1652,8 +1670,8 @@
       "id": "next-capstone",
       "n": 43,
       "session": 4,
-      "title": "Capstone: tune Monday's deployment and defend it",
-      "text": "Next Capstone: tune Monday's deployment and defend it Start from labs/capstone/, your serving table and your card plan. Commit as you go: the history is part of the evidence. Bring the one decision you want the Director to take.",
+      "title": "Capstone: tune the Day 1 deployment and defend it",
+      "text": "Next Capstone: tune the Day 1 deployment and defend it Start from labs/capstone/, your serving table and your card plan. Commit as you go: the history is part of the evidence. Bring the one decision you want the head of visitor digital services to take.",
       "href": "../slides/day4.html#next-capstone"
     },
     {
@@ -1679,8 +1697,8 @@
       "id": "the-task",
       "n": 3,
       "session": 0,
-      "title": "Monday's deployment, tuned to the objective at the lowest cost per successful request",
-      "text": "Capstone Monday's deployment, tuned to the objective at the lowest cost per successful request The brief from the head of visitor digital services 90% of peak requests within 2.0 s to the first token, 150 ms a token and no pause over 1.0 s; Arabic at least 0.73 and English 0.81; no cache block across tenants; valid JSON actions. The evidence A public repository: raw benchmark rows, engine logs, quality by language, the isolation test, a design document with the topology and the cost per successful request, and the commit history.",
+      "title": "The Day 1 deployment, tuned to the objective at the lowest cost per successful request",
+      "text": "Capstone The Day 1 deployment, tuned to the objective at the lowest cost per successful request The brief from the head of visitor digital services 90% of peak requests within 2.0 s to the first token, 150 ms a token and no pause over 1.0 s; Arabic at least 0.73 and English 0.81; no cache block across tenants; valid JSON actions. The evidence A public repository: raw benchmark rows, engine logs, quality by language, the isolation test, a design document with the topology and the cost per successful request, and the commit history.",
       "href": "../slides/capstone.html#the-task"
     },
     {
@@ -1698,7 +1716,7 @@
       "n": 5,
       "session": 0,
       "title": "12 minutes of talk, 8 minutes of questions",
-      "text": "Format 12 minutes of talk, 8 minutes of questions 1 · The baseline The curve of the provided deployment and the three diagnoses. 2 · What you changed Each change with goodput and quality per language; the topology. 3 · The decision Cost per successful request against the quote, and what the Director must accept. In the questions. The assessor changes the traffic mix; you predict the goodput effect, then rerun one point.",
+      "text": "Format 12 minutes of talk, 8 minutes of questions 1 · The baseline The curve of the provided deployment and the three diagnoses. 2 · What you changed Each change with goodput and quality per language; the topology. 3 · The decision Cost per successful request against the quote, and what the head of visitor digital services must accept. In the questions. The assessor changes the traffic mix; you predict the goodput effect, then rerun one point.",
       "href": "../slides/capstone.html#format"
     },
     {

@@ -6,7 +6,7 @@
     "code": "AE-401",
     "title": "Inference Performance and Cost Engineering",
     "lang": "en",
-    "version": "2027.3.0"
+    "version": "2027.4.0"
   },
   "questions": [
     {
@@ -324,7 +324,7 @@
       "misconceptions": [
         "The interval reaches 0.743 but the point estimate is under the floor; the rule uses the score, and the interval says only that more items are needed",
         "An average over both languages hides the language that fails; the floors are per language",
-        "A larger card is a cost decision for Day 4, and nothing says 16 bits are needed: 8 bits pass both floors",
+        "A larger card is a cost decision for Session 4, and nothing says 16 bits are needed: 8 bits pass both floors",
         ""
       ],
       "lo": [
