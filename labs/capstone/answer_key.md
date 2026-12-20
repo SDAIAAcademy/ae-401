@@ -37,9 +37,9 @@ single run per point.
   with a stall limit near 150 ms (Lab 4.1).
 - Router by conversation with a load limit: 99.4% on the closing night against 93.5% for round robin; by tenant,
   52% (Lab 4.2).
-- Card: one L4 in 8 bits is predicted at 3.31 chat requests per second; the objective holds at 80% of it and fails
-  at 150%. Next season (6.4 per second): three L4s plus a spare, 16.40 SAR per hour, against 19.00 for two L40S;
-  without a spare one L40S (9.50) is cheapest (Lab 3.4).
+- Card: one L4 in 8 bits is predicted at 3.31 chat requests per second; the objective holds at 3.0 (91% of
+  it) and fails at 5.6 (170%). Next season (6.4 per second), planned at 80% of the prediction: three L4s plus a
+  spare, 16.40 SAR per hour, against 19.00 for two L40S; without a spare one L40S (9.50) is cheapest (Lab 3.4).
 - Second card: tensor parallelism over two L4s meets three times the peak (100% against 81% for two replicas) at the
   simulator's 30 µs all-reduce, and falls to 50% at 300 µs; a strong submission states the link time it assumes and
   the failure domain (Lab 4.4).

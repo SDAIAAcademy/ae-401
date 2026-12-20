@@ -338,7 +338,8 @@
   </ul>
   <aside class="notes"><p>Have the room find the two settings in the command. Presses 1 and 2: what they do. Press 3: how a request chooses.</p>
     <p>Ask: someone switches adapters on and leaves the default of one per batch. What happens with three tenants? Take guesses and do not answer; the next slide measures it.</p>
-    <p>Source: vLLM LoRA adapters page and engine arguments. max-cpu-loras keeps adapters in host memory so that swapping one into a slot does not read the disk; it must be at least max-loras. The allowed ranks are listed in the engine arguments; 16 is the default.</p></aside>
+    <p>Source: vLLM LoRA adapters page and engine arguments. max-cpu-loras keeps adapters in host memory so that swapping one into a slot does not read the disk; it must be at least max-loras. The allowed ranks are listed in the engine arguments; 16 is the default.</p>
+    <p>For the trainer: this is the final command, after the retraining shown two slides on. The heritage week's adapter first came at rank 64, and this command would refuse it. Keep that for the question there.</p></aside>
 </section>
 
 <section class="slide" id="one-slot-serialises" data-lo="LO4" data-label="The default">
@@ -471,7 +472,7 @@
   </div>
   <p class="mt">This is <dfn data-term="constrained decoding">constrained decoding</dfn>: the model cannot write an invalid token.</p>
   <p class="frag" data-frag="a">Two costs on the processor: a compile before the first token, and a mask at every step.</p>
-  <aside class="notes"><p>Walk through the flow. Ask: how often does each box run: once per schema, per request or per token? Press 1: the compile once per schema, the mask once per token.</p>
+  <aside class="notes"><p>Walk through the flow. Ask: how often must the engine compile: once per schema, per request or per token? Press 1: before the first token, once per schema; a later request with the same schema reuses the grammar. The mask comes at every step.</p>
     <p>Labs 2.4, tasks 2 to 4, price each. Sources: Willard and Louf, 2023 (Outlines), which indexes the grammar's states over the vocabulary ahead of time; Dong et al., 2024 (XGrammar), which precomputes the tokens whose validity does not depend on the stack, checks only the rest at run time, and reports mask generation up to 100 times faster than earlier systems. Depth on the mask itself is in AE-202, and on schema-valid output for applications in AE-203.</p></aside>
 </section>
 

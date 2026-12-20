@@ -179,8 +179,11 @@ S.save_rows(res, "D3_4", "capacity_by_card")
 # %% [markdown]
 # ## 4 · Bracket one prediction with the simulator (6 min)
 #
-# A prediction is a claim until a run supports it. Replay two minutes of the evening peak on one L4 with 8-bit weights
-# at about 80% of its predicted chat capacity, with the cap set to the batch of task 2, and check the attainment.
+# A prediction is a claim until a run supports it. Replay two minutes of the evening peak on one L4 with 8-bit weights,
+# a little below its predicted chat capacity, with the cap set to the batch of task 2, and check the attainment.
+#
+# The factor 0.8 in the code aims at 80% of the prediction from the ten-minute average of the peak. These two minutes
+# are busier than that average, so 3.0 requests/s arrive: 91% of the predicted 3.31.
 
 # %%
 pred = next(r for r in res if r["card"] == "L4" and r["weights"] == "fp8" and r["workload"] == "chat")["rps"]
@@ -192,11 +195,12 @@ reqs = S.peak_slice(120, speed=speed)
 s = S.run_open(cfg, reqs, seed=1).summary()
 print(f"predicted capacity {pred:.2f} requests/s; replayed {len(reqs) / reqs[-1].t:.2f} requests/s (speed {speed:.2f})")
 print({k: s[k] for k in ("attainment", "goodput_rps", "ttft_p90", "tpot_p90")})
-S.check(s["attainment"] >= 0.9, "at 80% of the predicted capacity the objective holds")
+S.check(s["attainment"] >= 0.9, "at 3.0 requests/s, 91% of the predicted capacity, the objective holds")
 
 # %% [markdown]
-# ✏️ **Exercise** · Rerun at 150% of the prediction and record whether the objective still holds. A capacity
-# prediction is useful when the knee is close to it: the objective holds below, and fails well above.
+# ✏️ **Exercise** · Rerun with the factor 1.5 in place of 0.8 and record whether the objective still holds. Now 5.6
+# requests/s arrive, 170% of the prediction. A capacity prediction is useful when the knee is close to it: the
+# objective holds below, and fails well above.
 
 # %%
 try:
@@ -205,11 +209,11 @@ try:
     # END SOLUTION
 except NotImplementedError:
     over = S.run_open(cfg, S.peak_slice(120, speed=1.5 * pred / peak_rps), seed=1).summary()
-print("at 150%:", {k: over[k] for k in ("attainment", "goodput_rps", "ttft_p90", "tpot_p90")})
-S.check(over["attainment"] < 0.9, "well above the prediction the objective fails")
+print("at 5.6 requests/s:", {k: over[k] for k in ("attainment", "goodput_rps", "ttft_p90", "tpot_p90")})
+S.check(over["attainment"] < 0.9, "at 5.6 requests/s, 170% of the prediction, the objective fails")
 
 # %% [markdown]
-# 🔍 **Look at** the gap: the knee lies between your two runs, at 80% and 150% of the prediction; they do not say
+# 🔍 **Look at** the gap: the knee lies between your two runs, at 91% and 170% of the prediction; they do not say
 # where. The prediction is cautious: the 100 ms step limit keeps a margin and prefix reuse shortens some prefills.
 # Plan at 80% of it; the rest is room for a bad evening.
 

@@ -15,7 +15,7 @@ Revised to the pacing standard: the course stands on its own, names each term af
 - Changed: the capstone deck speaks of the day 1 deployment (was Monday's) and of the head of visitor digital services (was the Director).
 - Changed: `long-context-loss`, `paired-difference` and the capstone answer key give the loss on long Arabic documents as −4.85 points, 5 items in 103 (was −4.8, the difference of two rounded scores); the English one is −0.92.
 - Changed: `topology-decision` shows its four questions and reveals the answers and the rule.
-- Changed: Lab 3.4 says that the knee lies between its two runs, at 80% and 150% of the prediction (was between the prediction and 150%). Text only.
+- Changed: `bracket-prediction`, Lab 3.4 task 4 and the capstone answer key name the loads that the two runs replay, 3.0 and 5.6 requests per second, 91% and 170% of the predicted 3.31 (was 80% and 150%, the factors that set the replay speed). The knee lies between the two runs (was between the prediction and 150%). The runs and their results are the same; only text and messages change.
 
 ## 2027.3.0 (2026-12-15)
 

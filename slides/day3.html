@@ -381,7 +381,7 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <tr><td>L40S, 16-bit</td><td class="num frag" data-frag="a">77</td><td class="num frag" data-frag="a">67 ms</td><td class="num frag" data-frag="b">1,143</td><td class="num frag" data-frag="b">120</td></tr>
     <tr><td>L40S, 8-bit</td><td class="num frag" data-frag="a">206</td><td class="num frag" data-frag="a">74 ms</td><td class="num frag" data-frag="b">2,781</td><td class="num frag" data-frag="b">293</td></tr>
   </table>
-  <p class="small mt frag" data-frag="c">A chat sequence holds about 2,180 tokens. Both 8-bit batches stop at the cache, not at the 100 ms.</p>
+  <p class="small mt frag" data-frag="c">A chat sequence holds about 2,180 tokens. All four batches stop at the cache, not at the 100 ms.</p>
   <aside class="notes"><p>Press 1: the batches. Ask: the step of the L40S in 8 bits is only 74 ms. Why not a larger batch? Leave it for press 3. Ask: the L40S costs 2.3 times the L4. Does it give more tokens per riyal? Press 2: yes, 1.5 times as many in 8 bits. Press 3: what stops the batch.</p>
     <p>The objective allows 150 ms per output token; 100 ms leaves room for the prefill chunks that share each step. Each step reads the weights once for the whole batch, so the batch that the cache allows decides how many tokens each read buys. Lab 3.4, task 2.</p></aside>
 </section>
@@ -418,12 +418,12 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
   <h2>Can one L4 really serve 3.31 chat requests per second?</h2>
   <table class="t">
     <tr><th>Replayed load on one L4, 8-bit, cap 73</th><th class="num">Attainment</th><th class="num">TTFT p90</th></tr>
-    <tr><td>80% of the predicted 3.31 requests/s</td><td class="num frag" data-frag="a">100%</td><td class="num frag" data-frag="a">0.43 s</td></tr>
-    <tr><td>150% of the prediction</td><td class="num frag" data-frag="b">50.4%</td><td class="num frag" data-frag="b">5.7 s</td></tr>
+    <tr><td>3.0 requests/s, 91% of the predicted 3.31</td><td class="num frag" data-frag="a">100%</td><td class="num frag" data-frag="a">0.43 s</td></tr>
+    <tr><td>5.6 requests/s, 170%</td><td class="num frag" data-frag="b">50.4%</td><td class="num frag" data-frag="b">5.7 s</td></tr>
   </table>
   <p class="small mt frag" data-frag="c">The knee lies between the two runs. Plan at 80% of the prediction: the rest is room for a bad evening.</p>
   <aside class="notes"><p>Ask: why test below and above, and not at the prediction itself? Press 1: below, everyone is served well. Press 2: above, half. Press 3: what the two runs allow you to say, and no more.</p>
-    <p>Two minutes of the evening peak, replayed faster. The prediction is conservative: the 100 ms step limit keeps a margin and prefix reuse shortens some prefills. Say in the design document that the knee is bracketed, rather than claiming its exact place. Lab 3.4, task 4.</p></aside>
+    <p>Two minutes of the evening peak, replayed faster. The lab sets the speed for 80% and 150% of the prediction from the ten-minute average of the peak; these two minutes are busier than that average, so 3.0 and 5.6 requests per second arrive. The prediction is conservative: the 100 ms step limit keeps a margin and prefix reuse shortens some prefills. Say in the design document that the knee is bracketed, rather than claiming its exact place. Lab 3.4, task 4.</p></aside>
 </section>
 
 <section class="slide" id="spare-card" data-lo="LO5" data-label="How many?">
@@ -491,5 +491,5 @@ S.paired_diff(list(d.w_fp8), list(d.kv_fp8))   # (-0.0485, (-0.0971, -0.0097))</
     <li>Read the abstract of DistServe or Splitwise (in the sources).</li>
     <li>About two requests arrive each second and each stays about nine seconds. How many are inside the engine at once?</li>
   </ul>
-  <aside class="notes"><p>Day 4 asks how to arrange two or more cards: split prefill from decode, route between copies, order the queue, or split one model across two cards. The last bullet prepares Session 3: in the first two minutes of the peak, about 1.9 requests per second times about 9 s per request gives about 17 requests inside the engine. Do not give the answer tonight.</p></aside>
+  <aside class="notes"><p>Day 4 asks how to arrange two or more cards: split prefill from decode, route between copies, order the queue, or split one model across two cards. The last bullet prepares Session 3: the first ten minutes of the peak bring about 2.0 requests per second; times about 9 s per request, that is about 18 requests inside the engine. Do not give the answer tonight.</p></aside>
 </section>
