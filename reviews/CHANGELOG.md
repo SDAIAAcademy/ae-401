@@ -1,5 +1,13 @@
 # Changes
 
+## 2027.5.0 (2026-12-20)
+
+The course promises only what it has. No topic, lab, data, outcome or answer changes.
+
+- Removed: the supervised entry and exit checks, which had no paper. Their 20% of the marks goes to the other two parts in proportion: the capstone rubric is now 75% (was 60%) and the live defence 25% (was 20%). The points inside the rubric are unchanged.
+- Changed: passing is 70% overall and at least 60% on the capstone rubric. The second floor, 60% on the supervised check, goes with the check. AI stays off for the hand sizing of Labs 1.1 and 1.2.
+- Replaced: "guided pre-work", which had no file, with a short list in the README of what to revise before Day 1.
+
 ## 2027.4.1 (2026-12-20)
 
 Corrections. Each lab figure below was checked against the full-size run of its lab. Slide ids, checkpoint keys, outcomes, trace and evaluation data, and what the labs compute are unchanged.

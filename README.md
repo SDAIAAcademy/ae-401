@@ -9,7 +9,7 @@ Make a language model service meet its latency objectives at the lowest cost you
 
 Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then work inside the serving engine: batching and admission, chunked prefill, adapter slots for several tenants, the cost of constrained decoding, quantisation kernels, speculative decoding, the choice of accelerator, disaggregated serving, routing, queue order and tensor parallelism, re-running an Arabic and English task evaluation after every change.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 **Course page:** https://sdaiaacademy.github.io/ae-401/
 <!-- /academy:title -->
@@ -76,16 +76,20 @@ The defence is 12 minutes of talk and 8 minutes of questions. The rubric: cost m
 
 ## Assessment
 
-- **How the course is assessed:** supervised entry and exit checks, AI off (memory and prefill arithmetic, reading a goodput curve, choosing a first optimisation), 20%; the capstone rubric, 60%; the live 20-minute defence, 20%. Passing is 70% overall and at least 60% on both the capstone rubric and the supervised check. The certificate is completion with assessed work.
+- **How the course is assessed:** the capstone rubric, 75%; the live 20-minute defence, 25%. Passing is 70% overall and at least 60% on the capstone rubric. The certificate is completion with assessed work.
 - **Authenticity:** the raw benchmark files, engine logs and commit history of the capstone repository; in the defence the assessor changes the traffic mix and the participant predicts the goodput effect before re-running one point.
-- **AI policy:** AI off for the supervised checks and the hand sizing of Labs 1.1 and 1.2; an AI tutor in the other labs, which explains engine options and profiles but does not choose settings; AI allowed throughout the capstone, which is defended live.
+- **AI policy:** AI off for the hand sizing of Labs 1.1 and 1.2; an AI tutor in the other labs, which explains engine options and profiles but does not choose settings; AI allowed throughout the capstone, which is defended live.
 - **Checkpoints:** every session ends with a scenario question in the deck, each wrong option naming the misconception behind it.
-- **Practice questions:** [`assessments/bank.json`](assessments/bank.json) holds 47 scenario questions, at least one per session and five or more per outcome, with explanations. Exam items are kept outside this repository.
+- **Practice questions:** [`assessments/bank.json`](assessments/bank.json) holds 47 scenario questions, at least one per session and five or more per outcome, with explanations.
 - **Labs:** each lab's checks and its carried-forward file are the evidence of the outcome it serves (see the Evidence column above).
 
 ## How the labs run
 
 All sixteen labs run on a laptop processor or a free Colab runtime, with no model download and no API key. They use a simulator of the serving engine calibrated from the published model cards and accelerator sheets, an OpenAI-compatible streaming stand-in for client-side measurement, and recorded evaluation outcomes; a real engine on a notebook GPU can replace the stand-in in Lab 1.3 and the capstone. The numbers on the slides come from these runs and are synthetic. Details, calibration and data: [`labs/README.md`](labs/README.md).
+
+## Before Day 1
+
+Revise three topics: serving an open-weight model behind an HTTP endpoint and load-testing it, computing percentiles and reading a latency histogram, and estimating a model's memory from its parameter count and numeric precision. The practice questions on the course page are a self-check: they are not supervised and carry no marks.
 
 ## Prerequisites
 

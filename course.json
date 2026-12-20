@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-401",
   "code": "AE-401",
-  "version": "2027.4.1",
+  "version": "2027.5.0",
   "lang": "en",
   "title": {
     "en": "Inference Performance and Cost Engineering",
@@ -73,7 +73,7 @@
     "summary": "The bilingual visitor assistant of a fictional national events authority serves three event organisers from one leased accelerator and is too slow at evening peaks and too costly. Every lab works on the same synthetic data: 40,000 Arabic and English visitor requests over a day, model cards and spec sheets, recorded evaluation outcomes for six model variants and a course simulator of the serving engine, all generated with a fixed seed."
   },
   "format": "intensive",
-  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
   "hours": {
     "instruction": 6,
     "lab": 7,
