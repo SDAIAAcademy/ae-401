@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day1"
 day: 1
 language: "en"
@@ -284,8 +284,8 @@ Only the 8 key-value heads are stored, so the cache is a quarter of what 32 woul
 
 | Tokens per conversation | Predicted to fit | Engine held at most | Preemptions |
 | --- | --- | --- | --- |
-| 2,000 | 12.2 | 14 | 14 |
-| 4,000 | 6.1 | 7 | 13 |
+| 2,000 | 12.2 | 14 | 24 |
+| 4,000 | 6.1 | 7 | 25 |
 | 8,000 | 3.0 | 3 | 0 |
 
 All within 25%. The engine lets a conversation in at its prompt's length, then preempts as answers grow.
@@ -509,7 +509,7 @@ The stall breaks first: at 2 users, 18% of requests already freeze for over a se
 *Two ways to send load*
 
 - **Closed loop, 16 users.** 0.44 requests per second, p90 TTFT 21 s. The users waited for each other.
-- **Two minutes of the peak.** In an open loop requests arrive at their own times, whatever the engine does: 2.13 per second here. 0.45 per second served; p90 TTFT 372 s and growing.
+- **Two minutes of the peak.** In an open loop requests arrive at their own times, whatever the engine does: 2.31 per second here. 0.45 per second served; p90 TTFT 372 s and growing.
 
 > **What goes wrong.** A closed loop never shows a queue that grows without bound.
 

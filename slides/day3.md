@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day3"
 day: 3
 language: "en"
@@ -232,7 +232,7 @@ Per million good output tokens: 4.69 SAR before, 3.77 after (case prices).
 | English, long (109 items) | 0.817 | 0.807 | −0.92 points |
 | Arabic, long (103 items) | 0.718 | 0.670 | −4.85 points |
 
-Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 10,000 tokens.
+Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 16,000 tokens.
 
 #### [day3#paired-difference] The Arabic score fell from 0.718 to 0.670. Could that be chance?
 

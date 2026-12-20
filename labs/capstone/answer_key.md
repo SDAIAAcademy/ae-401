@@ -8,7 +8,7 @@ numbers are synthetic.
 
 | Symptom | Evidence | Fix | Rerun |
 |---|---|---|---|
-| Answers freeze mid-sentence | Stall p90 over 2 s with chunked prefill off | Chunked prefill, budget 1,024 | Stall p90 about 0.35 s (Lab 2.2) |
+| Answers freeze mid-sentence | Stall p90 over 2 s with chunked prefill off | Chunked prefill, budget 1,024 | Stall p90 about 0.36 s (Lab 2.2) |
 | First tokens late from 8 users | Cache full, preemptions; 1,525 blocks in 16 bits | 8-bit weights, then an 8-bit cache | 5,001 then 10,002 blocks (Labs 3.1, 3.2) |
 | No reuse at all | Hit rate 0: the header comes first | Stable parts first (AE-312's layout), salt per tenant or adapters | Hit rate about 55%, TTFT p50 432 to 90 ms (simulator, layout `stable_first`) |
 

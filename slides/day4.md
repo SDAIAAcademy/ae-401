@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -256,7 +256,7 @@ Course map: Day 4 of 4, session 3 of 4
 
 *One card, rising load*
 
-Figure: Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective.
+Figure: Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.5 requests per second, then rise steeply past the 2 s objective.
 
 From 1.15 to 1.3 times the peak, 13% more load multiplies the wait by ten.
 
@@ -304,7 +304,7 @@ The peak at 1.3 times its speed on one L4, cap 32. Synthetic.
 | 100 to 299 tokens | 0.61 s | 0.48 s |
 | 300 tokens and over | 0.83 s | 1.69 s |
 
-Long answers are event terms and access rules: often the visitors with the hardest questions.
+Nearly half of the long answers go to questions about event terms, which are only 18% of all requests.
 
 #### [day4#noisy-predictions] The predicted lengths are often wrong. How much of the gain is left?
 

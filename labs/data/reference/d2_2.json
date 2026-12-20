@@ -2,31 +2,31 @@
  "rows": [
   {
    "budget": "off",
-   "attainment": 0.2654,
-   "chat_tpot_p90": 0.114,
+   "attainment": 0.2436,
+   "chat_tpot_p90": 0.113,
    "chat_stall_p90": 2.209,
-   "doc_ttft_p90": 2.124
+   "doc_ttft_p90": 2.243
   },
   {
    "budget": 512,
-   "attainment": 0.9321,
+   "attainment": 0.9145,
    "chat_tpot_p90": 0.096,
-   "chat_stall_p90": 0.183,
-   "doc_ttft_p90": 2.468
+   "chat_stall_p90": 0.185,
+   "doc_ttft_p90": 2.496
   },
   {
    "budget": 1024,
-   "attainment": 0.9568,
-   "chat_tpot_p90": 0.104,
-   "chat_stall_p90": 0.353,
-   "doc_ttft_p90": 2.196
+   "attainment": 0.9444,
+   "chat_tpot_p90": 0.103,
+   "chat_stall_p90": 0.357,
+   "doc_ttft_p90": 2.291
   },
   {
    "budget": 2048,
-   "attainment": 0.963,
+   "attainment": 0.9487,
    "chat_tpot_p90": 0.108,
-   "chat_stall_p90": 0.681,
-   "doc_ttft_p90": 2.088
+   "chat_stall_p90": 0.68,
+   "doc_ttft_p90": 2.182
   }
  ],
  "synthetic": true

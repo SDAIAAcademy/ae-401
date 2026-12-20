@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.4.0"
+version: "2027.4.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-401/index.html"
@@ -243,4 +243,4 @@ Tune a provided under-performing deployment of the case assistant to meet its la
 
 SDAIA Academy · AI Engineering Track · Inference Performance and Cost Engineering
 
-Course version 2027.4.0 · engine 1.1.1 · built 2026-12-20 · commit 93fb9cf
+Course version 2027.4.1 · engine 1.1.2 · built 2026-12-20 · commit 24bee17

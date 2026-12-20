@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day2"
 day: 2
 language: "en"
@@ -105,9 +105,9 @@ Course map: Day 2 of 4, session 1 of 4
 
 *Fault 1, three gauges*
 
-- **1.93** running, mean (cap 2)
-- **3.83** waiting, mean
-- **19%** cache in use
+- **1.95** running, mean (cap 2)
+- **3.92** waiting, mean
+- **20%** cache in use
 
 > **Queueing.** The engine refuses work it has room for: the cap is the limit, not the card.
 
@@ -117,11 +117,11 @@ Course map: Day 2 of 4, session 1 of 4
 
 | Cap | Throughput (req/s) | p90 TTFT (s) | Attainment |
 | --- | --- | --- | --- |
-| 2 | 0.15 | 35.2 | 0% |
-| 4 | 0.26 | 11.7 | 0% |
-| 6 | 0.35 | 1.5 | 96% |
-| 8 | 0.35 | 1.5 | 96% |
-| 12 | 0.35 | 1.5 | 96% |
+| 2 | 0.15 | 36.4 | 0% |
+| 4 | 0.27 | 12.0 | 0% |
+| 6 | 0.36 | 1.5 | 97% |
+| 8 | 0.36 | 1.5 | 97% |
+| 12 | 0.36 | 1.5 | 97% |
 
 A closed loop of six users never fills a larger cap.
 
@@ -130,8 +130,8 @@ A closed loop of six users never fills a larger cap.
 *Fault 2, three gauges*
 
 - **712** cache blocks, with 82% of the card's memory
-- **87%** cache in use, mean
-- **10.7** preemptions per 100 requests
+- **89.5%** cache in use, mean
+- **11.2** preemptions per 100 requests
 
 The engine admits everyone, fills the cache and throws work away.
 
@@ -142,7 +142,7 @@ The engine admits everyone, fills the cache and throws work away.
 - **Queueing.** Running at the cap, a queue, cache with room. **Raise the cap.**
 - **Preemption.** Cache nearly full, preemptions rising. **Lower the cap, or give the cache more memory.**
 
-> **The rerun of Fault 2.** Cap 8 and 90% of the memory: 96% of requests meet the objective at 6 users.
+> **The rerun of Fault 2.** Cap 8 and 90% of the memory: 97% of requests meet the objective at 6 users.
 
 #### [day2#admission-by-tokens] The engine admits a request as soon as its prompt fits
 
@@ -214,8 +214,8 @@ The price: a long prompt needs several steps to its first token.
 
 *Fault 3: chunked prefill off*
 
-- **114 ms** p90 chat TPOT, limit 150 ms
-- **27%** attainment, 5 users, 35% documents
+- **113 ms** p90 chat TPOT, limit 150 ms
+- **24%** attainment, 5 users, 35% documents
 - **2.2 s** p90 of the chat answers' longest stall
 
 TPOT alone says nothing is wrong. The stall names the fault.
@@ -226,10 +226,10 @@ TPOT alone says nothing is wrong. The stall names the fault.
 
 | Token budget | Chat stall p90 (s) | Document TTFT p90 (s) | Attainment |
 | --- | --- | --- | --- |
-| Off, 8,192 | 2.21 | 2.12 | 27% |
-| 512 | 0.18 | 2.47 | 93% |
-| 1,024 | 0.35 | 2.20 | 96% |
-| 2,048 | 0.68 | 2.09 | 96% |
+| Off, 8,192 | 2.21 | 2.24 | 24% |
+| 512 | 0.18 | 2.50 | 91% |
+| 1,024 | 0.36 | 2.29 | 94% |
+| 2,048 | 0.68 | 2.18 | 95% |
 
 1,024: it meets the objective with a wide margin on the stall.
 
@@ -237,7 +237,7 @@ TPOT alone says nothing is wrong. The stall names the fault.
 
 *Writing it down*
 
-> **Fault 3.** Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.35 s, and 96% of requests meet the objective.
+> **Fault 3.** Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.36 s, and 94% of requests meet the objective.
 
 The same four parts for Faults 1 and 2 make your three diagnoses.
 
@@ -564,7 +564,7 @@ On a rescheduled evening, measure invalid JSON actions without a grammar, then p
 *Day 2 · three things to keep*
 
 - **Gauges before settings.** Queueing and preemption look alike in latency and need opposite fixes.
-- **Short steps.** Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.
+- **Short steps.** Chunked prefill at 1,024 tokens: from 24% to 94% of requests meeting the objective.
 - **Slots and masks.** Three rank-16 slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.
 
 #### [day2#tomorrow-precision-and-models] Tomorrow: fewer bits per number, guessed tokens, and the choice of card

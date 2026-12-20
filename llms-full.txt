@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.4.0"
+version: "2027.4.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -300,8 +300,8 @@ Only the 8 key-value heads are stored, so the cache is a quarter of what 32 woul
 
 | Tokens per conversation | Predicted to fit | Engine held at most | Preemptions |
 | --- | --- | --- | --- |
-| 2,000 | 12.2 | 14 | 14 |
-| 4,000 | 6.1 | 7 | 13 |
+| 2,000 | 12.2 | 14 | 24 |
+| 4,000 | 6.1 | 7 | 25 |
 | 8,000 | 3.0 | 3 | 0 |
 
 All within 25%. The engine lets a conversation in at its prompt's length, then preempts as answers grow.
@@ -525,7 +525,7 @@ The stall breaks first: at 2 users, 18% of requests already freeze for over a se
 *Two ways to send load*
 
 - **Closed loop, 16 users.** 0.44 requests per second, p90 TTFT 21 s. The users waited for each other.
-- **Two minutes of the peak.** In an open loop requests arrive at their own times, whatever the engine does: 2.13 per second here. 0.45 per second served; p90 TTFT 372 s and growing.
+- **Two minutes of the peak.** In an open loop requests arrive at their own times, whatever the engine does: 2.31 per second here. 0.45 per second served; p90 TTFT 372 s and growing.
 
 > **What goes wrong.** A closed loop never shows a queue that grows without bound.
 
@@ -673,9 +673,9 @@ Course map: Day 2 of 4, session 1 of 4
 
 *Fault 1, three gauges*
 
-- **1.93** running, mean (cap 2)
-- **3.83** waiting, mean
-- **19%** cache in use
+- **1.95** running, mean (cap 2)
+- **3.92** waiting, mean
+- **20%** cache in use
 
 > **Queueing.** The engine refuses work it has room for: the cap is the limit, not the card.
 
@@ -685,11 +685,11 @@ Course map: Day 2 of 4, session 1 of 4
 
 | Cap | Throughput (req/s) | p90 TTFT (s) | Attainment |
 | --- | --- | --- | --- |
-| 2 | 0.15 | 35.2 | 0% |
-| 4 | 0.26 | 11.7 | 0% |
-| 6 | 0.35 | 1.5 | 96% |
-| 8 | 0.35 | 1.5 | 96% |
-| 12 | 0.35 | 1.5 | 96% |
+| 2 | 0.15 | 36.4 | 0% |
+| 4 | 0.27 | 12.0 | 0% |
+| 6 | 0.36 | 1.5 | 97% |
+| 8 | 0.36 | 1.5 | 97% |
+| 12 | 0.36 | 1.5 | 97% |
 
 A closed loop of six users never fills a larger cap.
 
@@ -698,8 +698,8 @@ A closed loop of six users never fills a larger cap.
 *Fault 2, three gauges*
 
 - **712** cache blocks, with 82% of the card's memory
-- **87%** cache in use, mean
-- **10.7** preemptions per 100 requests
+- **89.5%** cache in use, mean
+- **11.2** preemptions per 100 requests
 
 The engine admits everyone, fills the cache and throws work away.
 
@@ -710,7 +710,7 @@ The engine admits everyone, fills the cache and throws work away.
 - **Queueing.** Running at the cap, a queue, cache with room. **Raise the cap.**
 - **Preemption.** Cache nearly full, preemptions rising. **Lower the cap, or give the cache more memory.**
 
-> **The rerun of Fault 2.** Cap 8 and 90% of the memory: 96% of requests meet the objective at 6 users.
+> **The rerun of Fault 2.** Cap 8 and 90% of the memory: 97% of requests meet the objective at 6 users.
 
 #### [day2#admission-by-tokens] The engine admits a request as soon as its prompt fits
 
@@ -782,8 +782,8 @@ The price: a long prompt needs several steps to its first token.
 
 *Fault 3: chunked prefill off*
 
-- **114 ms** p90 chat TPOT, limit 150 ms
-- **27%** attainment, 5 users, 35% documents
+- **113 ms** p90 chat TPOT, limit 150 ms
+- **24%** attainment, 5 users, 35% documents
 - **2.2 s** p90 of the chat answers' longest stall
 
 TPOT alone says nothing is wrong. The stall names the fault.
@@ -794,10 +794,10 @@ TPOT alone says nothing is wrong. The stall names the fault.
 
 | Token budget | Chat stall p90 (s) | Document TTFT p90 (s) | Attainment |
 | --- | --- | --- | --- |
-| Off, 8,192 | 2.21 | 2.12 | 27% |
-| 512 | 0.18 | 2.47 | 93% |
-| 1,024 | 0.35 | 2.20 | 96% |
-| 2,048 | 0.68 | 2.09 | 96% |
+| Off, 8,192 | 2.21 | 2.24 | 24% |
+| 512 | 0.18 | 2.50 | 91% |
+| 1,024 | 0.36 | 2.29 | 94% |
+| 2,048 | 0.68 | 2.18 | 95% |
 
 1,024: it meets the objective with a wide margin on the stall.
 
@@ -805,7 +805,7 @@ TPOT alone says nothing is wrong. The stall names the fault.
 
 *Writing it down*
 
-> **Fault 3.** Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.35 s, and 96% of requests meet the objective.
+> **Fault 3.** Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.36 s, and 94% of requests meet the objective.
 
 The same four parts for Faults 1 and 2 make your three diagnoses.
 
@@ -1132,7 +1132,7 @@ On a rescheduled evening, measure invalid JSON actions without a grammar, then p
 *Day 2 · three things to keep*
 
 - **Gauges before settings.** Queueing and preemption look alike in latency and need opposite fixes.
-- **Short steps.** Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.
+- **Short steps.** Chunked prefill at 1,024 tokens: from 24% to 94% of requests meeting the objective.
 - **Slots and masks.** Three rank-16 slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.
 
 #### [day2#tomorrow-precision-and-models] Tomorrow: fewer bits per number, guessed tokens, and the choice of card
@@ -1364,7 +1364,7 @@ Per million good output tokens: 4.69 SAR before, 3.77 after (case prices).
 | English, long (109 items) | 0.817 | 0.807 | −0.92 points |
 | Arabic, long (103 items) | 0.718 | 0.670 | −4.85 points |
 
-Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 10,000 tokens.
+Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 16,000 tokens.
 
 #### [day3#paired-difference] The Arabic score fell from 0.718 to 0.670. Could that be chance?
 
@@ -1890,7 +1890,7 @@ Course map: Day 4 of 4, session 3 of 4
 
 *One card, rising load*
 
-Figure: Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective.
+Figure: Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.5 requests per second, then rise steeply past the 2 s objective.
 
 From 1.15 to 1.3 times the peak, 13% more load multiplies the wait by ten.
 
@@ -1938,7 +1938,7 @@ The peak at 1.3 times its speed on one L4, cap 32. Synthetic.
 | 100 to 299 tokens | 0.61 s | 0.48 s |
 | 300 tokens and over | 0.83 s | 1.69 s |
 
-Long answers are event terms and access rules: often the visitors with the hardest questions.
+Nearly half of the long answers go to questions about event terms, which are only 18% of all requests.
 
 #### [day4#noisy-predictions] The predicted lengths are often wrong. How much of the gain is left?
 

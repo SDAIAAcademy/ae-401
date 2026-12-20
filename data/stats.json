@@ -1,17 +1,17 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:19:37Z",
-    "version": "2027.4.0",
-    "commit": "93fb9cf"
+    "at": "2026-12-20T08:16:07Z",
+    "version": "2027.4.1",
+    "commit": "24bee17"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 196,
-    "words": 12787,
+    "words": 12791,
     "notes": 174,
     "notes_ratio": 0.89,
     "activities": 19,
@@ -674,7 +674,7 @@
       "label": "Day 4",
       "title": "Across replicas and cards",
       "slides": 43,
-      "words": 2930,
+      "words": 2934,
       "notes": 38,
       "notes_ratio": 0.88,
       "activities": 5,
@@ -796,7 +796,7 @@
           "label": "Session 3",
           "title": "Queueing, answer length and the tail",
           "slides": 11,
-          "words": 758,
+          "words": 762,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
