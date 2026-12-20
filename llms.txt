@@ -1,6 +1,6 @@
 # Inference Performance and Cost Engineering
 
-> Make a language model service meet its latency objectives at the lowest cost you can defend, with quality held in Arabic and English. SDAIA Academy course AE-401, version 2027.4.1, in English.
+> Make a language model service meet its latency objectives at the lowest cost you can defend, with quality held in Arabic and English. SDAIA Academy course AE-401, version 2027.5.0, in English.
 
 Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
 

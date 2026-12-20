@@ -61,8 +61,8 @@ In the questions the assessor changes the traffic mix (for example the share of 
 requests): you predict the effect on goodput first, then rerun one point from your repository. Keep the
 command that reruns a point ready.
 
-The capstone rubric is 60% of the course mark, the live defence 20% and the supervised entry and exit checks
-20%. Passing is 70% overall and at least 60% on both the capstone rubric and the supervised check.
+The capstone rubric is 75% of the course mark and the live defence 25%. Passing is 70% overall and at least 60%
+on the capstone rubric.
 
 ## The follow-up task
 

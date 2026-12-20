@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T08:16:07Z",
-    "version": "2027.4.1",
-    "commit": "24bee17"
+    "at": "2026-12-20T13:25:19Z",
+    "version": "2027.5.0",
+    "commit": "64eb4c8"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-401",
     "code": "AE-401",
-    "version": "2027.4.1",
+    "version": "2027.5.0",
     "title": "Inference Performance and Cost Engineering",
     "tagline": "Make a language model service meet its latency objectives at the lowest cost you can defend, with quality held in Arabic and English",
     "description": "Participants take the bilingual visitor assistant of a fictional national events authority, too slow at evening peaks and too costly, and make it meet its service objective at the lowest cost they can defend. They build a first-principles cost model, measure goodput curves on replayed traffic, diagnose seeded bottlenecks, then work inside the serving engine: batching and admission, chunked prefill, adapter slots for several tenants, the cost of constrained decoding, quantisation kernels, speculative decoding, the choice of accelerator, disaggregated serving, routing, queue order and tensor parallelism, re-running an Arabic and English task evaluation after every change.",
@@ -39,7 +39,7 @@
     "repo": "SDAIAAcademy/ae-401",
     "home": "../index.html",
     "format": "intensive",
-    "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+    "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
     "shape": "4 teaching days + capstone day",
     "hours": {
       "instruction": 6,
