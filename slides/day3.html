@@ -210,7 +210,7 @@
     <tr><td>English, long (109 items)</td><td class="num">0.817</td><td class="num frag" data-frag="b">0.807</td><td class="num frag" data-frag="b">−0.92 points</td></tr>
     <tr><td>Arabic, long (103 items)</td><td class="num">0.718</td><td class="num frag" data-frag="b">0.670</td><td class="num frag" data-frag="b">−4.85 points</td></tr>
   </table>
-  <p class="small mt">Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 10,000 tokens.</p>
+  <p class="small mt">Both with 8-bit weights. Long items carry an event-terms document of 6,000 to 16,000 tokens.</p>
   <aside class="notes"><p>Press 1: the short items do not move at all. Ask: for the long ones, how many points, and is it the same in both languages? Press 2. The changes are 1 item in 109 and 5 in 103, computed before rounding the scores.</p>
     <p>The cache holds every earlier token; a coarser cache blurs what the model reads back from far away, so the loss grows with the context. The language gap is the planted part of the case; on a real model it must be measured, not assumed. Lab 3.2, task 3.</p></aside>
 </section>

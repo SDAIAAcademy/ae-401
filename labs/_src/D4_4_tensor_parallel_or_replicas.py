@@ -153,8 +153,8 @@ S.check(comp.loc["TP, all-reduce 300 µs", "attainment"] < comp.loc["two replica
 
 # %% [markdown]
 # 🔍 **Look at** the 300 µs row: 72 all-reduces of 0.3 ms add about 22 ms to every step. Measure the node's all-reduce
-# time (for example with the NCCL tests) before choosing TP on cards without NVLink; vLLM's documentation recommends
-# pipeline parallelism over tensor parallelism on such nodes.
+# time (for example with the NCCL tests) before choosing TP on cards without NVLink; vLLM's documentation suggests
+# trying pipeline parallelism on such nodes.
 #
 # ## 5 · Pipeline stages by hand, and the decision (5 min)
 #

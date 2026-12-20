@@ -117,7 +117,7 @@ S.check(gain.loc["fp8", "attainment"] >= OBJ["attainment_target"] > gain.loc["bf
 # ## 3 · Long-context accuracy by language (7 min)
 #
 # The cache holds every earlier token; a coarser cache blurs what the model reads back from far away. Long
-# items (`context == "long"`) carry an event-terms document of 6,000 to 10,000 tokens.
+# items (`context == "long"`) carry an event-terms document of 6,000 to 16,000 tokens.
 #
 # ✏️ **Exercise** · Score `w_fp8` and `kv_fp8` per language and context (share correct).
 

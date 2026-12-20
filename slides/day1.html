@@ -285,13 +285,13 @@ uv run jupyter lab</code></pre>
   <h2>Does the prediction hold at three context lengths?</h2>
   <table class="t">
     <tr><th class="num">Tokens per conversation</th><th class="num">Predicted to fit</th><th class="num">Engine held at most</th><th class="num">Preemptions</th></tr>
-    <tr><td class="num">2,000</td><td class="num">12.2</td><td class="num frag" data-frag="a">14</td><td class="num frag" data-frag="b">14</td></tr>
-    <tr><td class="num">4,000</td><td class="num">6.1</td><td class="num frag" data-frag="a">7</td><td class="num frag" data-frag="b">13</td></tr>
+    <tr><td class="num">2,000</td><td class="num">12.2</td><td class="num frag" data-frag="a">14</td><td class="num frag" data-frag="b">24</td></tr>
+    <tr><td class="num">4,000</td><td class="num">6.1</td><td class="num frag" data-frag="a">7</td><td class="num frag" data-frag="b">25</td></tr>
     <tr><td class="num">8,000</td><td class="num">3.0</td><td class="num frag" data-frag="a">3</td><td class="num frag" data-frag="b">0</td></tr>
   </table>
   <p class="small mt frag" data-frag="b">All within 25%. The engine lets a conversation in at its prompt's length, then preempts as answers grow.</p>
   <aside class="notes"><p>Ask: where will the prediction miss, and in which direction? Press 1: the engine held more than predicted in two rows.</p>
-    <p>Say: it did not hold 14 for long, and the last column counts what that cost. Ask for a guess at each length. Press 2: 14, 13 and none.</p>
+    <p>Say: it did not hold 14 for long, and the last column counts what that cost. Ask for a guess at each length. Press 2: 24, 25 and none.</p>
     <p>From Lab 1.2's saturation run (tasks 3 to 5): 40 users, fixed lengths, a sequence cap of 64 so that the cache is the limit. The 8,000-token row is the long-document visitor: three at once on the whole card.</p></aside>
 </section>
 
@@ -522,11 +522,11 @@ tpot = (times[-1] - times[0]) / (len(times) - 1) / scale</code></pre></div>
   <h2>What would the same engine do with visitors who do not wait for each other?</h2>
   <div class="cols cols-2">
     <div class="card c-teal"><h4>Closed loop, 16 users</h4><p class="small mb0">0.44 requests per second, p90 TTFT 21 s. The users waited for each other.</p></div>
-    <div class="card c-coral"><h4>Two minutes of the peak</h4><p class="small mb0 frag" data-frag="a">In an <dfn>open loop</dfn> requests arrive at their own times, whatever the engine does: 2.13 per second here.</p><p class="small mb0 mt-s frag" data-frag="b">0.45 per second served; p90 TTFT 372 s and growing.</p></div>
+    <div class="card c-coral"><h4>Two minutes of the peak</h4><p class="small mb0 frag" data-frag="a">In an <dfn>open loop</dfn> requests arrive at their own times, whatever the engine does: 2.31 per second here.</p><p class="small mb0 mt-s frag" data-frag="b">0.45 per second served; p90 TTFT 372 s and growing.</p></div>
   </div>
   <div class="callout warn mt frag" data-frag="c"><b>What goes wrong.</b> A closed loop never shows a queue that grows without bound.</div>
   <aside class="notes"><p>Press 1: the other way to generate load. Ask: the closed loop gave a p90 TTFT of 21 seconds. What will the open loop give after two minutes? Press 2: six minutes, and growing. Press 3: why the two differ.</p>
-    <p>Open-loop numbers come from the quick run of Lab 1.4's stretch: 120 seconds of the busiest hour replayed. Do not compare the 2.13 arrivals with the best goodput yet: the next slide asks for that factor.</p></aside>
+    <p>Open-loop numbers come from the quick run of Lab 1.4's stretch: 120 seconds of the busiest hour replayed. These two minutes bring 2.31 requests per second; the mean of the busiest hour, on the next slide, is 2.13. Do not compare either with the best goodput yet: the next slide asks for that factor.</p></aside>
 </section>
 
 <section class="slide" id="capacity-claim" data-lo="LO2" data-label="The claim">

@@ -98,7 +98,7 @@ def d2_1():
     q_cfg = S.Config.load("fault_queueing")
     rows = []
     for cap in (2, 4, 6, 8, 12):
-        s = S.run_closed(q_cfg.but(max_num_seqs=cap), 6, n_requests=140, seed=1).summary()
+        s = S.run_closed(q_cfg.but(max_num_seqs=cap), 6, n_requests=240, seed=1).summary()
         rows.append({"cap": cap, **{k: s[k] for k in ("throughput_rps", "goodput_rps", "attainment", "ttft_p90", "tpot_p90", "preemptions")}})
     put("d2_1", {"caps": rows, "synthetic": True})
 
@@ -111,7 +111,7 @@ def d2_2():
     rows = []
     for b in ("off", 512, 1024, 2048):
         c = cfg if b == "off" else cfg.but(enable_chunked_prefill=True, max_num_batched_tokens=b)
-        run = S.run_closed(c, 5, pool=pool, n_requests=180, seed=1)
+        run = S.run_closed(c, 5, pool=pool, n_requests=260, seed=1)
         t = pd.DataFrame(run.table())
         t["stall_s"] = [r.max_gap for r in run.rows]
         ch, d = t[t.kind == "chat"], t[t.kind == "doc"]

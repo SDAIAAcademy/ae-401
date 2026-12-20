@@ -90,9 +90,9 @@
   <div class="kicker">Fault 1, three gauges</div>
   <h2>Six visitors, and long waits. What limits this engine?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">1.93</div><div class="lbl">running, mean (cap 2)</div></div>
-    <div class="stat center"><div class="big">3.83</div><div class="lbl">waiting, mean</div></div>
-    <div class="stat center"><div class="big">19%</div><div class="lbl">cache in use</div></div>
+    <div class="stat center"><div class="big">1.95</div><div class="lbl">running, mean (cap 2)</div></div>
+    <div class="stat center"><div class="big">3.92</div><div class="lbl">waiting, mean</div></div>
+    <div class="stat center"><div class="big">20%</div><div class="lbl">cache in use</div></div>
   </div>
   <div class="callout tip mt frag" data-frag="a"><b>Queueing.</b> The engine refuses work it has room for: the cap is the limit, not the card.</div>
   <aside class="notes"><p>Ask the room to read the three gauges and say what holds requests back. Press 1.</p>
@@ -104,11 +104,11 @@
   <h2>Raise the cap from 2 to 12. How far does the wait fall?</h2>
   <table class="t">
     <tr><th class="num">Cap</th><th class="num">Throughput (req/s)</th><th class="num">p90 TTFT (s)</th><th class="num">Attainment</th></tr>
-    <tr><td class="num">2</td><td class="num">0.15</td><td class="num">35.2</td><td class="num">0%</td></tr>
-    <tr><td class="num">4</td><td class="num frag" data-frag="a">0.26</td><td class="num frag" data-frag="a">11.7</td><td class="num frag" data-frag="a">0%</td></tr>
-    <tr><td class="num">6</td><td class="num frag" data-frag="a">0.35</td><td class="num frag" data-frag="a">1.5</td><td class="num frag" data-frag="a">96%</td></tr>
-    <tr><td class="num">8</td><td class="num frag" data-frag="b">0.35</td><td class="num frag" data-frag="b">1.5</td><td class="num frag" data-frag="b">96%</td></tr>
-    <tr><td class="num">12</td><td class="num frag" data-frag="b">0.35</td><td class="num frag" data-frag="b">1.5</td><td class="num frag" data-frag="b">96%</td></tr>
+    <tr><td class="num">2</td><td class="num">0.15</td><td class="num">36.4</td><td class="num">0%</td></tr>
+    <tr><td class="num">4</td><td class="num frag" data-frag="a">0.27</td><td class="num frag" data-frag="a">12.0</td><td class="num frag" data-frag="a">0%</td></tr>
+    <tr><td class="num">6</td><td class="num frag" data-frag="a">0.36</td><td class="num frag" data-frag="a">1.5</td><td class="num frag" data-frag="a">97%</td></tr>
+    <tr><td class="num">8</td><td class="num frag" data-frag="b">0.36</td><td class="num frag" data-frag="b">1.5</td><td class="num frag" data-frag="b">97%</td></tr>
+    <tr><td class="num">12</td><td class="num frag" data-frag="b">0.36</td><td class="num frag" data-frag="b">1.5</td><td class="num frag" data-frag="b">97%</td></tr>
   </table>
   <p class="small mt frag" data-frag="c">A closed loop of six users never fills a larger cap.</p>
   <aside class="notes"><p>Ask for a guess at caps 4 and 6. Press 1. Ask: what do 8 and 12 add? Press 2: nothing at all. Ask why. Press 3.</p>
@@ -120,8 +120,8 @@
   <h2>Long waits again, and answers that stop. What limits this engine?</h2>
   <div class="cols cols-3 gap-s">
     <div class="stat center frag" data-frag="a"><div class="big">712</div><div class="lbl">cache blocks, with 82% of the card's memory</div></div>
-    <div class="stat center frag" data-frag="a"><div class="big">87%</div><div class="lbl">cache in use, mean</div></div>
-    <div class="stat center frag" data-frag="a"><div class="big">10.7</div><div class="lbl">preemptions per 100 requests</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">89.5%</div><div class="lbl">cache in use, mean</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">11.2</div><div class="lbl">preemptions per 100 requests</div></div>
   </div>
   <p class="mt frag" data-frag="b">The engine admits everyone, fills the cache and throws work away.</p>
   <aside class="notes"><p>Ask: which gauge do you want to see before you answer? Press 1: three of them. The baseline had 1,525 blocks with 90% of the memory.</p>
@@ -136,7 +136,7 @@
     <div class="card c-teal"><h4>Queueing</h4><p class="small">Running at the cap, a queue, cache with room.</p><p class="small mb0 frag" data-frag="a"><b>Raise the cap.</b></p></div>
     <div class="card c-coral"><h4>Preemption</h4><p class="small">Cache nearly full, preemptions rising.</p><p class="small mb0 frag" data-frag="b"><b>Lower the cap, or give the cache more memory.</b></p></div>
   </div>
-  <div class="callout tip mt frag" data-frag="c"><b>The rerun of Fault 2.</b> Cap 8 and 90% of the memory: 96% of requests meet the objective at 6 users.</div>
+  <div class="callout tip mt frag" data-frag="c"><b>The rerun of Fault 2.</b> Cap 8 and 90% of the memory: 97% of requests meet the objective at 6 users.</div>
   <aside class="notes"><p>Press 1: the fix they have just seen. Ask: and on the right, what happens if you raise the cap there too? It gets worse: more answers compete for the same blocks. Ask for a fix. Press 2. Press 3: the rerun.</p>
     <p>Both faults show a long TTFT tail. The evidence line of each diagnosis is the gauges, not the latency. Lab 2.1, task 5.</p></aside>
 </section>
@@ -209,13 +209,13 @@
   <div class="kicker">Fault 3: chunked prefill off</div>
   <h2>TPOT is inside its limit. How many requests meet the objective?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">114 ms</div><div class="lbl">p90 chat TPOT, limit 150 ms</div></div>
-    <div class="stat center frag" data-frag="a"><div class="big">27%</div><div class="lbl">attainment, 5 users, 35% documents</div></div>
+    <div class="stat center"><div class="big">113 ms</div><div class="lbl">p90 chat TPOT, limit 150 ms</div></div>
+    <div class="stat center frag" data-frag="a"><div class="big">24%</div><div class="lbl">attainment, 5 users, 35% documents</div></div>
     <div class="stat center frag" data-frag="b"><div class="big">2.2 s</div><div class="lbl">p90 of the chat answers' longest stall</div></div>
   </div>
   <p class="small mt frag" data-frag="b">TPOT alone says nothing is wrong. The stall names the fault.</p>
   <aside class="notes"><p>Ask for a guess at the share that meets the objective. Press 1. Ask: how long is the freeze when a whole document is prefilled in one step? Press 2.</p>
-    <p>This is the slide that justifies the stall clock. The document visitors' own TTFT p90 is 2.1 s: they are slow too, but they are not the ones complaining. Lab 2.2, task 2.</p></aside>
+    <p>This is the slide that justifies the stall clock. The document visitors' own TTFT p90 is 2.2 s: they are slow too, but they are not the ones complaining. Lab 2.2, task 2.</p></aside>
 </section>
 
 <section class="slide" id="budget-trade-off" data-lo="LO3 LO4" data-label="Three budgets">
@@ -223,21 +223,21 @@
   <h2>Which token budget would you run?</h2>
   <table class="t">
     <tr><th>Token budget</th><th class="num">Chat stall p90 (s)</th><th class="num">Document TTFT p90 (s)</th><th class="num">Attainment</th></tr>
-    <tr><td>Off, 8,192</td><td class="num">2.21</td><td class="num">2.12</td><td class="num">27%</td></tr>
-    <tr><td>512</td><td class="num frag" data-frag="a">0.18</td><td class="num frag" data-frag="b">2.47</td><td class="num frag" data-frag="c">93%</td></tr>
-    <tr><td>1,024</td><td class="num frag" data-frag="a">0.35</td><td class="num frag" data-frag="b">2.20</td><td class="num frag" data-frag="c">96%</td></tr>
-    <tr><td>2,048</td><td class="num frag" data-frag="a">0.68</td><td class="num frag" data-frag="b">2.09</td><td class="num frag" data-frag="c">96%</td></tr>
+    <tr><td>Off, 8,192</td><td class="num">2.21</td><td class="num">2.24</td><td class="num">24%</td></tr>
+    <tr><td>512</td><td class="num frag" data-frag="a">0.18</td><td class="num frag" data-frag="b">2.50</td><td class="num frag" data-frag="c">91%</td></tr>
+    <tr><td>1,024</td><td class="num frag" data-frag="a">0.36</td><td class="num frag" data-frag="b">2.29</td><td class="num frag" data-frag="c">94%</td></tr>
+    <tr><td>2,048</td><td class="num frag" data-frag="a">0.68</td><td class="num frag" data-frag="b">2.18</td><td class="num frag" data-frag="c">95%</td></tr>
   </table>
   <p class="small mt frag" data-frag="d">1,024: it meets the objective with a wide margin on the stall.</p>
   <aside class="notes"><p>Press 1: what chat gains from each budget. Ask: how much later will documents start at 512? Press 2: the two columns move in opposite directions.</p>
     <p>Vote for a budget. Press 3: attainment. Press 4: the choice, and the reason.</p>
-    <p>1,024 and 2,048 both meet the objective; a real engine would need three runs per budget before choosing between 96.0% and 96.3%. One run per budget here, synthetic. Lab 2.2, tasks 3 and 4.</p></aside>
+    <p>1,024 and 2,048 both meet the objective; a real engine would need three runs per budget before choosing between 94.4% and 94.9%. One run per budget here, synthetic. Lab 2.2, tasks 3 and 4.</p></aside>
 </section>
 
 <section class="slide" id="third-diagnosis" data-lo="LO3">
   <div class="kicker">Writing it down</div>
   <h2>A diagnosis is a symptom, a metric, a change and a rerun</h2>
-  <div class="callout tip"><b>Fault 3.</b> Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.35 s, and 96% of requests meet the objective.</div>
+  <div class="callout tip"><b>Fault 3.</b> Chat answers froze mid-sentence. Their stall p90 was 2.2 s while documents were prefilled whole. With chunked prefill and a budget of 1,024 tokens it is 0.36 s, and 94% of requests meet the objective.</div>
   <p class="small mt">The same four parts for Faults 1 and 2 make your three diagnoses.</p>
   <aside class="notes"><p>Read the callout aloud and have the room point to each of its four parts. Then ask a participant to read their own from Lab 2.1; correct the form, not the wording. Lab 2.2, task 5, asks for this one.</p></aside>
 </section>
@@ -530,7 +530,7 @@
   </div>
   <p class="small mt frag" data-frag="c">No two schemas match, so no compiled grammar is reused and actions queue for the compiler.</p>
   <aside class="notes"><p>Ask: how often must the engine compile? Press 1: once for every action. Ask: what does the visitor feel? Press 2. Press 3: the reason in one line.</p>
-    <p>At 1.6 s per compile, one compiler serves at most 0.63 actions per second; this wave brings more. The fix is a design change, not an engine setting: one schema per tenant, the booking number as a string pattern, and the booking system checks that it belongs to the visitor. The 1.6 s is synthetic; real compile times depend on the schema and the backend, so measure them. Lab 2.4, task 4.</p></aside>
+    <p>At 1.6 s per compile, one compiler serves at most 0.63 actions per second; this wave brings fewer, 0.40 on average, but they arrive together and each waits for the compiles before it. The fix is a design change, not an engine setting: one schema per tenant, the booking number as a string pattern, and the booking system checks that it belongs to the visitor. The 1.6 s is synthetic; real compile times depend on the schema and the backend, so measure them. Lab 2.4, task 4.</p></aside>
 </section>
 
 <section class="slide" id="format-tokens" data-lo="LO4" data-label="Same object">
@@ -587,7 +587,7 @@
   <h2>Read the gauges, keep steps short, price what each request adds to a step</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-teal frag" data-frag="a"><h4>Gauges before settings</h4><p class="small mb0">Queueing and preemption look alike in latency and need opposite fixes.</p></div>
-    <div class="card c-cyan frag" data-frag="b"><h4>Short steps</h4><p class="small mb0">Chunked prefill at 1,024 tokens: from 27% to 96% of requests meeting the objective.</p></div>
+    <div class="card c-cyan frag" data-frag="b"><h4>Short steps</h4><p class="small mb0">Chunked prefill at 1,024 tokens: from 24% to 94% of requests meeting the objective.</p></div>
     <div class="card c-coral frag" data-frag="c"><h4>Slots and masks</h4><p class="small mb0">Three rank-16 slots serve three tenants on one card; a precomputed mask and a cached schema make valid JSON almost free.</p></div>
   </div>
   <aside class="notes"><p>One press per card. Then ask each table which of today's changes they would ship first.</p>

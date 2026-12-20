@@ -2,47 +2,47 @@
  "caps": [
   {
    "cap": 2,
-   "throughput_rps": 0.1469,
+   "throughput_rps": 0.1499,
    "goodput_rps": 0.0,
    "attainment": 0.0,
-   "ttft_p90": 35.193,
-   "tpot_p90": 0.082,
+   "ttft_p90": 36.356,
+   "tpot_p90": 0.0818,
    "preemptions": 0
   },
   {
    "cap": 4,
-   "throughput_rps": 0.2613,
+   "throughput_rps": 0.2653,
    "goodput_rps": 0.0,
    "attainment": 0.0,
-   "ttft_p90": 11.695,
-   "tpot_p90": 0.0933,
+   "ttft_p90": 11.967,
+   "tpot_p90": 0.0934,
    "preemptions": 0
   },
   {
    "cap": 6,
-   "throughput_rps": 0.348,
-   "goodput_rps": 0.3342,
-   "attainment": 0.9603,
-   "ttft_p90": 1.549,
-   "tpot_p90": 0.1034,
+   "throughput_rps": 0.3642,
+   "goodput_rps": 0.3524,
+   "attainment": 0.9676,
+   "ttft_p90": 1.512,
+   "tpot_p90": 0.1031,
    "preemptions": 0
   },
   {
    "cap": 8,
-   "throughput_rps": 0.348,
-   "goodput_rps": 0.3342,
-   "attainment": 0.9603,
-   "ttft_p90": 1.549,
-   "tpot_p90": 0.1034,
+   "throughput_rps": 0.3642,
+   "goodput_rps": 0.3524,
+   "attainment": 0.9676,
+   "ttft_p90": 1.512,
+   "tpot_p90": 0.1031,
    "preemptions": 0
   },
   {
    "cap": 12,
-   "throughput_rps": 0.348,
-   "goodput_rps": 0.3342,
-   "attainment": 0.9603,
-   "ttft_p90": 1.549,
-   "tpot_p90": 0.1034,
+   "throughput_rps": 0.3642,
+   "goodput_rps": 0.3524,
+   "attainment": 0.9676,
+   "ttft_p90": 1.512,
+   "tpot_p90": 0.1031,
    "preemptions": 0
   }
  ],

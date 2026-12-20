@@ -156,7 +156,7 @@ OUT = S.eval_outcomes()
 try:
     # BEGIN SOLUTION
     differ = sum(OUT["spec_draft"][i] != OUT["base_bf16"][i] for i in OUT["base_bf16"])
-    rule = ("Speculation on for the quiet hours (a few visitors at a time), where it cuts TPOT by about 15%; "
+    rule = ("Speculation on for the quiet hours (a few visitors at a time), where it cuts TPOT by about 18%; "
             "off at the evening peak, where the draft's memory costs more admissions than it saves in decode time.")
     # END SOLUTION
 except NotImplementedError:
@@ -182,7 +182,7 @@ except NotImplementedError:
 # ## Check yourself
 #
 # 1. The vendor promises "two to three times faster". What does the formula say for Arabic at `k = 3`?
-#    <details><summary>Answer</summary>About 1.8 tokens per step before the draft's own cost; the measured TPOT gain at low load is about 15%, because the draft takes time too.</details>
+#    <details><summary>Answer</summary>About 1.8 tokens per step before the draft's own cost; the measured TPOT gain at low load is about 18%, because the draft takes time too.</details>
 # 2. Why does speculation help most when the engine is quiet?
 #    <details><summary>Answer</summary>A small batch leaves the step waiting on memory; checking four tokens costs almost the same as one. A large batch already uses that time, and the draft's memory displaces sequences.</details>
 # 3. How do you know speculation did not change the answers?

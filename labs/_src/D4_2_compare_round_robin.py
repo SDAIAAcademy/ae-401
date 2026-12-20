@@ -73,7 +73,7 @@ t_rr, rr = measure("round_robin")
 print("round robin:", rr)
 same = pd.DataFrame([{"session": r.session, "id": r.id} for r in night]).merge(t_rr[["id", "replica"]], on="id")
 moved = same.groupby("session").replica.nunique()
-print(f"conversations with more than one turn whose turns landed on more than one replica: {(moved > 1).mean():.0%}")
+print(f"share of all conversations whose turns landed on more than one replica: {(moved > 1).mean():.0%}")
 
 # %% [markdown]
 # ## 2 · Write a prefix-aware router (7 min)

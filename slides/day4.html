@@ -227,7 +227,7 @@
 <section class="slide" id="the-knee" data-lo="LO6" data-label="More and more visitors">
   <div class="kicker">One card, rising load</div>
   <h2>Raise the arrival rate step by step. What does the wait do?</h2>
-  <figure class="figure frag" data-frag="a"><img src="../assets/d4-queue-knee.svg" alt="Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.1 requests per second, then rise steeply past the 2 s objective."></figure>
+  <figure class="figure frag" data-frag="a"><img src="../assets/d4-queue-knee.svg" alt="Waiting before admission and time to first token at the 90th percentile against the arrival rate on one L4 with a cap of 32: both stay low until about 2.5 requests per second, then rise steeply past the 2 s objective."></figure>
   <p class="frag" data-frag="b">From 1.15 to 1.3 times the peak, 13% more load multiplies the wait by ten.</p>
   <p class="small mt">Two minutes of the evening peak replayed at 0.8 to 1.3 times its speed. Synthetic.</p>
   <aside class="notes"><p>Ask everyone to draw the line from 0.8 to 1.3 times the peak: where does it start to climb, and how steeply? Press 1. Press 2: how steep.</p>
@@ -283,9 +283,9 @@
     <tr><td>100 to 299 tokens</td><td class="num">0.61 s</td><td class="num frag" data-frag="a">0.48 s</td></tr>
     <tr><td>300 tokens and over</td><td class="num">0.83 s</td><td class="num frag" data-frag="b">1.69 s</td></tr>
   </table>
-  <p class="small mt frag" data-frag="c">Long answers are event terms and access rules: often the visitors with the hardest questions.</p>
+  <p class="small mt frag" data-frag="c">Nearly half of the long answers are for questions about event terms, only 18% of all requests.</p>
   <aside class="notes"><p>Press 1: the two groups that gain. Ask for the third number. Press 2: twice as long. Ask: who are these visitors? Press 3.</p>
-    <p>In the assistant's trace they are mostly document questions and accessibility rules. A policy that makes them wait longest needs the head of visitor digital services to agree, or a bound on their wait. Lab 4.3, task 3.</p></aside>
+    <p>In the assistant's trace 47% of the answers of 300 tokens and over are document questions; the rest are chat. A policy that makes them wait longest needs the head of visitor digital services to agree, or a bound on their wait. Lab 4.3, task 3.</p></aside>
 </section>
 
 <section class="slide" id="noisy-predictions" data-lo="LO6" data-label="Wrong guesses">
@@ -416,7 +416,7 @@
   </div>
   <p class="mt frag" data-frag="b">A token still passes all 36 layers, one card after the other: no token comes sooner. The gain is a second batch in flight.</p>
   <aside class="notes"><p>Ask: how often do the cards talk in this design? Once per step, between layer 18 and layer 19. How long is that? Press 1. Ask: it needs far less from the link. Does a token arrive sooner? Press 2.</p>
-    <p>This is why pipeline parallelism suits nodes without NVLink; vLLM's documentation recommends it there over tensor parallelism, for example with L40S cards. With too few batches in flight one stage idles while the other works (the pipeline bubble). The simulator does not model it; the arithmetic on this slide is enough to place it in the decision. Lab 4.4, task 5.</p></aside>
+    <p>This is why pipeline parallelism suits nodes without NVLink; vLLM's documentation suggests trying it there, because the frequent exchanges of tensor parallelism can be expensive. The L40S is such a card. With too few batches in flight one stage idles while the other works (the pipeline bubble). The simulator does not model it; the arithmetic on this slide is enough to place it in the decision. Lab 4.4, task 5.</p></aside>
 </section>
 
 <section class="slide" id="topology-decision" data-lo="LO6">

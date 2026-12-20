@@ -1,5 +1,19 @@
 # Changes
 
+## 2027.4.1 (2026-12-20)
+
+Corrections. Each lab figure below was checked against the full-size run of its lab. Slide ids, checkpoint keys, outcomes, trace and evaluation data, and what the labs compute are unchanged.
+
+- Fixed: figures that came from the smaller quick mode now come from the full-size labs the room runs: `three-limits` (24 and 25 preemptions, was 14 and 13); `queueing-signature`, `cap-sweep`, `preemption-signature` and `two-faults-opposite-fixes` (Lab 2.1); `interference-measured`, `budget-trade-off`, `third-diagnosis` and `day-2-recap` (Lab 2.2: attainment from 24% to 94%, was 27% to 96%). The conclusions hold. The stored results of Labs 2.1 and 2.2, used when an exercise is left unfinished, follow the same sizes.
+- Fixed: `closed-loop-hides-the-queue` gives 2.31 requests per second for the two minutes it replays (was 2.13, the mean of the busiest hour).
+- Fixed: the notes of `compile-queue` say that the wave brings fewer actions than the compiler can serve, 0.40 a second against 0.63, and that the queue comes from actions that arrive together.
+- Fixed: the long evaluation items carry documents of 6,000 to 16,000 tokens (was 10,000), in `long-context-loss` and Lab 3.2.
+- Fixed: the chart of `the-knee` has the arrival rates that were replayed, 1.85 to 3.00 requests per second (was 1.6 to 2.6).
+- Fixed: `who-pays` says that nearly half of the long answers are document questions (was: event terms and access rules, and the hardest questions, which the trace does not show).
+- Fixed: Lab 3.3 gives the gain of speculation at low load as about 18% (was 15%). Lab 4.2 names its 36% as a share of all conversations.
+- Changed: the notes of `pipeline-stages` and Lab 4.4 follow the current vLLM page, which suggests trying pipeline parallelism on cards without NVLink.
+- Changed: two practice questions: `q-lo3-budget` states how the team chooses between budgets, and the counts in `q-lo4-compile-queue` fit a compiler that takes 1.6 s a grammar. The keys are the same.
+
 ## 2027.4.0 (2026-12-20)
 
 Revised to the pacing standard: the course stands on its own, names each term after the problem it solves, and shows its points step by step, with the question asked before its answer. Slide ids, checkpoint keys, outcomes, measured figures, data and lab code are unchanged.

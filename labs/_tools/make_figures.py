@@ -70,7 +70,7 @@ def d4_queue_knee():
         t = pd.DataFrame(run.table())
         q90.append(t.queue_s.quantile(.9))
         t90.append(t.ttft_s.quantile(.9))
-    base_rps = len(S.peak_slice(600)) / 600
+    base_rps = len(S.peak_slice(120)) / 120  # the two minutes that are replayed
     xs = [sp * base_rps for sp in speeds]
     f, ax = plt.subplots(figsize=(8, 3.6))
     ax.plot(xs, q90, marker="o", c=NAVY, label="waiting before admission, 90th percentile")

@@ -455,7 +455,7 @@
     {
       "id": "q-lo3-budget",
       "type": "single",
-      "prompt": "Chunked prefill is on, and three token budgets per step were each run three times at the evening peak. The objective needs 90% of all requests to meet every limit, including a longest stall of 1.0 s; documents are 18% of requests.\nBudget 512: attainment 93%; chat stall p90 0.18 s; document time to first token p90 2.47 s.\nBudget 1,024: attainment 96%; chat stall p90 0.35 s; document time to first token p90 2.20 s.\nBudget 2,048: attainment 96%; chat stall p90 0.68 s; document time to first token p90 2.09 s.\nWhich budget do you choose?",
+      "prompt": "Chunked prefill is on, and three token budgets per step were each run three times at the evening peak. The objective needs 90% of all requests to meet every limit, including a longest stall of 1.0 s; documents are 18% of requests.\nBudget 512: attainment 93%; chat stall p90 0.18 s; document time to first token p90 2.47 s.\nBudget 1,024: attainment 96%; chat stall p90 0.35 s; document time to first token p90 2.20 s.\nBudget 2,048: attainment 96%; chat stall p90 0.68 s; document time to first token p90 2.09 s.\nThe team takes the highest attainment; if two budgets tie, the one with the smaller chat stall.\nWhich budget do you choose?",
       "options": [
         "1,024, which meets the objective with more margin under the stall limit",
         "2,048, because documents reach their first token fastest of the three budgets",
@@ -465,7 +465,7 @@
       "correct": [
         0
       ],
-      "explanation": "1,024 and 2,048 both meet the objective at 96%. The two columns move in opposite directions; 1,024 keeps the stall p90 at 0.35 s, far under 1.0 s, for almost no cost to documents.",
+      "explanation": "1,024 and 2,048 tie at the highest attainment, 96%, so the smaller stall decides. The two columns move in opposite directions; 1,024 keeps the stall p90 at 0.35 s, far under 1.0 s, for almost no cost to documents.",
       "misconceptions": [
         "",
         "Optimises the documents' clock at the cost of the stall margin",
@@ -665,7 +665,7 @@
     {
       "id": "q-lo4-compile-queue",
       "type": "single",
-      "prompt": "A grammar backend's metrics over 10 minutes of a rescheduled evening:\nRequests with a JSON schema: 540;\nGrammars compiled: 540; grammar cache hits: 0;\nCompile time: 1.6 s each, one compiler;\nTime to first token of actions, p90: 31 s and rising.\nThe integration lists each visitor's own booking numbers as an enum in the schema. What explains the rising time to first token?",
+      "prompt": "A grammar backend's metrics over 10 minutes of a rescheduled evening:\nRequests with a JSON schema: 540;\nGrammars compiled so far: 375; grammar cache hits: 0;\nCompile time: 1.6 s each, one compiler;\nTime to first token of actions, p90: 165 s and rising.\nThe integration lists each visitor's own booking numbers as an enum in the schema. What explains the rising time to first token?",
       "options": [
         "Every schema is new, so 0.9 compiles a second arrive at a compiler that serves 0.63",
         "The mask is walked on the critical path after each step, which adds about a third to every step's time",
