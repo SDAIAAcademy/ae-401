@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-401",
   "code": "AE-401",
-  "version": "2027.5.0",
+  "version": "2027.5.1",
   "lang": "en",
   "title": {
     "en": "Inference Performance and Cost Engineering",
@@ -17,7 +17,7 @@
     "name": "AI Engineering",
     "level": "Expert"
   },
-  "audience": "Specialists. Engineers who have completed the level 300 core or can show equivalent work: a production AI system they built, operated and can defend.",
+  "audience": "Practitioners. Engineers who have completed the level 300 core or can show equivalent work: a production AI system they built, operated and can defend.",
   "prerequisites": [
     "AE-305 Operating Machine Learning and Language Model Systems",
     "AE-307 Container Orchestration and Cloud Infrastructure for AI Workloads",
