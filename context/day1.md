@@ -1,7 +1,7 @@
 ---
 course: "Inference Performance and Cost Engineering"
 code: "AE-401"
-version: "2027.5.0"
+version: "2027.5.1"
 deck: "day1"
 day: 1
 language: "en"
